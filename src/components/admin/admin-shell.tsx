@@ -21,6 +21,7 @@ import {
   ADMIN_NAV,
   ADMIN_ROOT,
   ADMIN_TITLE,
+  LOGISTIC_ROOT,
   type AdminBadges,
   type AdminNavGroup,
 } from "@/lib/admin-nav";
@@ -44,8 +45,11 @@ export function AdminShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  // Les racines (vue d'ensemble, vue Logistic) ne s'allument que sur elles-mêmes.
   const isActive = (href: string) =>
-    href === ADMIN_ROOT ? pathname === ADMIN_ROOT : pathname.startsWith(href);
+    href === ADMIN_ROOT || href === LOGISTIC_ROOT
+      ? pathname === href
+      : pathname.startsWith(href);
 
   const current = ADMIN_NAV.flatMap((g) => g.items).find((item) =>
     isActive(item.href),

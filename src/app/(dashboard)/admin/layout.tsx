@@ -12,6 +12,7 @@ import {
   hiddenOrderedModels,
 } from "@/lib/admin-data";
 import { getProFabricSales, getProOrders } from "@/lib/dashboard-data";
+import { getLogisticBadges } from "@/lib/logistic/data";
 import { getMyUnreadNotificationCount } from "@/lib/notifications-data";
 import { bucketOrders } from "@/lib/pipeline";
 import { getCurrentProfile, isSupabaseConfigured } from "@/lib/queries";
@@ -37,7 +38,7 @@ export default async function AdminLayout({
 
   // Pastilles du menu : commandes à accepter, pros en attente de validation, et
   // retours des utilisateurs pas encore traités.
-  const [orders, tailors, feedback, models, unread, certifications, shopOrders, sales] =
+  const [orders, tailors, feedback, models, unread, certifications, shopOrders, sales, logistic] =
     await Promise.all([
       getAllOrders(),
       getAllTailors(),
@@ -48,6 +49,9 @@ export default async function AdminLayout({
       // La boutique JALOFA : ses commandes de tissu (le compte admin est la boutique).
       getProOrders("vendor"),
       getProFabricSales(),
+      // Jalofa Logistic (app de livraison) : une panne de ses tables ne doit
+      // jamais bloquer l'administration du site, d'où la valeur de repli.
+      getLogisticBadges().catch(() => ({ couriers: 0, incidents: 0, payouts: 0 })),
     ]);
   // Modèles masqués par leur tailleur alors que des commandes sont en cours :
   // risque d'arnaque, à vérifier (cf. la page « Modèles »).
@@ -82,6 +86,9 @@ export default async function AdminLayout({
         notifications: unread,
         shopTodo: bucketOrders("vendor", shopOrders, "todo").length,
         sales: sales.filter((s) => !s.is_read).length,
+        logisticCouriers: logistic.couriers,
+        logisticIncidents: logistic.incidents,
+        logisticPayouts: logistic.payouts,
       }}
     >
       <ModerationProvider demo={!isSupabaseConfigured()}>

@@ -1,0 +1,158 @@
+import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { Gift, Package, UserPlus } from "lucide-react";
+import { CopyCodeButton } from "./copy-code-button";
+
+// Page du lien de parrainage de l'app Jalofa Logistic :
+//   https://jalofa.com/logistic/parrainage?code=K7M2QX
+// (lib/features/referral/domain/referral.dart du projet Logistic).
+// Elle montre le code du parrain et renvoie vers l'app. Elle n'enregistre
+// rien : l'invité saisit le code dans le champ « Code de parrainage »
+// de l'inscription, et c'est le serveur qui le vérifie.
+
+export const metadata: Metadata = {
+  title: "Invitation — Jalofa Logistic",
+  description:
+    "Un ami vous invite sur Jalofa Logistic : envoyez vos colis avec des livreurs et des voyageurs, au Sénégal et en Europe.",
+  robots: { index: false, follow: false },
+};
+
+type Props = {
+  searchParams: Promise<{ code?: string | string[] }>;
+};
+
+// Lien de la fiche Google Play, donné par l'environnement (Vercel) une fois
+// l'app publiée et la fiche vérifiée. Tant qu'il manque, pas de bouton
+// (il mènerait à une page Play Store introuvable) : « Bientôt disponible ».
+function playStoreUrl(): string | null {
+  const url = process.env.LOGISTIC_PLAY_STORE_URL?.trim();
+  return url && url.startsWith("https://play.google.com/") ? url : null;
+}
+
+// Même format que le serveur (logistic_referral_codes.code) : 6 caractères
+// A-Z et 2-9. Espaces et tirets tolérés, comme à la saisie dans l'app.
+function cleanCode(raw?: string | string[]): string | null {
+  const v = (Array.isArray(raw) ? raw[0] : raw) ?? "";
+  const code = v.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+  return /^[A-Z2-9]{6}$/.test(code) ? code : null;
+}
+
+// Français ou italien selon la langue du navigateur (comme l'app).
+async function isItalian(): Promise<boolean> {
+  const accept = (await headers()).get("accept-language") ?? "";
+  const first = accept.split(",")[0]?.trim().toLowerCase() ?? "";
+  return first.startsWith("it");
+}
+
+export default async function LogisticReferralPage({ searchParams }: Props) {
+  const { code: raw } = await searchParams;
+  const code = cleanCode(raw);
+  const it = await isItalian();
+  const t = (fr: string, itText: string) => (it ? itText : fr);
+  const playStore = playStoreUrl();
+
+  const steps = [
+    {
+      icon: Package,
+      text: t(
+        "Installez l'app Jalofa Logistic.",
+        "Installa l'app Jalofa Logistic.",
+      ),
+    },
+    {
+      icon: UserPlus,
+      text: code
+        ? t(
+            "Créez votre compte et saisissez ce code dans « Code de parrainage ».",
+            "Crea il tuo account e inserisci questo codice in « Codice invito ».",
+          )
+        : t(
+            "Créez votre compte et saisissez le code de votre ami dans « Code de parrainage ».",
+            "Crea il tuo account e inserisci il codice del tuo amico in « Codice invito ».",
+          ),
+    },
+    {
+      icon: Gift,
+      text: t(
+        "Après votre première livraison terminée, votre ami reçoit sa récompense.",
+        "Dopo la tua prima consegna completata, il tuo amico riceve il suo premio.",
+      ),
+    },
+  ];
+
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-[#111112] px-4 py-12 text-[#fcfcfc]">
+      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1e1e20] p-8 text-center">
+        <p className="text-sm font-semibold tracking-[0.3em]">JALOFA</p>
+
+        <h1 className="mt-8 text-2xl font-semibold">
+          {t(
+            "Un ami vous invite sur Jalofa Logistic",
+            "Un amico ti invita su Jalofa Logistic",
+          )}
+        </h1>
+
+        <p className="mt-4 text-sm leading-relaxed text-white/70">
+          {t(
+            "Envoyez vos colis avec des livreurs et des voyageurs qui ont de la place dans leur valise, en ville ou d'un pays à l'autre. Vous payez dans l'app.",
+            "Spedisci i tuoi pacchi con corrieri e viaggiatori che hanno spazio in valigia, in città o da un paese all'altro. Paghi nell'app.",
+          )}
+        </p>
+
+        {code ? (
+          <div className="mt-8 rounded-2xl border border-[#ff7d00]/40 bg-[#ff7d00]/5 px-4 py-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-white/60">
+              {t("Code de parrainage", "Codice invito")}
+            </p>
+            <p className="mt-2 font-mono text-4xl font-semibold tracking-[0.25em] text-[#ff7d00]">
+              {code}
+            </p>
+            <CopyCodeButton
+              code={code}
+              label={t("Copier le code", "Copia il codice")}
+              copiedLabel={t("Code copié", "Codice copiato")}
+            />
+          </div>
+        ) : (
+          <p className="mt-8 rounded-2xl border border-white/10 px-4 py-4 text-sm text-white/70">
+            {t(
+              "Ce lien ne contient pas de code valide. Demandez à votre ami de vous renvoyer son code : il le trouve dans l'app, page « Inviter un ami ».",
+              "Questo link non contiene un codice valido. Chiedi al tuo amico di rimandarti il suo codice: lo trova nell'app, pagina « Invita un amico ».",
+            )}
+          </p>
+        )}
+
+        <ol className="mt-8 space-y-4 text-left">
+          {steps.map(({ icon: Icon, text }, i) => (
+            <li key={i} className="flex items-start gap-3">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/5">
+                <Icon className="size-4 text-[#ff7d00]" aria-hidden />
+              </span>
+              <span className="pt-2 text-sm leading-relaxed text-white/80">{text}</span>
+            </li>
+          ))}
+        </ol>
+
+        {playStore ? (
+          <a
+            href={playStore}
+            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#ff7d00] px-6 py-4 text-base font-semibold text-[#111112] transition-opacity hover:opacity-90"
+          >
+            {t("Télécharger l'app", "Scarica l'app")}
+          </a>
+        ) : (
+          <p className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 px-6 py-4 text-base font-semibold text-white/70">
+            {t("Bientôt disponible sur Google Play", "Presto disponibile su Google Play")}
+          </p>
+        )}
+
+        <p className="mt-6 text-xs text-white/50">
+          {t(
+            "Déjà inscrit ? Le code peut encore être saisi dans l'app (Profil → Inviter un ami) tant que vous n'avez fait aucune livraison.",
+            "Già iscritto? Puoi ancora inserire il codice nell'app (Profilo → Invita un amico) finché non hai fatto nessuna consegna.",
+          )}
+        </p>
+      </div>
+    </main>
+  );
+}

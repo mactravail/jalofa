@@ -1,6 +1,13 @@
 import {
   AlarmClock,
+  AlertTriangle,
   BadgeCheck,
+  Bike,
+  Landmark,
+  MapPinned,
+  Package,
+  Send,
+  Wallet,
   CheckCircle2,
   ClipboardList,
   CreditCard,
@@ -72,7 +79,18 @@ export type AdminNavId =
   | "feedback"
   | "satisfaction"
   | "finance"
-  | "payouts";
+  | "payouts"
+  | "logistic"
+  | "logisticDeliveries"
+  | "logisticCouriers"
+  | "logisticSenders"
+  | "logisticZones"
+  | "logisticPayouts"
+  | "logisticFinance"
+  | "logisticIncidents";
+
+/** Racine de l'administration Jalofa Logistic (application de livraison). */
+export const LOGISTIC_ROOT = `${ADMIN_ROOT}/logistic`;
 
 export type AdminNavItem = {
   id: AdminNavId;
@@ -274,6 +292,20 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Paiement et livraison",
         icon: CreditCard,
       },
+    ],
+  },
+  {
+    // Jalofa Logistic : l'application mobile de livraison (tables `logistic_*`).
+    label: "Logistic",
+    items: [
+      { id: "logistic", href: LOGISTIC_ROOT, label: "Vue Logistic", icon: Truck },
+      { id: "logisticDeliveries", href: `${LOGISTIC_ROOT}/envois`, label: "Envois", icon: Package },
+      { id: "logisticCouriers", href: `${LOGISTIC_ROOT}/livreurs`, label: "Livreurs", icon: Bike },
+      { id: "logisticSenders", href: `${LOGISTIC_ROOT}/expediteurs`, label: "Expéditeurs", icon: Send },
+      { id: "logisticPayouts", href: `${LOGISTIC_ROOT}/versements`, label: "Versements", icon: Wallet },
+      { id: "logisticFinance", href: `${LOGISTIC_ROOT}/finances`, label: "Finances", icon: Landmark },
+      { id: "logisticIncidents", href: `${LOGISTIC_ROOT}/incidents`, label: "Incidents", icon: AlertTriangle },
+      { id: "logisticZones", href: `${LOGISTIC_ROOT}/zones`, label: "Villes et zones", icon: MapPinned },
     ],
   },
   {
