@@ -21,10 +21,11 @@ import {
   ADMIN_NAV,
   ADMIN_ROOT,
   ADMIN_TITLE,
-  LOGISTIC_ROOT,
+  findActiveNav,
   type AdminBadges,
   type AdminNavGroup,
 } from "@/lib/admin-nav";
+import { TONES } from "@/components/admin/tones";
 import { cn } from "@/lib/utils";
 
 /**
@@ -45,15 +46,9 @@ export function AdminShell({
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
-  // Les racines (vue d'ensemble, vue Logistic) ne s'allument que sur elles-mêmes.
-  const isActive = (href: string) =>
-    href === ADMIN_ROOT || href === LOGISTIC_ROOT
-      ? pathname === href
-      : pathname.startsWith(href);
-
-  const current = ADMIN_NAV.flatMap((g) => g.items).find((item) =>
-    isActive(item.href),
-  );
+  // Une seule entrée allumée : celle qui correspond le mieux à la page.
+  const current = findActiveNav(pathname)?.item;
+  const isActive = (href: string) => current?.href === href;
 
   return (
     <div className="bg-muted/30 flex min-h-svh flex-1 flex-col lg:flex-row">
@@ -132,7 +127,12 @@ function AdminBell({ unread }: { unread: number }) {
 /** Même logotype que le reste du site ; « Admin » n'est qu'une mention à côté. */
 function Brand({ unread }: { unread?: number }) {
   return (
-    <div className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
+    <div className="relative flex h-16 shrink-0 items-center gap-2 border-b px-4">
+      {/* Filet aux couleurs de l'admin, en haut du menu. */}
+      <span
+        aria-hidden
+        className="absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-sky-500 via-orange-500 to-fuchsia-500"
+      />
       <Link
         href="/"
         aria-label="JALOFA — accueil"
@@ -140,7 +140,7 @@ function Brand({ unread }: { unread?: number }) {
       >
         <Wordmark size="sm" />
       </Link>
-      <span className="bg-muted text-muted-foreground ml-auto flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium">
+      <span className="ml-auto flex shrink-0 items-center gap-1 rounded-full bg-orange-500/15 px-2 py-0.5 text-[11px] font-medium text-orange-600 dark:text-orange-400">
         <ShieldCheck className="size-3" /> Admin
       </span>
       {unread !== undefined && <AdminBell unread={unread} />}
@@ -161,51 +161,66 @@ function Nav({
 }) {
   return (
     <nav className={className}>
-      {ADMIN_NAV.map((group: AdminNavGroup, i) => (
-        <div key={group.label ?? i} className={cn(i > 0 && "mt-5")}>
-          {group.label && (
-            <p className="text-muted-foreground px-3 pb-1.5 text-xs font-medium tracking-wide uppercase">
-              {group.label}
-            </p>
-          )}
-          <ul className="space-y-0.5">
-            {group.items.map((item) => {
-              const active = isActive(item.href);
-              const count = badges[item.id] ?? 0;
-              return (
-                <li key={item.id}>
-                  <Link
-                    href={item.href}
-                    onClick={onNavigate}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                      active
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-accent hover:text-foreground",
-                    )}
-                  >
-                    <item.icon className="size-4 shrink-0" />
-                    <span className="truncate">{item.label}</span>
-                    {count > 0 && (
+      {ADMIN_NAV.map((group: AdminNavGroup, i) => {
+        const tone = TONES[group.tone];
+        return (
+          <div key={group.label ?? i} className={cn(i > 0 && "mt-5")}>
+            {group.label && (
+              <p className="text-muted-foreground flex items-center gap-2 px-3 pb-1.5 text-xs font-medium tracking-wide uppercase">
+                <span className={cn("size-1.5 rounded-full", tone.solid)} />
+                {group.label}
+              </p>
+            )}
+            <ul className="space-y-0.5">
+              {group.items.map((item) => {
+                const active = isActive(item.href);
+                const count = badges[item.id] ?? 0;
+                return (
+                  <li key={item.id}>
+                    <Link
+                      href={item.href}
+                      onClick={onNavigate}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "group relative flex items-center gap-3 rounded-lg px-2 py-1.5 text-sm font-medium transition-colors",
+                        active
+                          ? cn(tone.soft, "text-foreground")
+                          : "text-muted-foreground hover:bg-accent hover:text-foreground",
+                      )}
+                    >
+                      {active && (
+                        <span
+                          aria-hidden
+                          className={cn("absolute top-1.5 bottom-1.5 -left-3 w-1 rounded-r-full", tone.solid)}
+                        />
+                      )}
                       <span
                         className={cn(
-                          "ml-auto flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold",
-                          active
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted text-muted-foreground",
+                          "grid size-7 shrink-0 place-items-center rounded-md transition-colors",
+                          active ? cn(tone.solid, "text-white") : tone.tile,
                         )}
                       >
-                        {count}
+                        <item.icon className="size-4" />
                       </span>
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
-      ))}
+                      <span className="truncate">{item.label}</span>
+                      {count > 0 && (
+                        <span
+                          className={cn(
+                            "ml-auto flex min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-xs font-semibold text-white",
+                            active ? tone.solid : "bg-rose-500",
+                          )}
+                        >
+                          {count}
+                        </span>
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 }

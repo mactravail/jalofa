@@ -4,11 +4,20 @@ import { formatPrice } from "@/lib/constants";
 import { listDeliveries, type DeliveryRow } from "@/lib/logistic/data";
 import { isRefundStatus } from "@/lib/logistic/labels";
 
-/** Filtres de la liste : par étape, plus « à rembourser » (refusé/annulé, argent encore bloqué). */
+/**
+ * Filtres de la liste : par étape, plus « à rembourser » (refusé/annulé, argent encore bloqué).
+ * « Tous » ne montre que les envois payés ; les demandes pas encore payées
+ * (`requested`, puis `awaiting_payment` une fois acceptées) ont leur onglet.
+ */
+const UNPAID = ["requested", "awaiting_payment"];
 const FILTERS: { value: string | undefined; label: string; match: (d: DeliveryRow) => boolean }[] = [
-  { value: undefined, label: "Tous", match: (d) => d.status !== "awaiting_payment" },
+  { value: undefined, label: "Tous", match: (d) => !UNPAID.includes(d.status) },
   { value: "en_cours", label: "En cours", match: (d) => ["pending", "accepted", "picked_up"].includes(d.status) },
-  { value: "pending", label: "En attente du livreur", match: (d) => d.status === "pending" },
+  {
+    value: "pending",
+    label: "En attente du livreur",
+    match: (d) => d.status === "pending" || d.status === "requested",
+  },
   { value: "delivered", label: "Livrés", match: (d) => d.status === "delivered" },
   {
     value: "a_rembourser",
@@ -16,7 +25,7 @@ const FILTERS: { value: string | undefined; label: string; match: (d: DeliveryRo
     match: (d) => isRefundStatus(d.status) && d.payment_status === "held",
   },
   { value: "refuses", label: "Refusés / annulés / sans réponse", match: (d) => isRefundStatus(d.status) },
-  { value: "awaiting_payment", label: "Paiement en cours", match: (d) => d.status === "awaiting_payment" },
+  { value: "awaiting_payment", label: "Pas encore payés", match: (d) => UNPAID.includes(d.status) },
 ];
 
 export default async function LogisticDeliveriesPage({

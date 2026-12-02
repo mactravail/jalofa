@@ -4,10 +4,8 @@ import Link from "@/components/i18n/link";
 import { usePathname } from "@/lib/i18n/navigation";
 import {
   CircleUserRound,
-  Home,
-  Shirt,
-  Earth,
-  Globe,
+  Package,
+  Scissors,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,18 +20,31 @@ type Tab = {
   match: string[];
 };
 
+// Trois onglets (demande du propriétaire, 29/11/2026) : les deux services du
+// carrefour de l'accueil + le compte. Modèles, Europe, Afrique et tissus
+// restent dans JALOFA Couture et dans le menu.
 const TABS: Tab[] = [
-  { href: "/", label: "Accueil", icon: Home, match: [] },
   {
-    href: "/modeles",
-    label: "Modèles",
-    icon: Shirt,
-    match: ["/modeles", "/homme", "/femme", "/commande"],
+    href: "/moov",
+    label: "Jalofa Moov",
+    icon: Package,
+    match: ["/moov", "/logistic"],
   },
-  // Les tissus restent accessibles par le menu ; la barre du bas met JALOFA EUROPE en avant.
-  { href: "/europe", label: "Europe", icon: Globe, match: ["/europe"] },
-  // Le panier reste dans le header (icône sur mobile) : la barre du bas met JALOFA AFRIQUE en avant.
-  { href: "/afrique", label: "Afrique", icon: Earth, match: ["/afrique"] },
+  {
+    href: "/boutiques",
+    label: "Jalofa Couture",
+    icon: Scissors,
+    match: [
+      "/boutiques",
+      "/modeles",
+      "/homme",
+      "/femme",
+      "/commande",
+      "/europe",
+      "/afrique",
+      "/tissus",
+    ],
+  },
   {
     href: "/compte",
     label: "Compte",
@@ -51,16 +62,14 @@ export function BottomNav() {
   const t = useT();
 
   const isActive = (tab: Tab) =>
-    tab.href === "/"
-      ? pathname === "/"
-      : tab.match.some((prefix) => pathname.startsWith(prefix));
+    tab.match.some((prefix) => pathname.startsWith(prefix));
 
   return (
     <nav
       aria-label={t("Navigation principale")}
       className="bg-background/95 fixed inset-x-0 bottom-0 z-40 border-t pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
     >
-      <div className="grid h-16 grid-cols-5">
+      <div className="grid h-16 grid-cols-3">
         {TABS.map((tab) => {
           const active = isActive(tab);
           return (
@@ -75,13 +84,11 @@ export function BottomNav() {
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
-              <span className="relative">
-                <tab.icon
-                  className="size-5"
-                  strokeWidth={active ? 2.25 : 2}
-                  aria-hidden
-                />
-              </span>
+              <tab.icon
+                className="size-5"
+                strokeWidth={active ? 2.25 : 2}
+                aria-hidden
+              />
               {t(tab.label)}
             </Link>
           );

@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Undo2 } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bike, Landmark, ListChecks, MapPinned, Send, Undo2 } from "lucide-react";
 
 import { AdminPage } from "@/components/admin/admin-page";
 import { OpenIncidentButton, ResolveIncidentButton } from "@/components/admin/logistic/actions";
+import { PayoutHoldButton } from "@/components/admin/logistic/payout-actions";
 import { DeliveryStatusBadge, PaymentStatusBadge } from "@/components/admin/logistic/badges";
 import {
   formatDate,
@@ -118,7 +119,7 @@ export default async function LogisticDeliveryPage({
       )}
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Panel title="Trajet">
+        <Panel title="Trajet" icon={MapPinned} tone="sky">
           <InfoGrid>
             <Info label="Départ">{placeLabel(d.pickup_zone)}</Info>
             <Info label="Adresse de récupération">{d.pickup_address}</Info>
@@ -130,7 +131,7 @@ export default async function LogisticDeliveryPage({
           </InfoGrid>
         </Panel>
 
-        <Panel title="Argent">
+        <Panel title="Argent" icon={Landmark} tone="emerald">
           <dl className="space-y-2 text-sm">
             <Line label={`Payé par le client (${Number(d.weight_kg)} kg × ${formatPrice(d.price_per_kg)})`} value={formatPrice(d.price_fcfa)} strong />
             <Line label="Commission Jalofa (3 %)" value={`− ${formatPrice(d.commission_fcfa)}`} muted />
@@ -145,11 +146,18 @@ export default async function LogisticDeliveryPage({
               {d.released_at && <Info label="Versé au livreur le">{formatDate(d.released_at)}</Info>}
               {d.refunded_at && <Info label="Remboursé le">{formatDate(d.refunded_at)}</Info>}
               {d.refund_reference && <Info label="Réf. du remboursement">{d.refund_reference}</Info>}
+              {d.stripe_transfer_id && <Info label="Transfert Stripe au livreur">{d.stripe_transfer_id}</Info>}
+              {d.payout_hold && <Info label="Versement bloqué">{d.payout_hold_reason ?? "—"}</Info>}
             </InfoGrid>
+            {d.payment_status === "held" && !d.stripe_transfer_id && (
+              <div className="mt-3">
+                <PayoutHoldButton deliveryId={d.id} courierId={d.courier_id} held={d.payout_hold === true} />
+              </div>
+            )}
           </div>
         </Panel>
 
-        <Panel title="Expéditeur">
+        <Panel title="Expéditeur" icon={Send} tone="blue">
           <InfoGrid>
             <Info label="Nom">
               <Link href="/admin/logistic/expediteurs" className="hover:underline">
@@ -167,7 +175,7 @@ export default async function LogisticDeliveryPage({
           </div>
         </Panel>
 
-        <Panel title="Livreur">
+        <Panel title="Livreur" icon={Bike} tone="orange">
           <InfoGrid>
             <Info label="Nom">
               <Link href={`/admin/logistic/livreurs/${d.courier_id}`} className="hover:underline">
@@ -181,7 +189,7 @@ export default async function LogisticDeliveryPage({
       </div>
 
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <Panel title="Journal">
+        <Panel title="Journal" icon={ListChecks} tone="violet">
           <ol className="relative space-y-4 border-l pl-5">
             {events.map((e) => (
               <li key={e.id} className="relative">
@@ -199,7 +207,7 @@ export default async function LogisticDeliveryPage({
           </ol>
         </Panel>
 
-        <Panel title={`Incidents${incidents.length ? ` · ${incidents.length}` : ""}`}>
+        <Panel title={`Incidents${incidents.length ? ` · ${incidents.length}` : ""}`} icon={AlertTriangle} tone="rose">
           {incidents.length === 0 ? (
             <p className="text-muted-foreground text-sm">Aucun incident signalé.</p>
           ) : (

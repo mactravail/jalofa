@@ -548,6 +548,16 @@ ${item.notes}` : line;
     };
   }
 
+  // Les commandes sont écrites par le serveur, avec les prix calculés ci-dessus :
+  // la base refuse une commande écrite directement depuis un navigateur (prix,
+  // quantité ou statut de paiement trafiqués).
+  let orderDb: ReturnType<typeof createAdminClient>;
+  try {
+    orderDb = createAdminClient();
+  } catch {
+    return { ok: false, error: "La commande est indisponible pour le moment. Réessayez." };
+  }
+
   for (const { item, fabricPrice, vendorId, tailoringPrice, fabricFee, garmentFee } of priced) {
 
     // Une seule photo par ligne, partagée par chaque exemplaire.
@@ -583,7 +593,7 @@ ${item.notes}` : line;
       // Tarif non renseigné en économique : à régler au livreur, comme avant.
       const total = fabricPrice + tailoringPrice + fabricFee + garmentFee;
 
-      const { data: order, error } = await supabase
+      const { data: order, error } = await orderDb
         .from("orders")
         .insert({
           client_id: user.id,

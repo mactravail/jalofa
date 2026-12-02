@@ -14,42 +14,61 @@ import {
 import { cn } from "@/lib/utils";
 
 /**
- * Pastilles de Jalofa Logistic. Décision du propriétaire : vert pour « livré »,
- * ambre pour « en recherche / en attente », et seulement sur les pastilles. Le
- * reste suit le monochrome de la marque.
+ * Pastilles de Jalofa Logistic. Décision du propriétaire (26/11/2026) : l'admin
+ * est en couleur pour se lire d'un coup d'œil. Une couleur par étape, toujours
+ * la même : ambre = attend quelqu'un, bleu = confirmé, violet = en route,
+ * vert = livré / versé, rouge = refusé, annulé, sans réponse.
  */
-const GREEN = "bg-emerald-500/12 text-emerald-700 dark:text-emerald-400";
+const GREEN = "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400";
 const AMBER = "bg-amber-500/15 text-amber-700 dark:text-amber-400";
+const ORANGE = "bg-orange-500/15 text-orange-700 dark:text-orange-400";
+const SKY = "bg-sky-500/15 text-sky-700 dark:text-sky-400";
+const VIOLET = "bg-violet-500/15 text-violet-700 dark:text-violet-400";
+const ROSE = "bg-rose-500/15 text-rose-700 dark:text-rose-400";
 
 const DELIVERY_TONE: Record<DeliveryStatus, string> = {
-  awaiting_payment: "border-border text-muted-foreground bg-transparent",
+  requested: AMBER,
+  awaiting_payment: ORANGE,
   pending: AMBER,
-  accepted: "bg-secondary text-secondary-foreground",
-  picked_up: "bg-primary text-primary-foreground",
+  accepted: SKY,
+  picked_up: VIOLET,
   delivered: GREEN,
-  declined: "bg-destructive/10 text-destructive",
-  cancelled: "bg-destructive/10 text-destructive",
-  expired: "bg-destructive/10 text-destructive",
+  declined: ROSE,
+  cancelled: ROSE,
+  expired: ROSE,
+};
+
+/** Couleur pleine du statut, pour le trait de côté d'une ligne d'envoi. */
+export const DELIVERY_STRIPE: Record<DeliveryStatus, string> = {
+  requested: "bg-amber-500",
+  awaiting_payment: "bg-orange-500",
+  pending: "bg-amber-500",
+  accepted: "bg-sky-500",
+  picked_up: "bg-violet-500",
+  delivered: "bg-emerald-500",
+  declined: "bg-rose-500",
+  cancelled: "bg-rose-500",
+  expired: "bg-rose-500",
 };
 
 export function DeliveryStatusBadge({ status }: { status: DeliveryStatus }) {
   return (
-    <Badge variant="outline" className={cn("border-transparent", DELIVERY_TONE[status])}>
-      {DELIVERY_STATUS_LABELS[status]}
+    <Badge variant="outline" className={cn("border-transparent font-medium", DELIVERY_TONE[status] ?? "bg-muted text-muted-foreground")}>
+      {DELIVERY_STATUS_LABELS[status] ?? status}
     </Badge>
   );
 }
 
 const PAYMENT_TONE: Record<PaymentStatus, string> = {
-  awaiting: "border-border text-muted-foreground",
+  awaiting: "bg-muted text-muted-foreground",
   held: AMBER,
   released: GREEN,
-  refunded: "bg-secondary text-secondary-foreground",
+  refunded: SKY,
 };
 
 export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
   return (
-    <Badge variant="outline" className={cn("border-transparent", PAYMENT_TONE[status])}>
+    <Badge variant="outline" className={cn("border-transparent font-medium", PAYMENT_TONE[status])}>
       {PAYMENT_STATUS_LABELS[status]}
     </Badge>
   );
@@ -58,13 +77,13 @@ export function PaymentStatusBadge({ status }: { status: PaymentStatus }) {
 const COURIER_TONE: Record<CourierStatus, string> = {
   pending: AMBER,
   approved: GREEN,
-  suspended: "bg-destructive/10 text-destructive",
+  suspended: ROSE,
   rejected: "bg-muted text-muted-foreground",
 };
 
 export function CourierStatusBadge({ status }: { status: CourierStatus }) {
   return (
-    <Badge variant="outline" className={cn("border-transparent", COURIER_TONE[status])}>
+    <Badge variant="outline" className={cn("border-transparent font-medium", COURIER_TONE[status])}>
       {COURIER_STATUS_LABELS[status]}
     </Badge>
   );
@@ -100,7 +119,7 @@ export function OnlineDot({ online }: { online: boolean }) {
       <span
         className={cn(
           "size-2 rounded-full",
-          online ? "bg-emerald-500" : "bg-muted-foreground/40",
+          online ? "bg-emerald-500 ring-2 ring-emerald-500/25" : "bg-muted-foreground/40",
         )}
       />
       {online ? "En ligne" : "Hors ligne"}

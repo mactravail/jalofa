@@ -1,10 +1,12 @@
 import { AdminPage } from "@/components/admin/admin-page";
 import { SenderActions, SenderBadgeSelect } from "@/components/admin/logistic/actions";
 import { ClientBadge } from "@/components/admin/logistic/badges";
+import { RemovePhotoButton } from "@/components/admin/logistic/control/moderation";
 import { EmptyState, SectionHeader } from "@/components/admin/logistic/parts";
 import { Badge } from "@/components/ui/badge";
 import { formatTimeAgo } from "@/lib/constants";
 import { listDeliveries, listSenders, placeLabel } from "@/lib/logistic/data";
+import { getProfilePhotoUrls } from "@/lib/logistic/control-data";
 import { formatTotals, SENDER_KIND_LABELS, type Currency } from "@/lib/logistic/labels";
 
 type Stats = {
@@ -17,6 +19,8 @@ type Stats = {
 
 export default async function LogisticSendersPage() {
   const [senders, deliveries] = await Promise.all([listSenders(), listDeliveries({ limit: 2000 })]);
+  // Photos de profil (l'admin peut retirer une photo inappropriée).
+  const photos = await getProfilePhotoUrls(senders.map((s) => s.id));
 
   const stats = new Map<string, Stats>();
   for (const d of deliveries) {
@@ -89,6 +93,10 @@ export default async function LogisticSendersPage() {
             const st = statsOf(s.id);
             return (
               <div key={s.id} className="flex flex-wrap items-center gap-3 p-4">
+                {photos.get(s.id) && (
+                  // eslint-disable-next-line @next/next/no-img-element -- photo du stockage Supabase
+                  <img src={photos.get(s.id)} alt="" className="size-9 rounded-full object-cover" />
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="flex items-center gap-2 truncate font-medium">
                     {s.display_name}
@@ -111,6 +119,7 @@ export default async function LogisticSendersPage() {
                   </p>
                 </div>
                 <SenderBadgeSelect id={s.id} name={s.display_name} badge={s.badge ?? null} />
+                {photos.has(s.id) && <RemovePhotoButton userId={s.id} />}
                 <SenderActions id={s.id} name={s.display_name} suspended={s.is_suspended} />
               </div>
             );

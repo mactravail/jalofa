@@ -9,7 +9,7 @@ import {
 import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { buildRevenueSeries, type RevenueSeries } from "@/lib/revenue-series";
-import { isRefundStatus, payoutReady } from "@/lib/logistic/labels";
+import { isRefundStatus, PAYOUT_DELAY_DAYS, payoutReady } from "@/lib/logistic/labels";
 import type {
   CourierStatus,
   DeliveryStatus,
@@ -111,6 +111,11 @@ export type DeliveryRow = {
   /** Étape payée avec une autre (même paiement Bictorys). */
   paid_with: string | null;
   released_at: string | null;
+  /** Versement suspendu par l'admin (migration 20261127000001). */
+  payout_hold?: boolean;
+  payout_hold_reason?: string | null;
+  /** Transfert Stripe Connect vers le GP (euros), une fois versé. */
+  stripe_transfer_id?: string | null;
   sender_id: string;
   courier_id: string;
   sender: { display_name: string; phone: string; kind: SenderKind } | null;
@@ -136,6 +141,8 @@ export type CourierRow = {
   price_per_kg: number | null;
   id_card_front_path: string | null;
   id_card_back_path: string | null;
+  /** Selfie avec la pièce d'identité (20261201000004). */
+  id_card_selfie_path?: string | null;
   payout_method: "wave" | "orange_money" | null;
   payout_number: string | null;
   /** Compte bancaire pour les euros (20261124000005), IBAN sans espaces. */
@@ -149,6 +156,10 @@ export type CourierRow = {
   documents_received_at: string | null;
   /** Certifié par Jalofa (20261124000006) : badge visible des clients. */
   certified_at?: string | null;
+  /** Compte Stripe Connect (20261127000001) : Stripe lui verse les euros le lundi. */
+  stripe_account_id?: string | null;
+  stripe_details_submitted?: boolean;
+  stripe_payouts_enabled?: boolean;
 };
 
 export type SenderBadge = "bronze" | "silver" | "gold";
@@ -364,9 +375,10 @@ export async function getCourier(id: string) {
     const { data: s } = await c.storage.from("logistic-id-cards").createSignedUrl(path, 600);
     return s?.signedUrl ?? null;
   };
-  const [idFront, idBack] = await Promise.all([
+  const [idFront, idBack, idSelfie] = await Promise.all([
     sign(courier.id_card_front_path),
     sign(courier.id_card_back_path),
+    sign(courier.id_card_selfie_path ?? null),
   ]);
 
   return {
@@ -379,6 +391,7 @@ export async function getCourier(id: string) {
     payouts,
     idFront,
     idBack,
+    idSelfie,
   };
 }
 
@@ -455,52 +468,24 @@ export type PayoutDue = {
   amount: number;
   count: number;
   oldest: string;
+  /**
+   * Envois de ce groupe qui ont un incident ouvert (colis abîmé, perdu…) :
+   * « Marquer comme versé » les verserait aussi. L'admin les bloque d'abord.
+   */
+  disputed?: string[];
 };
 
 /**
- * Versements : « à verser » = livré depuis au moins 3 jours ; « bientôt » =
- * livré depuis moins de 3 jours (la base refuse de les verser avant).
+ * Délai de versement réglé dans l'admin (Réglages → Versement des livreurs,
+ * migration 20261126000004_payout_delay_setting.sql du projet Logistic).
  */
-export async function listPayoutsSplit(): Promise<{ ready: PayoutDue[]; soon: PayoutDue[] }> {
-  const all = await listPayoutsDueRows();
-  const ready = groupByCourier(all.rows.filter((d) => payoutReady(d.delivered_at)), all.couriers);
-  const soon = groupByCourier(all.rows.filter((d) => !payoutReady(d.delivered_at)), all.couriers);
-  return { ready, soon };
-}
-
-type DueRow = { courier_id: string; courier_amount_fcfa: number; delivered_at: string; currency: Currency | null };
-
-async function listPayoutsDueRows(): Promise<{ rows: DueRow[]; couriers: CourierRow[] }> {
+export const getPayoutDelayDays = cache(async (): Promise<number> => {
   const c = await db();
-  if (!c) return { rows: [], couriers: [] };
-  const [due, couriers] = await Promise.all([
-    rows<DueRow>(
-      c
-        .from("logistic_deliveries")
-        .select("courier_id, courier_amount_fcfa, delivered_at, currency")
-        .eq("status", "delivered")
-        .eq("payment_status", "held"),
-    ),
-    listCouriers(),
-  ]);
-  return { rows: due, couriers };
-}
-
-function groupByCourier(due: DueRow[], couriers: CourierRow[]): PayoutDue[] {
-  const byCourier = new Map<string, PayoutDue>();
-  for (const d of due) {
-    const courier = couriers.find((x) => x.id === d.courier_id);
-    if (!courier) continue;
-    const currency: Currency = d.currency === "EUR" ? "EUR" : "XOF";
-    const key = `${d.courier_id}:${currency}`;
-    const cur = byCourier.get(key) ?? { courier, currency, amount: 0, count: 0, oldest: d.delivered_at };
-    cur.amount += d.courier_amount_fcfa;
-    cur.count += 1;
-    if (d.delivered_at < cur.oldest) cur.oldest = d.delivered_at;
-    byCourier.set(key, cur);
-  }
-  return [...byCourier.values()].sort((a, b) => a.oldest.localeCompare(b.oldest));
-}
+  if (!c) return PAYOUT_DELAY_DAYS;
+  const { data } = await c.from("logistic_settings").select("payout_delay_days").eq("id", true).maybeSingle();
+  const n = Number((data as { payout_delay_days?: number } | null)?.payout_delay_days);
+  return Number.isInteger(n) && n >= 1 ? n : PAYOUT_DELAY_DAYS;
+});
 
 /**
  * Parts à rendre au client à la main : une étape d'un envoi en deux étapes est
@@ -549,12 +534,6 @@ export async function listPartialRefunds(): Promise<PartialRefund[]> {
       sender_phone: s?.phone ?? "",
     };
   });
-}
-
-/** Ancienne liste unique (toutes les courses livrées non versées), par monnaie. */
-export async function listPayoutsDue(): Promise<PayoutDue[]> {
-  const all = await listPayoutsDueRows();
-  return groupByCourier(all.rows, all.couriers);
 }
 
 export async function listDeletionReasons() {
@@ -609,10 +588,11 @@ export async function getLogisticOverview(): Promise<LogisticOverview> {
 
   return {
     deliveries: {
-      total: deliveries.filter((d) => d.status !== "awaiting_payment").length,
+      // Payés seulement : `requested` et `awaiting_payment` n'ont encore rien coûté au client.
+      total: deliveries.filter((d) => d.status !== "awaiting_payment" && d.status !== "requested").length,
       active: deliveries.filter((d) => ["pending", "accepted", "picked_up"].includes(d.status)).length,
       delivered: deliveries.filter((d) => d.status === "delivered").length,
-      awaitingCourier: deliveries.filter((d) => d.status === "pending").length,
+      awaitingCourier: deliveries.filter((d) => d.status === "pending" || d.status === "requested").length,
     },
     money: {
       collected: sum(paid, (d) => d.price_fcfa),
@@ -652,21 +632,28 @@ export async function getLogisticBadges() {
   const c = await db();
   if (!c) return { couriers: 0, incidents: 0, payouts: 0 };
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
-  const [couriers, incidents, due] = await Promise.all([
+  const [couriers, incidents, due, delayDays] = await Promise.all([
     count(c.from("logistic_couriers").select("id", { count: "exact", head: true }).eq("status", "pending")),
     count(c.from("logistic_incidents").select("id", { count: "exact", head: true }).eq("status", "open")),
-    rows<{ courier_id: string; delivered_at: string | null }>(
+    rows<{ courier_id: string; delivered_at: string | null; currency: Currency | null }>(
       c
         .from("logistic_deliveries")
-        .select("courier_id, delivered_at")
+        .select("courier_id, delivered_at, currency")
         .eq("status", "delivered")
-        .eq("payment_status", "held"),
+        .eq("payment_status", "held")
+        .eq("payout_hold", false),
     ),
+    getPayoutDelayDays(),
   ]);
-  // Seulement ce qui peut être versé (livré depuis 3 jours).
+  // Seulement ce qui peut être versé (FCFA : délai réglé ; euros : lundi passé).
   return {
     couriers,
     incidents,
-    payouts: new Set(due.filter((d) => payoutReady(d.delivered_at)).map((d) => d.courier_id)).size,
+    payouts: new Set(
+      due.filter((d) => payoutReady(d.delivered_at, delayDays, Date.now(), d.currency)).map((d) => d.courier_id),
+    ).size,
   };
 }
+
+/** Pour les autres lectures de l'admin Logistic (src/lib/logistic/control-data.ts). */
+export { db as logisticAdminDb, rows as logisticRows };

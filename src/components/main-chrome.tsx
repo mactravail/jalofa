@@ -10,11 +10,14 @@ import { usePathname } from "@/lib/i18n/navigation";
 export function MainChrome({
   header,
   footer,
+  homeFooter,
   bottomNav,
   children,
 }: {
   header: React.ReactNode;
   footer: React.ReactNode;
+  /** Pied de page de l'accueil (envoi de colis), à la place de celui du site. */
+  homeFooter: React.ReactNode;
   /** Rendu côté serveur : la barre dépend du rôle de la personne connectée. */
   bottomNav: React.ReactNode;
   children: React.ReactNode;
@@ -29,6 +32,19 @@ export function MainChrome({
   const inAccount = pathname === "/compte" || pathname?.startsWith("/compte/");
 
   if (immersive) return <main className="flex-1">{children}</main>;
+
+  // L'accueil et l'inscription « porter des colis » ont leur propre en-tête et
+  // pas la barre d'onglets des boutiques : l'en-tête suffit à naviguer.
+  // L'accueil n'a pas de pied de page (demande du propriétaire, 28/11/2026).
+  if (pathname === "/" || pathname === "/moov/porter-des-colis") {
+    return (
+      <>
+        {header}
+        <main className="flex-1">{children}</main>
+        {pathname !== "/" && homeFooter}
+      </>
+    );
+  }
 
   return (
     <>

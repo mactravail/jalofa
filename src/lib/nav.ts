@@ -1,6 +1,8 @@
 export type NavLink = { href: string; label: string };
 
 export const NAV_LINKS: NavLink[] = [
+  // Les boutiques de couture (l'ancien accueil, déplacé le 27/11/2026).
+  { href: "/boutiques", label: "JALOFA Couture" },
   { href: "/modeles?category=homme", label: "Homme" },
   { href: "/modeles?category=femme", label: "Femme" },
   // JALOFA AFRIQUE : les habits africains, homme et femme (page `/afrique`).
@@ -28,6 +30,16 @@ export const FOOTER_LINKS: NavLink[] = [
   { href: "/modeles", label: "Tous les modèles" },
   // La FAQ n'est plus affichée sur l'accueil : on y accède depuis le footer.
   { href: "/faq", label: "Questions fréquentes (FAQ)" },
+];
+
+// L'app mobile Jalofa Moov (envoi de colis) : sa page et ses règles, dont les
+// textes viennent de la base de l'app (src/lib/logistic/public-content.ts).
+export const FOOTER_MOOV_LINKS: NavLink[] = [
+  { href: "/moov", label: "Découvrir l'app" },
+  { href: "/moov/conditions", label: "Conditions de l'app" },
+  { href: "/moov/termes-livreur", label: "Termes livreur" },
+  { href: "/moov/confidentialite", label: "Confidentialité de l'app" },
+  { href: "/moov/objets-interdits", label: "Objets interdits" },
 ];
 
 // Pages légales, regroupées dans la barre basse du footer.

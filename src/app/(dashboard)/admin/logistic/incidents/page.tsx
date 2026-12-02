@@ -35,7 +35,12 @@ export default async function LogisticIncidentsPage({
       ) : (
         <div className="space-y-3">
           {list.map((i) => (
-            <div key={i.id} className="bg-card rounded-xl border p-4">
+            <div
+              key={i.id}
+              className={`bg-card rounded-xl border border-l-4 p-4 ${
+                i.status === "open" ? "border-l-rose-500" : "border-l-emerald-500"
+              }`}
+            >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
                   <p className="font-medium">{INCIDENT_KIND_LABELS[i.kind]}</p>

@@ -370,9 +370,19 @@ export function PayoutButton({
   number,
   ibanHolder = null,
   iban = null,
+  early = false,
+  delayDays,
 }: {
   courierId: string;
   name: string;
+  /**
+   * Versement anticipé : payer avant la fin du délai réglé (Réglages). Verse
+   * TOUT l'argent bloqué du livreur dans cette monnaie, y compris les courses
+   * livrées depuis moins longtemps.
+   */
+  early?: boolean;
+  /** Délai réglé, pour l'explication du versement anticipé. */
+  delayDays?: number;
   /** Compte bancaire du livreur, pour les virements en euros. */
   ibanHolder?: string | null;
   iban?: string | null;
@@ -397,13 +407,20 @@ export function PayoutButton({
 
   return (
     <>
-      <Button size="sm" onClick={() => setOpen(true)}>
-        <Wallet /> Marquer comme versé
+      <Button size="sm" variant={early ? "outline" : "default"} onClick={() => setOpen(true)}>
+        <Wallet /> {early ? "Verser maintenant" : "Marquer comme versé"}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Versement à {name}</DialogTitle>
+            <DialogTitle>{early ? "Versement anticipé" : "Versement"} à {name}</DialogTitle>
+            {early && (
+              <p className="rounded-lg border border-orange-500/30 bg-orange-500/5 p-3 text-sm text-orange-700 dark:text-orange-400">
+                Vous versez avant la fin du délai{delayDays ? ` de ${delayDays} jour${delayDays > 1 ? "s" : ""}` : ""}.
+                Le délai sert à attendre un éventuel problème signalé par le client : une fois versé, cet
+                argent ne peut plus lui être remboursé par l&apos;app.
+              </p>
+            )}
             <DialogDescription>
               Payez d&apos;abord {money} au livreur vous-même
               {currency === "EUR"
@@ -482,6 +499,7 @@ export function PayoutButton({
                       reference: reference.trim(),
                       note: note.trim() || null,
                       feeFcfa: currency === "XOF" && fee ? Number(fee) : 0,
+                      early,
                     }),
                   "Versement confirmé",
                   () => setOpen(false),

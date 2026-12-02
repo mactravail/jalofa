@@ -37,7 +37,7 @@ const geistMono = Geist_Mono({
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
   subsets: ["latin"],
-  weight: ["500"],
+  weight: ["500", "700"],
   display: "swap",
 });
 

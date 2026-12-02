@@ -150,6 +150,8 @@ export async function recordPayout(input: {
   note: string | null;
   /** Frais du transfert Wave Business / Orange Money, payés par Jalofa. */
   feeFcfa?: number;
+  /** Versement anticipé : aussi les courses livrées depuis moins que le délai réglé. */
+  early?: boolean;
 }): Promise<ActionResult> {
   const { data, error } = await rpc("logistic_admin_record_payout", {
     p_courier: input.courierId,
@@ -157,6 +159,7 @@ export async function recordPayout(input: {
     p_reference: input.reference,
     p_note: input.note,
     p_currency: input.currency ?? "XOF",
+    p_early: input.early === true,
   });
   const row = Array.isArray(data)
     ? (data[0] as { payout_id: string; amount_fcfa: number; deliveries: number; currency?: string })

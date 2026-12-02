@@ -3,7 +3,12 @@ import {
   AlertTriangle,
   BadgeCheck,
   Bike,
+  FileText,
+  Gift,
   Landmark,
+  Megaphone,
+  Plane,
+  Settings2,
   MapPinned,
   Package,
   Send,
@@ -34,6 +39,8 @@ import {
   UserCog,
   Users,
 } from "lucide-react";
+
+import type { Tone } from "@/components/admin/tones";
 
 /**
  * Le menu de l'espace d'administration — la vigie de la place de marché. Comme
@@ -87,7 +94,14 @@ export type AdminNavId =
   | "logisticZones"
   | "logisticPayouts"
   | "logisticFinance"
-  | "logisticIncidents";
+  | "logisticIncidents"
+  | "logisticTrips"
+  | "logisticReviews"
+  | "logisticReferral"
+  | "logisticAnnouncements"
+  | "logisticTexts"
+  | "logisticStats"
+  | "logisticSettings";
 
 /** Racine de l'administration Jalofa Logistic (application de livraison). */
 export const LOGISTIC_ROOT = `${ADMIN_ROOT}/logistic`;
@@ -102,6 +116,8 @@ export type AdminNavItem = {
 export type AdminNavGroup = {
   /** null = groupe de tête, sans intitulé. */
   label: string | null;
+  /** Couleur de la rubrique (icônes du menu et en-tête des pages). */
+  tone: Tone;
   items: AdminNavItem[];
 };
 
@@ -111,6 +127,7 @@ export type AdminBadges = Partial<Record<AdminNavId, number>>;
 export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: null,
+    tone: "sky",
     items: [
       {
         id: "overview",
@@ -150,6 +167,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
   {
     label: "Marché",
+    tone: "emerald",
     items: [
       {
         id: "orders",
@@ -208,6 +226,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     // `/admin/reversements` restent en place (non liées) pour un retour éventuel
     // des forfaits — voir aussi `src/lib/subscriptions.ts`.
     label: "Prestataires",
+    tone: "violet",
     items: [
       {
         // Anti-arnaque : un nouveau pro ne vend qu'une fois validé ici.
@@ -234,6 +253,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     // JALOFA est le SEUL vendeur de tissus : l'ancien espace vendeur vit ici.
     // Le compte admin principal est la boutique (`vendors.is_platform`).
     label: "Boutique JALOFA",
+    tone: "amber",
     items: [
       {
         id: "fabrics",
@@ -297,6 +317,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     // Jalofa Logistic : l'application mobile de livraison (tables `logistic_*`).
     label: "Logistic",
+    tone: "orange",
     items: [
       { id: "logistic", href: LOGISTIC_ROOT, label: "Vue Logistic", icon: Truck },
       { id: "logisticDeliveries", href: `${LOGISTIC_ROOT}/envois`, label: "Envois", icon: Package },
@@ -305,11 +326,27 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { id: "logisticPayouts", href: `${LOGISTIC_ROOT}/versements`, label: "Versements", icon: Wallet },
       { id: "logisticFinance", href: `${LOGISTIC_ROOT}/finances`, label: "Finances", icon: Landmark },
       { id: "logisticIncidents", href: `${LOGISTIC_ROOT}/incidents`, label: "Incidents", icon: AlertTriangle },
+      { id: "logisticTrips", href: `${LOGISTIC_ROOT}/voyages`, label: "Voyages", icon: Plane },
+      { id: "logisticReviews", href: `${LOGISTIC_ROOT}/avis`, label: "Avis", icon: Star },
+      { id: "logisticReferral", href: `${LOGISTIC_ROOT}/parrainage`, label: "Parrainage", icon: Gift },
       { id: "logisticZones", href: `${LOGISTIC_ROOT}/zones`, label: "Villes et zones", icon: MapPinned },
     ],
   },
   {
+    // Piloter l'app mobile sans la recoder ni la republier (migration
+    // 20261125000003_admin_control_center.sql du projet Logistic).
+    label: "App Jalofa Moov",
+    tone: "fuchsia",
+    items: [
+      { id: "logisticStats", href: `${LOGISTIC_ROOT}/statistiques`, label: "Statistiques", icon: BarChart3 },
+      { id: "logisticAnnouncements", href: `${LOGISTIC_ROOT}/annonces`, label: "Annonces", icon: Megaphone },
+      { id: "logisticTexts", href: `${LOGISTIC_ROOT}/textes`, label: "Textes de l'app", icon: FileText },
+      { id: "logisticSettings", href: `${LOGISTIC_ROOT}/reglages`, label: "Réglages", icon: Settings2 },
+    ],
+  },
+  {
     label: "Catalogue",
+    tone: "teal",
     items: [
       {
         id: "models",
@@ -339,3 +376,24 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
 ];
+
+/** L'entrée du menu (et sa rubrique) qui correspond à la page ouverte. */
+export function findActiveNav(
+  pathname: string,
+): { item: AdminNavItem; group: AdminNavGroup } | null {
+  // Les racines (vue d'ensemble, vue Logistic) ne s'allument que sur elles-mêmes ;
+  // sinon la plus longue adresse qui correspond gagne (ex. Avis Logistic ≠ Avis).
+  let best: { item: AdminNavItem; group: AdminNavGroup } | null = null;
+  for (const group of ADMIN_NAV) {
+    for (const item of group.items) {
+      const hit =
+        item.href === ADMIN_ROOT || item.href === LOGISTIC_ROOT
+          ? pathname === item.href
+          : pathname === item.href || pathname.startsWith(`${item.href}/`);
+      if (hit && (!best || item.href.length > best.item.href.length)) {
+        best = { item, group };
+      }
+    }
+  }
+  return best;
+}

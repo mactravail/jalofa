@@ -4,6 +4,8 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { FeeRateRow, PayinFeesButton, SettlementButton } from "@/components/admin/logistic/finance";
 import { EmptyState, FilterTabs, formatDate, SectionHeader } from "@/components/admin/logistic/parts";
 import { formatPrice } from "@/lib/constants";
+import { TONES, type Tone } from "@/components/admin/tones";
+import { cn } from "@/lib/utils";
 import { getFinanceSummary, listFeeRates, listPayins, listSettlements } from "@/lib/logistic/finance";
 import { listPayouts } from "@/lib/logistic/data";
 import { PAYMENT_METHOD_LABELS, PAYOUT_METHOD_LABELS } from "@/lib/logistic/labels";
@@ -34,23 +36,33 @@ function periodStart(p: string | undefined): Date | null {
   }
 }
 
+/** Tuile chiffrée : trait coloré en haut ; rouge pour une sortie d'argent, vert plein pour la marge. */
 function Stat({
   label,
   value,
   hint,
   strong,
   negative,
+  tone = "sky",
 }: {
   label: string;
   value: number;
   hint?: string;
   strong?: boolean;
   negative?: boolean;
+  tone?: Tone;
 }) {
+  const t = TONES[negative ? "rose" : strong ? "emerald" : tone];
   return (
-    <div className={`bg-card rounded-xl border p-4 ${strong ? "ring-foreground/15 ring-2" : ""}`}>
+    <div
+      className={cn(
+        "bg-card relative overflow-hidden rounded-xl border p-4",
+        strong && "border-emerald-500/40 bg-emerald-500/10",
+      )}
+    >
+      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", t.solid)} />
       <p className="text-muted-foreground text-xs">{label}</p>
-      <p className={`mt-1 text-xl font-bold tracking-tight ${negative && value > 0 ? "text-destructive" : ""}`}>
+      <p className={cn("mt-1 text-xl font-bold tracking-tight", (strong || (negative && value > 0)) && t.text)}>
         {negative && value > 0 ? "− " : ""}
         {formatPrice(value)}
       </p>
@@ -90,16 +102,16 @@ export default async function LogisticFinancePage({
       />
 
       {/* ------------------------------------------------------ synthèse */}
-      <SectionHeader title="1. Paiements des clients (Bictorys)" count={s.payins} />
+      <SectionHeader tone="sky" title="1. Paiements des clients (Bictorys)" count={s.payins} />
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Stat label="Payé par les clients" value={s.client_paid} hint="prix + 2 % de frais" />
+        <Stat tone="sky" label="Payé par les clients" value={s.client_paid} hint="prix + 2 % de frais" />
         <Stat label="Frais de service 2 %" value={s.service_fees} hint="hors envois remboursés" />
         <Stat label="Remboursé aux clients" value={s.refunded} negative />
         <Stat label="Prix des livreurs" value={s.courier_prices} hint="hors envois remboursés" />
       </div>
 
       <div className="mt-8">
-        <SectionHeader title="2. Reversements Bictorys → Wave pro" />
+        <SectionHeader tone="blue" title="2. Reversements Bictorys → Wave pro" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat
             label="Commissions PAYIN Bictorys"
@@ -108,26 +120,26 @@ export default async function LogisticFinancePage({
             hint={s.payins_with_estimated_fees > 0 ? `${s.payins_with_estimated_fees} paiement(s) estimé(s)` : "réelles"}
           />
           <Stat label="Frais opérateur" value={s.operator_fees} negative hint="Wave, Orange Money, carte" />
-          <Stat label="Net attendu de Bictorys" value={s.net_expected} />
-          <Stat label="Reçu sur le Wave pro" value={s.settled} hint={`reste à recevoir : ${formatPrice(s.unsettled)}`} />
+          <Stat tone="blue" label="Net attendu de Bictorys" value={s.net_expected} />
+          <Stat tone="blue" label="Reçu sur le Wave pro" value={s.settled} hint={`reste à recevoir : ${formatPrice(s.unsettled)}`} />
         </div>
       </div>
 
       <div className="mt-8">
-        <SectionHeader title="3. Livreurs (payés par Jalofa)" />
+        <SectionHeader tone="amber" title="3. Livreurs (payés par Jalofa)" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Course en cours" value={s.courier_held} hint="pas encore livrée" />
-          <Stat label="Dû aux livreurs" value={s.courier_due} hint="livré, pas encore versé" />
-          <Stat label="Versé aux livreurs" value={s.courier_paid} hint="Wave Business / Orange Money" />
+          <Stat tone="amber" label="Course en cours" value={s.courier_held} hint="pas encore livrée" />
+          <Stat tone="amber" label="Dû aux livreurs" value={s.courier_due} hint="livré, pas encore versé" />
+          <Stat tone="emerald" label="Versé aux livreurs" value={s.courier_paid} hint="Wave Business / Orange Money" />
           <Stat label="Frais des transferts" value={s.payout_fees} negative />
         </div>
       </div>
 
       <div className="mt-8">
-        <SectionHeader title="4. Jalofa" />
+        <SectionHeader tone="emerald" title="4. Jalofa" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Stat label="Frais de service 2 %" value={s.service_fees} />
-          <Stat label="Commission 6 % sur les livreurs" value={s.commission} />
+          <Stat tone="violet" label="Commission 6 % sur les livreurs" value={s.commission} />
           <Stat
             label="Frais payés par Jalofa"
             value={s.bictorys_fees + s.operator_fees + s.payout_fees}

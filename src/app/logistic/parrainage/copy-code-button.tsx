@@ -29,10 +29,10 @@ export function CopyCodeButton({
     <button
       type="button"
       onClick={copy}
-      className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/15 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-white/5"
+      className="mt-4 inline-flex items-center gap-2 rounded-full border border-[#000000]/25 px-5 py-2.5 text-sm font-semibold transition-colors hover:bg-[#000000]/5"
     >
       {copied ? (
-        <Check className="size-4 text-[#ff7d00]" aria-hidden />
+        <Check className="size-4 text-[#e85d00]" aria-hidden />
       ) : (
         <Copy className="size-4" aria-hidden />
       )}

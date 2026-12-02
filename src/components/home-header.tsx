@@ -12,6 +12,7 @@ import { display } from "@/lib/display-font";
 import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/locale-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
+import { HomeNav } from "@/components/moov-home/home-nav";
 
 const TEXT_LINK =
   "text-sm tracking-[0.1em] whitespace-nowrap uppercase transition-opacity hover:opacity-70";
@@ -117,7 +118,11 @@ function Header({
   );
 }
 
-/** Le même header partout : seule la home le rend transparent sur sa vidéo. */
+/**
+ * L'accueil (`/`, envoi de colis) a son propre en-tête sable ; ailleurs, le
+ * header du site, rendu transparent sur la vidéo de `/boutiques` (l'ancien
+ * accueil, déplacé le 27/11/2026).
+ */
 export function HeaderForRoute({
   isAuthenticated,
   userMenu,
@@ -126,7 +131,9 @@ export function HeaderForRoute({
   userMenu: React.ReactNode;
 }) {
   const pathname = usePathname();
+  if (pathname === "/" || pathname === "/moov/porter-des-colis")
+    return <HomeNav isAuthenticated={isAuthenticated} userMenu={userMenu} isHome={pathname === "/"} />;
   return (
-    <Header isAuthenticated={isAuthenticated} userMenu={userMenu} overVideo={pathname === "/"} />
+    <Header isAuthenticated={isAuthenticated} userMenu={userMenu} overVideo={pathname === "/boutiques"} />
   );
 }

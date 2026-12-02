@@ -19,16 +19,39 @@ import { DeliveryLine, EmptyState, SectionHeader } from "@/components/admin/logi
 import { RevenueChart } from "@/components/dashboard/revenue-chart";
 import { formatPrice, formatTimeAgo } from "@/lib/constants";
 import { getLogisticOverview } from "@/lib/logistic/data";
+import { getAppSettings } from "@/lib/logistic/control-data";
 import { VEHICLE_LABELS } from "@/lib/logistic/labels";
+import { TONES, type Tone } from "@/components/admin/tones";
+import { cn } from "@/lib/utils";
 
 export default async function LogisticOverviewPage() {
-  const o = await getLogisticOverview();
+  const [o, settings] = await Promise.all([getLogisticOverview(), getAppSettings()]);
+  const commission = settings ? String(settings.commission_percent).replace(".", ",") : "6";
+  // Interrupteurs d'urgence encore actifs : à ne pas oublier.
+  const alerts = [
+    settings?.maintenance && "L'app est en maintenance : personne ne peut l'utiliser.",
+    settings?.deliveries_paused && "Les nouveaux envois sont suspendus.",
+    settings && !settings.courier_signups_open && "Les inscriptions des livreurs sont fermées.",
+  ].filter((a): a is string => typeof a === "string");
 
   return (
     <AdminPage
       title="Jalofa Logistic"
       subtitle="Envois, livreurs et argent de l'application de livraison, en un coup d'œil."
     >
+      {alerts.map((a) => (
+        <Link
+          key={a}
+          href="/admin/logistic/reglages"
+          className="mb-4 flex items-center gap-3 rounded-xl border border-orange-500/30 bg-orange-500/5 p-4 text-sm text-orange-700 dark:text-orange-400"
+        >
+          <AlertTriangle className="size-4 shrink-0" />
+          <span>
+            {a} <span className="underline">Changer dans Réglages</span>
+          </span>
+        </Link>
+      ))}
+
       {o.money.toRefund.count > 0 && (
         <Link
           href="/admin/logistic/envois?statut=a_rembourser"
@@ -51,32 +74,36 @@ export default async function LogisticOverviewPage() {
           value={formatPrice(o.money.collected)}
           hint={`${o.deliveries.total} envoi${o.deliveries.total > 1 ? "s" : ""} payé${o.deliveries.total > 1 ? "s" : ""}`}
           accent
+          tone="emerald"
         />
         <StatCard
           icon={Percent}
           label="Commission Jalofa"
+          tone="violet"
           value={formatPrice(o.money.commission)}
-          hint={`3 % sur ${o.deliveries.delivered} envoi${o.deliveries.delivered > 1 ? "s" : ""} livré${o.deliveries.delivered > 1 ? "s" : ""}`}
+          hint={`${commission} % sur ${o.deliveries.delivered} envoi${o.deliveries.delivered > 1 ? "s" : ""} livré${o.deliveries.delivered > 1 ? "s" : ""}`}
         />
         <StatCard
           icon={Wallet}
           label="À verser aux livreurs"
+          tone="amber"
           value={formatPrice(o.money.dueToCouriers)}
           hint={`${formatPrice(o.money.held)} bloqués au total`}
         />
         <StatCard
           icon={Package}
           label="Envois en cours"
+          tone="blue"
           value={String(o.deliveries.active)}
           hint={`${o.deliveries.awaitingCourier} en attente du livreur`}
         />
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:mt-4 sm:gap-4 lg:grid-cols-4">
-        <MiniStat icon={Clock} label="Livreurs à valider" value={o.couriers.pending} href="/admin/logistic/livreurs?statut=pending" />
-        <MiniStat icon={Bike} label={`Livreurs validés · ${o.couriers.online} en ligne`} value={o.couriers.approved} href="/admin/logistic/livreurs?statut=approved" />
-        <MiniStat icon={Users} label="Expéditeurs" value={o.senders} href="/admin/logistic/expediteurs" />
-        <MiniStat icon={AlertTriangle} label="Incidents ouverts" value={o.openIncidents} href="/admin/logistic/incidents" />
+        <MiniStat tone="amber" icon={Clock} label="Livreurs à valider" value={o.couriers.pending} href="/admin/logistic/livreurs?statut=pending" />
+        <MiniStat tone="emerald" icon={Bike} label={`Livreurs validés · ${o.couriers.online} en ligne`} value={o.couriers.approved} href="/admin/logistic/livreurs?statut=approved" />
+        <MiniStat tone="sky" icon={Users} label="Expéditeurs" value={o.senders} href="/admin/logistic/expediteurs" />
+        <MiniStat tone="rose" icon={AlertTriangle} label="Incidents ouverts" value={o.openIncidents} href="/admin/logistic/incidents" />
       </div>
 
       <div className="mt-6">
@@ -103,7 +130,7 @@ export default async function LogisticOverviewPage() {
         </section>
 
         <section className="min-w-0">
-          <SectionHeader title="Livreurs à valider" href="/admin/logistic/livreurs?statut=pending" count={o.couriers.pending} />
+          <SectionHeader tone="amber" title="Livreurs à valider" href="/admin/logistic/livreurs?statut=pending" count={o.couriers.pending} />
           {o.pendingCouriers.length === 0 ? (
             <EmptyState>Aucune inscription en attente.</EmptyState>
           ) : (
@@ -130,9 +157,11 @@ export default async function LogisticOverviewPage() {
           )}
           <Link
             href="/admin/logistic/zones"
-            className="bg-card hover:border-primary/40 mt-4 flex items-center gap-3 rounded-xl border p-4 text-sm transition-colors"
+            className="bg-card mt-4 flex items-center gap-3 rounded-xl border p-4 text-sm transition-colors hover:border-teal-500/40"
           >
-            <MapPinned className="text-muted-foreground size-4" />
+            <span className="grid size-8 place-items-center rounded-lg bg-teal-500/15 text-teal-600 dark:text-teal-400">
+              <MapPinned className="size-4" />
+            </span>
             Gérer les villes et les zones de livraison
           </Link>
         </section>
@@ -146,22 +175,35 @@ function MiniStat({
   label,
   value,
   href,
+  tone,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
   value: number;
   href: string;
+  tone: Tone;
 }) {
+  const t = TONES[tone];
+  // Un chiffre « à traiter » (à valider, incidents) s'allume quand il n'est pas nul.
+  const hot = value > 0 && (tone === "amber" || tone === "rose");
   return (
     <Link
       href={href}
-      className="bg-card hover:border-primary/40 flex items-center gap-3 rounded-xl border p-4 transition-colors"
+      className={cn(
+        "bg-card flex items-center gap-3 rounded-xl border p-4 transition-colors hover:border-foreground/20",
+        hot && cn(t.border, t.soft),
+      )}
     >
-      <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+      <span
+        className={cn(
+          "flex size-9 shrink-0 items-center justify-center rounded-lg",
+          hot ? cn(t.solid, "text-white") : t.tile,
+        )}
+      >
         <Icon className="size-4" />
       </span>
       <div className="min-w-0">
-        <p className="text-lg leading-none font-bold">{value}</p>
+        <p className={cn("text-lg leading-none font-bold", t.text)}>{value}</p>
         <p className="text-muted-foreground mt-1 truncate text-xs">{label}</p>
       </div>
     </Link>

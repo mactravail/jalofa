@@ -4,6 +4,7 @@ import { MainChrome } from "@/components/main-chrome";
 import { SiteBottomNav } from "@/components/site-bottom-nav";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { HomeFooter } from "@/components/moov-home/home-footer";
 
 export default function MainLayout({
   children,
@@ -15,6 +16,7 @@ export default function MainLayout({
       <MainChrome
         header={<SiteHeader />}
         footer={<SiteFooter />}
+        homeFooter={<HomeFooter />}
         bottomNav={<SiteBottomNav />}
       >
         {children}

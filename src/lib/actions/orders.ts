@@ -213,7 +213,15 @@ export async function requestGarmentQuote(
     measurementId = measurement.id as string;
   }
 
-  const { data: order, error } = await supabase
+  // Écrite par le serveur (prix du tissu calculé ci-dessus) : la base refuse
+  // une commande écrite directement depuis un navigateur.
+  let orderDb: ReturnType<typeof createAdminClient>;
+  try {
+    orderDb = createAdminClient();
+  } catch {
+    return { ok: false, error: "La demande de devis est indisponible pour le moment. Réessayez." };
+  }
+  const { data: order, error } = await orderDb
     .from("orders")
     .insert({
       client_id: user.id,

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { Gift, Package, UserPlus } from "lucide-react";
+import { getMoovConfig } from "@/lib/logistic/public-content";
 import { CopyCodeButton } from "./copy-code-button";
 
-// Page du lien de parrainage de l'app Jalofa Logistic :
+// Page du lien de parrainage de l'app Jalofa Moov :
 //   https://jalofa.com/logistic/parrainage?code=K7M2QX
 // (lib/features/referral/domain/referral.dart du projet Logistic).
 // Elle montre le code du parrain et renvoie vers l'app. Elle n'enregistre
@@ -11,23 +12,15 @@ import { CopyCodeButton } from "./copy-code-button";
 // de l'inscription, et c'est le serveur qui le vérifie.
 
 export const metadata: Metadata = {
-  title: "Invitation — Jalofa Logistic",
+  title: "Invitation — Jalofa Moov",
   description:
-    "Un ami vous invite sur Jalofa Logistic : envoyez vos colis avec des livreurs et des voyageurs, au Sénégal et en Europe.",
+    "Un ami vous invite sur Jalofa Moov : envoyez vos colis avec des livreurs et des voyageurs, au Sénégal et en Europe.",
   robots: { index: false, follow: false },
 };
 
 type Props = {
   searchParams: Promise<{ code?: string | string[] }>;
 };
-
-// Lien de la fiche Google Play, donné par l'environnement (Vercel) une fois
-// l'app publiée et la fiche vérifiée. Tant qu'il manque, pas de bouton
-// (il mènerait à une page Play Store introuvable) : « Bientôt disponible ».
-function playStoreUrl(): string | null {
-  const url = process.env.LOGISTIC_PLAY_STORE_URL?.trim();
-  return url && url.startsWith("https://play.google.com/") ? url : null;
-}
 
 // Même format que le serveur (logistic_referral_codes.code) : 6 caractères
 // A-Z et 2-9. Espaces et tirets tolérés, comme à la saisie dans l'app.
@@ -49,14 +42,16 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
   const code = cleanCode(raw);
   const it = await isItalian();
   const t = (fr: string, itText: string) => (it ? itText : fr);
-  const playStore = playStoreUrl();
+  // Lien Play Store (LOGISTIC_PLAY_STORE_URL dans Vercel) ;
+  // tant qu'il manque : « Bientôt disponible ».
+  const playStore = (await getMoovConfig()).storeUrl;
 
   const steps = [
     {
       icon: Package,
       text: t(
-        "Installez l'app Jalofa Logistic.",
-        "Installa l'app Jalofa Logistic.",
+        "Installez l'app Jalofa Moov.",
+        "Installa l'app Jalofa Moov.",
       ),
     },
     {
@@ -81,18 +76,18 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
   ];
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#111112] px-4 py-12 text-[#fcfcfc]">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1e1e20] p-8 text-center">
+    <main className="flex min-h-svh items-center justify-center bg-[#e2dcce] px-4 py-12 text-[#000000]">
+      <div className="w-full max-w-md rounded-3xl border border-[#000000]/10 bg-[#ebe6dc] p-8 text-center">
         <p className="text-sm font-semibold tracking-[0.3em]">JALOFA</p>
 
         <h1 className="mt-8 text-2xl font-semibold">
           {t(
-            "Un ami vous invite sur Jalofa Logistic",
-            "Un amico ti invita su Jalofa Logistic",
+            "Un ami vous invite sur Jalofa Moov",
+            "Un amico ti invita su Jalofa Moov",
           )}
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-white/70">
+        <p className="mt-4 text-sm leading-relaxed text-[#000000]/70">
           {t(
             "Envoyez vos colis avec des livreurs et des voyageurs qui ont de la place dans leur valise, en ville ou d'un pays à l'autre. Vous payez dans l'app.",
             "Spedisci i tuoi pacchi con corrieri e viaggiatori che hanno spazio in valigia, in città o da un paese all'altro. Paghi nell'app.",
@@ -100,11 +95,11 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
         </p>
 
         {code ? (
-          <div className="mt-8 rounded-2xl border border-[#ff7d00]/40 bg-[#ff7d00]/5 px-4 py-6">
-            <p className="text-xs font-semibold uppercase tracking-widest text-white/60">
+          <div className="mt-8 rounded-2xl border border-[#ff7d00]/50 bg-[#ff7d00]/10 px-4 py-6">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#000000]/60">
               {t("Code de parrainage", "Codice invito")}
             </p>
-            <p className="mt-2 font-mono text-4xl font-semibold tracking-[0.25em] text-[#ff7d00]">
+            <p className="mt-2 font-mono text-4xl font-semibold tracking-[0.25em] text-[#000000]">
               {code}
             </p>
             <CopyCodeButton
@@ -114,7 +109,7 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
             />
           </div>
         ) : (
-          <p className="mt-8 rounded-2xl border border-white/10 px-4 py-4 text-sm text-white/70">
+          <p className="mt-8 rounded-2xl border border-[#000000]/15 px-4 py-4 text-sm text-[#000000]/70">
             {t(
               "Ce lien ne contient pas de code valide. Demandez à votre ami de vous renvoyer son code : il le trouve dans l'app, page « Inviter un ami ».",
               "Questo link non contiene un codice valido. Chiedi al tuo amico di rimandarti il suo codice: lo trova nell'app, pagina « Invita un amico ».",
@@ -125,10 +120,10 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
         <ol className="mt-8 space-y-4 text-left">
           {steps.map(({ icon: Icon, text }, i) => (
             <li key={i} className="flex items-start gap-3">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white/5">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-[#000000]">
                 <Icon className="size-4 text-[#ff7d00]" aria-hidden />
               </span>
-              <span className="pt-2 text-sm leading-relaxed text-white/80">{text}</span>
+              <span className="pt-2 text-sm leading-relaxed text-[#000000]/80">{text}</span>
             </li>
           ))}
         </ol>
@@ -136,17 +131,21 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
         {playStore ? (
           <a
             href={playStore}
-            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#ff7d00] px-6 py-4 text-base font-semibold text-[#111112] transition-opacity hover:opacity-90"
+            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#000000] px-6 py-4 text-base font-semibold text-[#f3eee4] transition-opacity hover:opacity-90"
           >
             {t("Télécharger l'app", "Scarica l'app")}
           </a>
         ) : (
-          <p className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-white/15 px-6 py-4 text-base font-semibold text-white/70">
+          <p className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-[#000000]/25 px-6 py-4 text-base font-semibold text-[#000000]/70">
             {t("Bientôt disponible sur Google Play", "Presto disponibile su Google Play")}
           </p>
         )}
 
-        <p className="mt-6 text-xs text-white/50">
+        <a href={it ? "/it/moov" : "/moov"} className="mt-4 inline-block text-sm text-[#000000] underline decoration-[#ff7d00] underline-offset-4">
+          {t("Découvrir l'app Jalofa Moov", "Scopri l'app Jalofa Moov")}
+        </a>
+
+        <p className="mt-6 text-xs text-[#000000]/50">
           {t(
             "Déjà inscrit ? Le code peut encore être saisi dans l'app (Profil → Inviter un ami) tant que vous n'avez fait aucune livraison.",
             "Già iscritto? Puoi ancora inserire il codice nell'app (Profilo → Invita un amico) finché non hai fatto nessuna consegna.",

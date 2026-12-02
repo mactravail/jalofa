@@ -8,6 +8,7 @@
  */
 
 export type DeliveryStatus =
+  | "requested"
   | "awaiting_payment"
   | "pending"
   | "accepted"
@@ -18,7 +19,9 @@ export type DeliveryStatus =
   | "expired";
 
 export const DELIVERY_STATUS_LABELS: Record<DeliveryStatus, string> = {
-  awaiting_payment: "Paiement en cours",
+  // Depuis le 26/11/2026 le client paie APRÈS l'acceptation du livreur.
+  requested: "Demande envoyée",
+  awaiting_payment: "Accepté, paiement attendu",
   pending: "En attente du livreur",
   accepted: "Confirmé",
   picked_up: "Colis récupéré",
@@ -41,6 +44,7 @@ export const DELIVERY_STATUSES = Object.keys(
 
 /** Envois en cours : ni livrés, ni refusés, ni annulés. */
 export const ACTIVE_STATUSES: DeliveryStatus[] = [
+  "requested",
   "awaiting_payment",
   "pending",
   "accepted",
@@ -173,13 +177,56 @@ export const ADMIN_INCIDENT_KINDS = (Object.keys(INCIDENT_KIND_LABELS) as Incide
   (k) => k !== "courier_cancelled" && k !== "no_local_courier",
 );
 
-/** Livreurs payés 3 jours après la livraison (décision du propriétaire, 22/11/2026). */
+/**
+ * Délai de versement par défaut (décision du propriétaire, 22/11/2026). La
+ * vraie valeur est réglée dans l'admin (Réglages → Versement des livreurs,
+ * `logistic_settings.payout_delay_days`) : lire `getPayoutDelayDays()`.
+ */
 export const PAYOUT_DELAY_DAYS = 3;
 
-/** Livré il y a au moins 3 jours : peut être versé. */
-export function payoutReady(deliveredAt: string | null, now = Date.now()): boolean {
+/** Décalage (ms) de l'heure de Rome par rapport à UTC à cet instant. */
+function romeOffsetMs(at: number): number {
+  const p = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Europe/Rome",
+    hourCycle: "h23",
+    year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(new Date(at));
+  const n = (t: string) => Number(p.find((x) => x.type === t)?.value);
+  return Date.UTC(n("year"), n("month") - 1, n("day"), n("hour"), n("minute"), n("second")) - Math.floor(at / 1000) * 1000;
+}
+
+/**
+ * Euros (Stripe Connect, migration 20261127000001 du projet Logistic) : le
+ * lundi qui suit la livraison, 00:00 heure de Rome — même calcul que
+ * `logistic_payable_at` dans la base.
+ */
+export function nextMondayRome(deliveredAt: string | Date): Date {
+  const t = new Date(deliveredAt).getTime();
+  const local = new Date(t + romeOffsetMs(t));          // heure de Rome lue en UTC
+  const isoDay = local.getUTCDay() === 0 ? 7 : local.getUTCDay();
+  const mondayUtc = Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate() + 8 - isoDay);
+  return new Date(mondayUtc - romeOffsetMs(mondayUtc));
+}
+
+/**
+ * Versable sans versement anticipé : FCFA = livré depuis au moins `delayDays`
+ * jours ; euros = le lundi qui suit la livraison est passé.
+ */
+export function payoutReady(
+  deliveredAt: string | null,
+  delayDays: number = PAYOUT_DELAY_DAYS,
+  now = Date.now(),
+  currency?: Currency | null,
+): boolean {
   if (!deliveredAt) return false;
-  return now - new Date(deliveredAt).getTime() >= PAYOUT_DELAY_DAYS * 24 * 3600 * 1000;
+  if (currency === "EUR") return nextMondayRome(deliveredAt).getTime() <= now;
+  return now - new Date(deliveredAt).getTime() >= delayDays * 24 * 3600 * 1000;
+}
+
+/** « 1 jour », « 3 jours ». */
+export function daysLabel(n: number): string {
+  return `${n} jour${n > 1 ? "s" : ""}`;
 }
 
 export const DELETION_REASON_LABELS: Record<string, string> = {

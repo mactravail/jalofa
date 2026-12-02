@@ -7,6 +7,7 @@ const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://jalofa.com").repl
 
 const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "", priority: 1 },
+  { path: "/boutiques", priority: 0.9 },
   { path: "/afrique", priority: 0.9 },
   { path: "/europe", priority: 0.9 },
   // /homme et /femme n'existent pas (404) : les collections vivent sur /modeles.
@@ -17,6 +18,12 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/tailleurs", priority: 0.8 },
   { path: "/inspiration", priority: 0.6 },
   { path: "/faq", priority: 0.5 },
+  { path: "/moov", priority: 0.8 },
+  { path: "/moov/faq", priority: 0.4 },
+  { path: "/moov/conditions", priority: 0.2 },
+  { path: "/moov/termes-livreur", priority: 0.2 },
+  { path: "/moov/confidentialite", priority: 0.2 },
+  { path: "/moov/objets-interdits", priority: 0.2 },
   { path: "/conditions", priority: 0.2 },
   { path: "/confidentialite", priority: 0.2 },
   { path: "/mentions-legales", priority: 0.2 },

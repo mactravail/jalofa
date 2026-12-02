@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { CircleAlert, CircleCheck } from "lucide-react";
 
-// Page de retour après un paiement Bictorys (app Jalofa Logistic).
+// Page de retour après un paiement Bictorys (app Jalofa Moov).
 // Bictorys y renvoie le client : ?id=<envoi>&r=ok|echec
 // (successRedirectUrl / errorRedirectUrl, voir supabase/functions/_shared/common.ts
 // du projet Logistic). Cette page NE prouve PAS le paiement : seul le webhook
 // Bictorys le valide. Elle invite simplement à retourner dans l'app.
 
 export const metadata: Metadata = {
-  title: "Paiement — Jalofa Logistic",
+  title: "Paiement — Jalofa Moov",
   robots: { index: false, follow: false },
 };
 
@@ -32,15 +32,15 @@ export default async function LogisticPaymentReturnPage({ searchParams }: Props)
   const ok = r === "ok";
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#111112] px-4 py-12 text-[#fcfcfc]">
-      <div className="w-full max-w-md rounded-3xl border border-white/10 bg-[#1e1e20] p-8 text-center">
+    <main className="flex min-h-svh items-center justify-center bg-[#e2dcce] px-4 py-12 text-[#000000]">
+      <div className="w-full max-w-md rounded-3xl border border-[#000000]/10 bg-[#ebe6dc] p-8 text-center">
         <p className="text-sm font-semibold tracking-[0.3em]">JALOFA</p>
 
         <div className="mt-8 flex justify-center">
           {ok ? (
             <CircleCheck className="size-14 text-[#ff7d00]" aria-hidden />
           ) : (
-            <CircleAlert className="size-14 text-[#e40014]" aria-hidden />
+            <CircleAlert className="size-14 text-[#c6373c]" aria-hidden />
           )}
         </div>
 
@@ -48,21 +48,21 @@ export default async function LogisticPaymentReturnPage({ searchParams }: Props)
           {ok ? "Paiement envoyé" : "Le paiement n'a pas abouti"}
         </h1>
 
-        <p className="mt-4 text-sm leading-relaxed text-white/70">
+        <p className="mt-4 text-sm leading-relaxed text-[#000000]/70">
           {ok
-            ? "Retournez dans l'app Jalofa Logistic. Votre envoi passera à « En attente du livreur » dès que le paiement sera confirmé, en général en quelques secondes."
-            : "Retournez dans l'app Jalofa Logistic pour réessayer ou choisir un autre moyen de paiement. Si un montant a quand même été prélevé, il vous sera remboursé automatiquement."}
+            ? "Retournez dans l'app Jalofa Moov. Votre envoi sera confirmé dès que le paiement sera reçu, en général en quelques secondes."
+            : "Retournez dans l'app Jalofa Moov pour réessayer ou choisir un autre moyen de paiement. Si un montant a quand même été prélevé, il vous sera remboursé automatiquement."}
         </p>
 
         <a
           href={appLink(id)}
-          className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#ff7d00] px-6 py-4 text-base font-semibold text-[#111112] transition-opacity hover:opacity-90"
+          className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#000000] px-6 py-4 text-base font-semibold text-[#f3eee4] transition-opacity hover:opacity-90"
         >
           Retourner dans l&apos;app
         </a>
 
-        <p className="mt-6 text-xs text-white/50">
-          Le bouton ne marche pas ? Ouvrez l&apos;app Jalofa Logistic vous-même,
+        <p className="mt-6 text-xs text-[#000000]/50">
+          Le bouton ne marche pas ? Ouvrez l&apos;app Jalofa Moov vous-même,
           puis fermez cette page.
         </p>
       </div>
