@@ -24,6 +24,7 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/moov/termes-livreur", priority: 0.2 },
   { path: "/moov/confidentialite", priority: 0.2 },
   { path: "/moov/objets-interdits", priority: 0.2 },
+  { path: "/moov/supprimer-mon-compte", priority: 0.2 },
   { path: "/conditions", priority: 0.2 },
   { path: "/confidentialite", priority: 0.2 },
   { path: "/mentions-legales", priority: 0.2 },
