@@ -53,12 +53,6 @@ export async function HomeFooter() {
               className="h-7 w-auto"
             />
           </Link>
-          <p className="mt-5 max-w-xs text-sm leading-relaxed text-[#f3eee4]/60">
-            {t(
-              "Confiez votre colis à un voyageur, en ville ou d'un pays à l'autre.",
-              "Affida il tuo pacco a un viaggiatore, in città o da un paese all'altro.",
-            )}
-          </p>
         </div>
         <div className="grid grid-cols-2 gap-10 sm:grid-cols-3">
           {columns.map((col) => (
