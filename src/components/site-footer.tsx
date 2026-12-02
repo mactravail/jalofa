@@ -3,7 +3,7 @@ import Link from "@/components/i18n/link";
 import { PaymentLogos } from "@/components/payment-logos";
 import { SupportContact } from "@/components/support-contact";
 import { Wordmark } from "@/components/wordmark";
-import { APP_NAME, APP_TAGLINE } from "@/lib/constants";
+import { APP_NAME } from "@/lib/constants";
 import { FOOTER_LEGAL_LINKS, FOOTER_LINKS, FOOTER_MOOV_LINKS, type NavLink } from "@/lib/nav";
 import { getT } from "@/lib/i18n/server";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
@@ -64,9 +64,6 @@ export async function SiteFooter() {
             <Wordmark spread className="sm:hidden" />
             <Wordmark className="hidden sm:inline-block" />
           </Link>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-neutral-400">
-            {t(APP_TAGLINE)}. {t("Fabriqué en Afrique.")}
-          </p>
 
           <div className="mt-8">
             <h3 className="text-sm font-medium text-neutral-100">{t("Contact")}</h3>
