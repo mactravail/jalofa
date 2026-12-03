@@ -204,3 +204,84 @@ export function formatDateTime(iso: string | null | undefined) {
 export function formatDate(iso: string | null | undefined) {
   return iso ? DATE.format(new Date(iso)) : "—";
 }
+
+/** Case chiffrée cliquable, en couleur. `highlight` : pleine couleur quand le chiffre n'est pas nul. */
+export function StatTile({
+  icon: Icon,
+  label,
+  value,
+  href,
+  tone,
+  highlight = false,
+}: {
+  icon: React.ComponentType<{ className?: string }>;
+  label: string;
+  value: number;
+  href: string;
+  tone: Tone;
+  highlight?: boolean;
+}) {
+  const t = TONES[tone];
+  const hot = highlight && value > 0;
+  return (
+    <Link
+      href={href}
+      className={cn(
+        "relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition-colors hover:border-foreground/20",
+        t.border,
+        hot ? t.soft : "bg-card",
+      )}
+    >
+      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", t.solid)} />
+      <span
+        className={cn(
+          "grid size-9 place-items-center rounded-xl",
+          hot ? cn(t.solid, "text-white") : t.tile,
+        )}
+      >
+        <Icon className="size-4" />
+      </span>
+      <div>
+        <p className={cn("text-2xl leading-none font-bold tabular-nums", t.text)}>{value}</p>
+        <p className="text-muted-foreground mt-1.5 text-xs">{label}</p>
+      </div>
+    </Link>
+  );
+}
+
+/** Petite pastille colorée. */
+export function Pill({
+  tone,
+  icon: Icon,
+  children,
+}: {
+  tone: Tone;
+  icon?: React.ComponentType<{ className?: string }>;
+  children: React.ReactNode;
+}) {
+  return (
+    <span className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium", TONES[tone].tile)}>
+      {Icon && <Icon className="size-3" />}
+      {children}
+    </span>
+  );
+}
+
+/** Photo de profil, ou initiales dans un rond coloré. */
+export function PersonAvatar({ name, photo, tone }: { name: string; photo?: string; tone: Tone }) {
+  if (photo) {
+    // eslint-disable-next-line @next/next/no-img-element -- photo du stockage Supabase
+    return <img src={photo} alt="" className="size-10 shrink-0 rounded-full object-cover" />;
+  }
+  const initials = name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((w) => w[0]?.toUpperCase())
+    .join("");
+  return (
+    <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold", TONES[tone].tile)}>
+      {initials || "?"}
+    </span>
+  );
+}

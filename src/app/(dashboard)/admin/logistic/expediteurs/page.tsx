@@ -10,13 +10,19 @@ import {
   Users,
   Wallet,
 } from "lucide-react";
-import Link from "next/link";
 
 import { AdminPage } from "@/components/admin/admin-page";
 import { SenderActions, SenderBadgeSelect } from "@/components/admin/logistic/actions";
 import { ClientBadge } from "@/components/admin/logistic/badges";
 import { RemovePhotoButton } from "@/components/admin/logistic/control/moderation";
-import { EmptyState, FilterTabs, SectionHeader } from "@/components/admin/logistic/parts";
+import {
+  EmptyState,
+  FilterTabs,
+  PersonAvatar,
+  Pill,
+  SectionHeader,
+  StatTile as Tile,
+} from "@/components/admin/logistic/parts";
 import { TONES, type Tone } from "@/components/admin/tones";
 import { Badge } from "@/components/ui/badge";
 import { formatTimeAgo } from "@/lib/constants";
@@ -185,7 +191,7 @@ export default async function LogisticSendersPage({
                   >
                     {i < 3 ? <Trophy className="size-4" /> : i + 1}
                   </span>
-                  <Avatar sender={s} photo={photos.get(s.id)} />
+                  <PersonAvatar name={s.display_name} photo={photos.get(s.id)} tone={toneOf(s)} />
                   <div className="min-w-0 flex-1">
                     <p className="flex items-center gap-2 truncate font-semibold">
                       {s.display_name}
@@ -237,7 +243,7 @@ export default async function LogisticSendersPage({
                 )}
               >
                 <span aria-hidden className={cn("absolute top-3 bottom-3 left-0 w-1 rounded-r-full", t.solid)} />
-                <Avatar sender={s} photo={photos.get(s.id)} />
+                <PersonAvatar name={s.display_name} photo={photos.get(s.id)} tone={toneOf(s)} />
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 font-semibold">
                     <span className="truncate">{s.display_name}</span>
@@ -300,80 +306,5 @@ export default async function LogisticSendersPage({
         </div>
       )}
     </AdminPage>
-  );
-}
-
-/** Tuile chiffrée cliquable. `highlight` : pleine couleur quand le chiffre n'est pas nul. */
-function Tile({
-  icon: Icon,
-  label,
-  value,
-  href,
-  tone,
-  highlight = false,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  href: string;
-  tone: Tone;
-  highlight?: boolean;
-}) {
-  const t = TONES[tone];
-  const hot = highlight && value > 0;
-  return (
-    <Link
-      href={href}
-      className={cn(
-        "relative flex flex-col gap-3 overflow-hidden rounded-2xl border p-4 transition-colors hover:border-foreground/20",
-        t.border,
-        hot ? t.soft : "bg-card",
-      )}
-    >
-      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1", t.solid)} />
-      <span
-        className={cn(
-          "grid size-9 place-items-center rounded-xl",
-          hot ? cn(t.solid, "text-white") : t.tile,
-        )}
-      >
-        <Icon className="size-4" />
-      </span>
-      <div>
-        <p className={cn("text-2xl leading-none font-bold tabular-nums", t.text)}>{value}</p>
-        <p className="text-muted-foreground mt-1.5 text-xs">{label}</p>
-      </div>
-    </Link>
-  );
-}
-
-/** Petite pastille colorée. */
-function Pill({ tone, children }: { tone: Tone; children: React.ReactNode }) {
-  return (
-    <span className={cn("rounded-full px-2 py-0.5 font-medium", TONES[tone].tile)}>{children}</span>
-  );
-}
-
-/** Photo de profil, ou initiales dans un rond de la couleur du type de compte. */
-function Avatar({ sender, photo }: { sender: SenderRow; photo?: string }) {
-  if (photo) {
-    // eslint-disable-next-line @next/next/no-img-element -- photo du stockage Supabase
-    return <img src={photo} alt="" className="size-10 shrink-0 rounded-full object-cover" />;
-  }
-  const initials = sender.display_name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((w) => w[0]?.toUpperCase())
-    .join("");
-  return (
-    <span
-      className={cn(
-        "grid size-10 shrink-0 place-items-center rounded-full text-sm font-bold",
-        TONES[toneOf(sender)].tile,
-      )}
-    >
-      {initials || "?"}
-    </span>
   );
 }
