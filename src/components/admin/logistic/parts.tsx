@@ -310,6 +310,7 @@ export function StatTile({
   href,
   tone,
   highlight = false,
+  hint,
 }: {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
@@ -317,6 +318,8 @@ export function StatTile({
   href: string;
   tone: Tone;
   highlight?: boolean;
+  /** Petit texte sous le libellé (un montant, par exemple). */
+  hint?: string;
 }) {
   const t = TONES[tone];
   const hot = highlight && value > 0;
@@ -341,6 +344,7 @@ export function StatTile({
       <div>
         <p className={cn("text-2xl leading-none font-bold tabular-nums", t.text)}>{value}</p>
         <p className="text-muted-foreground mt-1.5 text-xs">{label}</p>
+        {hint && <p className={cn("mt-1 text-xs font-semibold", t.text)}>{hint}</p>}
       </div>
     </Link>
   );
