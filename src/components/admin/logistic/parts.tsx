@@ -1,10 +1,30 @@
 import Link from "next/link";
-import { ArrowRight, Inbox, Plane } from "lucide-react";
+import {
+  ArrowRight,
+  Ban,
+  CircleCheck,
+  CircleX,
+  Clock,
+  CreditCard,
+  Hourglass,
+  Inbox,
+  Lock,
+  Package,
+  PackageCheck,
+  Plane,
+  RotateCcw,
+  Send,
+  Split,
+  TimerOff,
+  Truck,
+  User,
+} from "lucide-react";
 
 import { DELIVERY_STRIPE, DeliveryStatusBadge } from "@/components/admin/logistic/badges";
 import { TONES, type Tone } from "@/components/admin/tones";
-import { formatPrice, formatTimeAgo } from "@/lib/constants";
+import { formatTimeAgo } from "@/lib/constants";
 import { placeShort, type DeliveryRow } from "@/lib/logistic/data";
+import { formatMoney, isRefundStatus, type DeliveryStatus } from "@/lib/logistic/labels";
 import { cn } from "@/lib/utils";
 
 /**
@@ -58,33 +78,110 @@ export function SectionHeader({
 
 /** Une ligne d'envoi cliquable : trajet, expéditeur → livreur, prix, statut. */
 export function DeliveryLine({ d }: { d: DeliveryRow }) {
+  const tone = DELIVERY_TONE_OF[d.status] ?? "sky";
+  const StatusIcon = DELIVERY_ICON[d.status] ?? Package;
+  const toRefund = isRefundStatus(d.status) && d.payment_status === "held";
   return (
     <Link
       href={`/admin/logistic/envois/${d.id}`}
-      className="hover:bg-muted/50 relative flex items-center gap-3 p-4 pl-5 transition-colors"
+      className={cn(
+        "hover:bg-muted/50 relative flex items-center gap-3 p-4 pl-5 transition-colors",
+        toRefund && "bg-rose-500/5",
+      )}
     >
       <span
         aria-hidden
         className={cn("absolute top-3 bottom-3 left-0 w-1 rounded-r-full", DELIVERY_STRIPE[d.status] ?? "bg-muted")}
       />
+      <span className={cn("grid size-10 shrink-0 place-items-center rounded-xl", TONES[tone].tile)}>
+        <StatusIcon className="size-4" />
+      </span>
       <div className="min-w-0 flex-1">
-        <p className="flex items-center gap-1.5 truncate font-medium">
-          {d.trip_id && <Plane className="size-3.5 shrink-0 text-sky-500" />}
-          {placeShort(d.pickup_zone)} → {placeShort(d.dropoff_zone)}
+        <p className="flex flex-wrap items-center gap-1.5 font-semibold">
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-full bg-orange-500" />
+            {placeShort(d.pickup_zone)}
+          </span>
+          {d.trip_id ? (
+            <Plane className="size-3.5 shrink-0 text-sky-500" />
+          ) : (
+            <ArrowRight className="text-muted-foreground size-3.5 shrink-0" />
+          )}
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden className="size-2 rounded-full bg-emerald-500" />
+            {placeShort(d.dropoff_zone)}
+          </span>
           <span className="text-muted-foreground font-normal">· {Number(d.weight_kg)} kg</span>
         </p>
-        <p className="text-muted-foreground mt-0.5 truncate text-xs">
-          {d.sender?.display_name ?? "—"} → {d.courier?.full_name ?? "—"} ·{" "}
-          <span suppressHydrationWarning>{formatTimeAgo(d.created_at)}</span>
+        <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+          <span className="inline-flex items-center gap-1">
+            <User className="size-3 text-sky-600 dark:text-sky-400" />
+            {d.sender?.display_name ?? "—"}
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <Truck className="size-3 text-violet-600 dark:text-violet-400" />
+            {d.courier?.full_name ?? "—"}
+          </span>
+          <span className="inline-flex items-center gap-1" suppressHydrationWarning>
+            <Clock className="size-3 text-orange-600 dark:text-orange-400" />
+            {formatTimeAgo(d.created_at)}
+          </span>
         </p>
+        {(d.leg || toRefund || d.payout_hold || d.currency === "EUR") && (
+          <p className="mt-2 flex flex-wrap items-center gap-1.5">
+            {d.currency === "EUR" && <Pill tone="blue">Euros</Pill>}
+            {d.leg && (
+              <Pill tone="violet" icon={Split}>
+                Deux étapes · {d.leg === 1 ? "voyageur" : "livreur local"}
+              </Pill>
+            )}
+            {toRefund && (
+              <Pill tone="rose" icon={RotateCcw}>
+                À rembourser
+              </Pill>
+            )}
+            {d.payout_hold && (
+              <Pill tone="rose" icon={Lock}>
+                Versement bloqué
+              </Pill>
+            )}
+          </p>
+        )}
       </div>
-      <div className="flex shrink-0 flex-col items-end gap-1">
-        <span className="text-sm font-semibold">{formatPrice(d.price_fcfa)}</span>
+      <div className="flex shrink-0 flex-col items-end gap-1.5">
+        <span className={cn("text-sm font-bold", d.status === "delivered" && TONES.emerald.text)}>
+          {formatMoney(d.price_fcfa, d.currency)}
+        </span>
         <DeliveryStatusBadge status={d.status} />
       </div>
     </Link>
   );
 }
+
+/** Couleur de chaque étape (mêmes teintes que les pastilles de statut). */
+const DELIVERY_TONE_OF: Record<DeliveryStatus, Tone> = {
+  requested: "amber",
+  awaiting_payment: "orange",
+  pending: "amber",
+  accepted: "sky",
+  picked_up: "violet",
+  delivered: "emerald",
+  declined: "rose",
+  cancelled: "rose",
+  expired: "rose",
+};
+
+const DELIVERY_ICON: Record<DeliveryStatus, React.ComponentType<{ className?: string }>> = {
+  requested: Send,
+  awaiting_payment: CreditCard,
+  pending: Hourglass,
+  accepted: CircleCheck,
+  picked_up: Truck,
+  delivered: PackageCheck,
+  declined: CircleX,
+  cancelled: Ban,
+  expired: TimerOff,
+};
 
 /** Onglets-filtres sous forme de liens (`?statut=…`), sans état client. */
 export function FilterTabs({
