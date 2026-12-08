@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { Gift, Package, UserPlus } from "lucide-react";
+
+import { pickText } from "@/lib/i18n/pick";
+import { browserLang } from "@/lib/logistic/browser-lang";
 import { getMoovConfig } from "@/lib/logistic/public-content";
 import { CopyCodeButton } from "./copy-code-button";
 
@@ -11,12 +13,18 @@ import { CopyCodeButton } from "./copy-code-button";
 // rien : l'invité saisit le code dans le champ « Code de parrainage »
 // de l'inscription, et c'est le serveur qui le vérifie.
 
-export const metadata: Metadata = {
-  title: "Invitation — Jalofa Moov",
-  description:
-    "Un ami vous invite sur Jalofa Moov : envoyez vos colis avec des livreurs et des voyageurs, au Sénégal et en Europe.",
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = pickText(await browserLang());
+  return {
+    title: t("Invitation — Jalofa Moov", "Invito — Jalofa Moov", "Invitation — Jalofa Moov"),
+    description: t(
+      "Un ami vous invite sur Jalofa Moov : envoyez vos colis avec des livreurs et des voyageurs, au Sénégal et en Europe.",
+      "Un amico ti invita su Jalofa Moov: spedisci i tuoi pacchi con corrieri e viaggiatori, in Senegal e in Europa.",
+      "A friend invites you to Jalofa Moov: send your parcels with couriers and travellers, in Senegal and in Europe.",
+    ),
+    robots: { index: false, follow: false },
+  };
+}
 
 type Props = {
   searchParams: Promise<{ code?: string | string[] }>;
@@ -30,18 +38,12 @@ function cleanCode(raw?: string | string[]): string | null {
   return /^[A-Z2-9]{6}$/.test(code) ? code : null;
 }
 
-// Français ou italien selon la langue du navigateur (comme l'app).
-async function isItalian(): Promise<boolean> {
-  const accept = (await headers()).get("accept-language") ?? "";
-  const first = accept.split(",")[0]?.trim().toLowerCase() ?? "";
-  return first.startsWith("it");
-}
-
 export default async function LogisticReferralPage({ searchParams }: Props) {
   const { code: raw } = await searchParams;
   const code = cleanCode(raw);
-  const it = await isItalian();
-  const t = (fr: string, itText: string) => (it ? itText : fr);
+  // Français, italien ou anglais selon la langue du téléphone (comme l'app).
+  const lang = await browserLang();
+  const t = pickText(lang);
   // Lien Play Store (LOGISTIC_PLAY_STORE_URL dans Vercel) ;
   // tant qu'il manque : « Bientôt disponible ».
   const playStore = (await getMoovConfig()).storeUrl;
@@ -52,6 +54,7 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
       text: t(
         "Installez l'app Jalofa Moov.",
         "Installa l'app Jalofa Moov.",
+        "Install the Jalofa Moov app.",
       ),
     },
     {
@@ -60,10 +63,12 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
         ? t(
             "Créez votre compte et saisissez ce code dans « Code de parrainage ».",
             "Crea il tuo account e inserisci questo codice in « Codice invito ».",
+            "Create your account and enter this code in “Referral code”.",
           )
         : t(
             "Créez votre compte et saisissez le code de votre ami dans « Code de parrainage ».",
             "Crea il tuo account e inserisci il codice del tuo amico in « Codice invito ».",
+            "Create your account and enter your friend's code in “Referral code”.",
           ),
     },
     {
@@ -71,12 +76,13 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
       text: t(
         "Après votre première livraison terminée, votre ami reçoit sa récompense.",
         "Dopo la tua prima consegna completata, il tuo amico riceve il suo premio.",
+        "After your first completed delivery, your friend gets their reward.",
       ),
     },
   ];
 
   return (
-    <main className="flex min-h-svh items-center justify-center bg-[#e2dcce] px-4 py-12 text-[#000000]">
+    <main lang={lang} className="flex min-h-svh items-center justify-center bg-[#e2dcce] px-4 py-12 text-[#000000]">
       <div className="w-full max-w-md rounded-3xl border border-[#000000]/10 bg-[#ebe6dc] p-8 text-center">
         <p className="text-sm font-semibold tracking-[0.3em]">JALOFA</p>
 
@@ -84,6 +90,7 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
           {t(
             "Un ami vous invite sur Jalofa Moov",
             "Un amico ti invita su Jalofa Moov",
+            "A friend invites you to Jalofa Moov",
           )}
         </h1>
 
@@ -91,21 +98,22 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
           {t(
             "Envoyez vos colis avec des livreurs et des voyageurs qui ont de la place dans leur valise, en ville ou d'un pays à l'autre. Vous payez dans l'app.",
             "Spedisci i tuoi pacchi con corrieri e viaggiatori che hanno spazio in valigia, in città o da un paese all'altro. Paghi nell'app.",
+            "Send your parcels with couriers and travellers who have room in their suitcase, across town or from one country to another. You pay in the app.",
           )}
         </p>
 
         {code ? (
           <div className="mt-8 rounded-2xl border border-[#ff7d00]/50 bg-[#ff7d00]/10 px-4 py-6">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#000000]/60">
-              {t("Code de parrainage", "Codice invito")}
+              {t("Code de parrainage", "Codice invito", "Referral code")}
             </p>
             <p className="mt-2 font-mono text-4xl font-semibold tracking-[0.25em] text-[#000000]">
               {code}
             </p>
             <CopyCodeButton
               code={code}
-              label={t("Copier le code", "Copia il codice")}
-              copiedLabel={t("Code copié", "Codice copiato")}
+              label={t("Copier le code", "Copia il codice", "Copy the code")}
+              copiedLabel={t("Code copié", "Codice copiato", "Code copied")}
             />
           </div>
         ) : (
@@ -113,6 +121,7 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
             {t(
               "Ce lien ne contient pas de code valide. Demandez à votre ami de vous renvoyer son code : il le trouve dans l'app, page « Inviter un ami ».",
               "Questo link non contiene un codice valido. Chiedi al tuo amico di rimandarti il suo codice: lo trova nell'app, pagina « Invita un amico ».",
+              "This link does not contain a valid code. Ask your friend to send you their code again: they can find it in the app, on the “Invite a friend” page.",
             )}
           </p>
         )}
@@ -133,22 +142,23 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
             href={playStore}
             className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#000000] px-6 py-4 text-base font-semibold text-[#f3eee4] transition-opacity hover:opacity-90"
           >
-            {t("Télécharger l'app", "Scarica l'app")}
+            {t("Télécharger l'app", "Scarica l'app", "Download the app")}
           </a>
         ) : (
           <p className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-[#000000]/25 px-6 py-4 text-base font-semibold text-[#000000]/70">
-            {t("Bientôt disponible sur Google Play", "Presto disponibile su Google Play")}
+            {t("Bientôt disponible sur Google Play", "Presto disponibile su Google Play", "Coming soon on Google Play")}
           </p>
         )}
 
-        <a href={it ? "/it/moov" : "/moov"} className="mt-4 inline-block text-sm text-[#000000] underline decoration-[#ff7d00] underline-offset-4">
-          {t("Découvrir l'app Jalofa Moov", "Scopri l'app Jalofa Moov")}
+        <a href={lang === "fr" ? "/moov" : `/${lang}/moov`} className="mt-4 inline-block text-sm text-[#000000] underline decoration-[#ff7d00] underline-offset-4">
+          {t("Découvrir l'app Jalofa Moov", "Scopri l'app Jalofa Moov", "Discover the Jalofa Moov app")}
         </a>
 
         <p className="mt-6 text-xs text-[#000000]/50">
           {t(
             "Déjà inscrit ? Le code peut encore être saisi dans l'app (Profil → Inviter un ami) tant que vous n'avez fait aucune livraison.",
             "Già iscritto? Puoi ancora inserire il codice nell'app (Profilo → Invita un amico) finché non hai fatto nessuna consegna.",
+            "Already signed up? You can still enter the code in the app (Profile → Invite a friend) as long as you have not made any delivery.",
           )}
         </p>
       </div>
