@@ -65,6 +65,36 @@ export async function getAppMetrics(days: number): Promise<AppMetrics | null> {
   return data as AppMetrics;
 }
 
+/** Répartition Android / iPhone (migration 20261208000002_app_metrics_by_platform.sql). */
+export type PlatformStats = {
+  platform: "android" | "ios";
+  total: number;
+  installed: number;
+  period_installs: number;
+  period_uninstalls: number;
+  active_day: number;
+  active_week: number;
+  active_month: number;
+  seconds: number;
+};
+
+export type AppPlatforms = {
+  days: number;
+  platforms: PlatformStats[];
+  active_series: { day: string; android: number; ios: number }[];
+};
+
+export async function getAppPlatforms(days: number): Promise<AppPlatforms | null> {
+  const c = await db();
+  if (!c) return null;
+  const { data, error } = await c.rpc("logistic_admin_app_platforms", { p_days: days });
+  if (error) {
+    console.error("[logistic] app platforms", error.message);
+    return null;
+  }
+  return data as AppPlatforms;
+}
+
 /** Raisons de départ (codes de l'app, `DeletionReason`). */
 export const DELETION_REASON_LABELS: Record<string, string> = {
   noLongerSending: "N'envoie plus de colis",

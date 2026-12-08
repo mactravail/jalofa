@@ -8,6 +8,8 @@ import {
   DELETION_REASON_LABELS,
   formatDuration,
   getAppMetrics,
+  getAppPlatforms,
+  type AppPlatforms,
   type MetricsDay,
 } from "@/lib/logistic/app-metrics";
 import { cn } from "@/lib/utils";
@@ -67,6 +69,62 @@ function DailyBars({
   );
 }
 
+const PLATFORM_LABELS: Record<string, string> = { android: "Android", ios: "iPhone" };
+const pct = (part: number, all: number) => (all > 0 ? `${Math.round((part / all) * 100)} %` : "—");
+
+/** Tableau Android / iPhone : téléphones, actifs, temps passé. */
+function PlatformSplit({ p }: { p: AppPlatforms }) {
+  const sum = (k: "installed" | "active_month") => p.platforms.reduce((s, x) => s + Number(x[k] ?? 0), 0);
+  const installedAll = sum("installed");
+  const activeAll = sum("active_month");
+  return (
+    <div className="bg-card overflow-x-auto rounded-xl border">
+      <table className="w-full text-sm">
+        <thead className="text-muted-foreground text-left text-xs">
+          <tr className="border-b">
+            <th className="p-3 font-medium"></th>
+            <th className="p-3 font-medium">Ont l&apos;app</th>
+            <th className="p-3 font-medium">Actifs 30 j</th>
+            <th className="p-3 font-medium">Actifs 7 j</th>
+            <th className="p-3 font-medium">Actifs 24 h</th>
+            <th className="p-3 font-medium">Téléchargements ({p.days} j)</th>
+            <th className="p-3 font-medium">Désinstallations ({p.days} j)</th>
+            <th className="p-3 font-medium">Temps ({p.days} j)</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {p.platforms.map((x) => (
+            <tr key={x.platform}>
+              <td className="p-3 font-medium">
+                <span
+                  className={cn(
+                    "mr-2 inline-block size-2.5 rounded-sm",
+                    x.platform === "ios" ? "bg-slate-500" : "bg-emerald-500",
+                  )}
+                />
+                {PLATFORM_LABELS[x.platform] ?? x.platform}
+              </td>
+              <td className="p-3">
+                <span className="font-semibold">{n(x.installed)}</span>
+                <span className="text-muted-foreground ml-1 text-xs">{pct(x.installed, installedAll)}</span>
+              </td>
+              <td className="p-3">
+                <span className="font-semibold">{n(x.active_month)}</span>
+                <span className="text-muted-foreground ml-1 text-xs">{pct(x.active_month, activeAll)}</span>
+              </td>
+              <td className="p-3">{n(x.active_week)}</td>
+              <td className="p-3">{n(x.active_day)}</td>
+              <td className="p-3">{n(x.period_installs)}</td>
+              <td className="p-3">{n(x.period_uninstalls)}</td>
+              <td className="p-3">{formatDuration(x.seconds)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default async function LogisticAppStatsPage({
   searchParams,
 }: {
@@ -75,8 +133,10 @@ export default async function LogisticAppStatsPage({
   const { periode } = await searchParams;
   const current = periode && periode in PERIODS ? periode : undefined;
   const days = current ? PERIODS[current] : 30;
-  const m = await getAppMetrics(days);
+  const [m, platforms] = await Promise.all([getAppMetrics(days), getAppPlatforms(days)]);
   const series = m?.series ?? [];
+  // Actifs par jour, Android et iPhone, alignés sur la série principale.
+  const byDay = new Map((platforms?.active_series ?? []).map((d) => [d.day, d]));
 
   return (
     <AdminPage
@@ -178,14 +238,30 @@ export default async function LogisticAppStatsPage({
             />
           </section>
 
+          {platforms && (
+            <section>
+              <SectionHeader title="Android et iPhone" tone="sky" />
+              <PlatformSplit p={platforms} />
+            </section>
+          )}
+
           <section>
             <SectionHeader title="Utilisateurs actifs par jour" tone="sky" />
-            <DailyBars
-              series={series}
-              values={[(d) => d.active]}
-              colors={["bg-blue-500"]}
-              legend={["Téléphones qui ont ouvert l'app"]}
-            />
+            {platforms ? (
+              <DailyBars
+                series={series}
+                values={[(d) => byDay.get(d.day)?.android ?? 0, (d) => byDay.get(d.day)?.ios ?? 0]}
+                colors={["bg-emerald-500", "bg-slate-500"]}
+                legend={["Android", "iPhone"]}
+              />
+            ) : (
+              <DailyBars
+                series={series}
+                values={[(d) => d.active]}
+                colors={["bg-blue-500"]}
+                legend={["Téléphones qui ont ouvert l'app"]}
+              />
+            )}
           </section>
 
           <section>
