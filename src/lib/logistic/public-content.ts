@@ -66,6 +66,8 @@ export type MoovConfig = {
   /** Jours entre la livraison et le versement au livreur (Réglages). */
   payoutDelayDays: number;
   storeUrl: string | null;
+  /** Fiche App Store (iPhone) : `ios_store_url` de l'admin, ou LOGISTIC_APP_STORE_URL. */
+  appStoreUrl: string | null;
   supportEmail: string | null;
   supportWhatsapp: string | null;
 };
@@ -90,6 +92,11 @@ export function delayLabel(days: number, locale: Locale): string {
 }
 
 const PLAY = "https://play.google.com/";
+const APP_STORE = "https://apps.apple.com/";
+
+function appStore(v: string | null): string | null {
+  return v?.startsWith(APP_STORE) ? v : null;
+}
 
 /** Réglages publics de l'app (valeurs par défaut = règles du 26/11/2026). */
 export async function getMoovConfig(): Promise<MoovConfig> {
@@ -98,11 +105,14 @@ export async function getMoovConfig(): Promise<MoovConfig> {
     serviceFeePercent: 0,
     payoutDelayDays: 3,
     storeUrl: null,
+    appStoreUrl: null,
     supportEmail: null,
     supportWhatsapp: null,
   };
   const envStore = process.env.LOGISTIC_PLAY_STORE_URL?.trim();
   if (envStore?.startsWith(PLAY)) fallback.storeUrl = envStore;
+  const envAppStore = process.env.LOGISTIC_APP_STORE_URL?.trim();
+  if (envAppStore?.startsWith(APP_STORE)) fallback.appStoreUrl = envAppStore;
 
   const db = anonClient();
   if (!db) return fallback;
@@ -120,6 +130,8 @@ export async function getMoovConfig(): Promise<MoovConfig> {
       // dans Vercel (fiche Play Store publique) : le `store_url` de l'admin a une
       // valeur par défaut qui mènerait à une page introuvable avant la sortie.
       storeUrl: fallback.storeUrl,
+      // Vide tant que l'app n'est pas sur l'App Store (Réglages de l'admin).
+      appStoreUrl: fallback.appStoreUrl ?? appStore(str(c.ios_store_url)),
       supportEmail: str(c.support_email),
       supportWhatsapp: str(c.support_whatsapp),
     };
