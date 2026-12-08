@@ -13,7 +13,8 @@ import { resetAppContent, saveAppContent, type SectionInput } from "@/lib/action
 
 /**
  * Éditeur d'une page de textes de l'app : une liste de sections (titre +
- * texte), en français et en italien. Italien vide = le français est montré.
+ * texte), en français, en italien et en anglais (08/12/2026). Italien ou
+ * anglais vide = le français est montré.
  * Repères remplacés par l'app et le site : {commission}, {frais_service} et {delai_versement}.
  */
 export function ContentEditor({ pageKey, initial }: { pageKey: string; initial: SectionInput[] }) {
@@ -64,7 +65,7 @@ export function ContentEditor({ pageKey, initial }: { pageKey: string; initial: 
         Écrivez <code className="bg-background rounded px-1">{"{commission}"}</code>,{" "}
         <code className="bg-background rounded px-1">{"{frais_service}"}</code> ou{" "}
         <code className="bg-background rounded px-1">{"{delai_versement}"}</code> (ex. « 3 jours ») : l&apos;app et le site les
-        remplacent par les valeurs en vigueur (page Réglages). Pour une liste, commencez chaque ligne par « • ». Laissez l&apos;italien vide pour montrer le français.
+        remplacent par les valeurs en vigueur (page Réglages). Pour une liste, commencez chaque ligne par « • ». Laissez l&apos;italien ou l&apos;anglais vide pour montrer le français.
       </div>
 
       {sections.map((s, i) => (
@@ -89,7 +90,7 @@ export function ContentEditor({ pageKey, initial }: { pageKey: string; initial: 
               </Button>
             </div>
           </div>
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4 lg:grid-cols-3">
             <div className="space-y-2">
               <Label>Titre (français)</Label>
               <Input value={s.title_fr} onChange={(e) => update(i, { title_fr: e.target.value })} />
@@ -102,13 +103,19 @@ export function ContentEditor({ pageKey, initial }: { pageKey: string; initial: 
               <Label>Texte (italien)</Label>
               <Textarea rows={5} value={s.body_it} onChange={(e) => update(i, { body_it: e.target.value })} />
             </div>
+            <div className="space-y-2">
+              <Label>Titre (anglais)</Label>
+              <Input value={s.title_en} onChange={(e) => update(i, { title_en: e.target.value })} />
+              <Label>Texte (anglais)</Label>
+              <Textarea rows={5} value={s.body_en} onChange={(e) => update(i, { body_en: e.target.value })} />
+            </div>
           </div>
         </div>
       ))}
 
       <Button
         variant="outline"
-        onClick={() => setSections((s) => [...s, { title_fr: "", body_fr: "", title_it: "", body_it: "" }])}
+        onClick={() => setSections((s) => [...s, { title_fr: "", body_fr: "", title_it: "", body_it: "", title_en: "", body_en: "" }])}
       >
         <Plus /> Ajouter une section
       </Button>

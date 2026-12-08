@@ -1,254 +1,313 @@
 {
   "faq_sender_senegal": [
     {
+      "title_fr": "Comment envoyer un colis ?",
       "title": "How do I send a parcel?",
       "body": "Tap the big button on the home screen. Enter the weight, the departure and the arrival, then “Find couriers”."
     },
     {
+      "title_fr": "Comment sont fixés les prix ?",
       "title": "How are prices set?",
       "body": "Each courier sets their price per kilo. The app shows the total for your weight: you choose the courier that suits you."
     },
     {
+      "title_fr": "Je suis à l’étranger, je peux envoyer ?",
       "title": "I am abroad, can I send?",
       "body": "Yes. Travellers offer routes such as Paris → Dakar or Dakar → Paris. You can also have parcels delivered within Dakar. Pay by card, Wave or Orange Money."
     },
     {
+      "title_fr": "Mon espace : Afrique ou Europe ?",
       "title": "My space: Africa or Europe?",
       "body": "The Africa space shows deliveries in Senegal and trips to or from Senegal. The Europe space shows only routes in Europe, in euros. Change space in Profile → My space."
     },
     {
+      "title_fr": "Quand dois-je payer ?",
       "title": "When do I pay?",
       "body": "Only once the courier has accepted your request: you then have 1 hour to pay in the app (“Pay” button on the tracking screen). Before that, you pay nothing. Your money is held by Jalofa until delivery: the courier is paid after their work."
     },
     {
+      "title_fr": "Puis-je annuler ?",
       "title": "Can I cancel?",
       "body": "Yes, as long as you have not paid: “Cancel the request” button on the tracking screen (nothing to pay, nothing to refund). Once the job is paid, report a problem if needed."
     },
     {
+      "title_fr": "Comment joindre le livreur ?",
       "title": "How do I reach the courier?",
       "body": "As soon as you have paid, their number appears on the tracking screen, with a button to call them."
     },
     {
+      "title_fr": "Comment indiquer la taille du colis ?",
       "title": "How do I give the size of the parcel?",
       "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm) or Extra large (large suitcase, up to 80 × 50 × 30 cm). The courier sees it before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
     },
     {
+      "title_fr": "Comment supprimer mon compte ?",
       "title": "How do I delete my account?",
       "body": "Profile → Info and help → Delete my account. Without the app, write to mactravail23@gmail.com from your account’s email. Details: jalofa.com/moov/supprimer-mon-compte"
     }
   ],
   "faq_sender_europe": [
     {
+      "title_fr": "Comment envoyer un colis ?",
       "title": "How do I send a parcel?",
       "body": "Tap the big button on the home screen. Enter the weight, the departure and the arrival, then “Find couriers”."
     },
     {
+      "title_fr": "Comment sont fixés les prix ?",
       "title": "How are prices set?",
       "body": "Each courier sets their price per kilo. The app shows the total for your weight: you choose the courier that suits you."
     },
     {
+      "title_fr": "Où puis-je envoyer ?",
       "title": "Where can I send to?",
       "body": "Travellers offer routes in Italy and in Europe (car, train, bus, plane). You pay in euros, by card, Apple Pay or Google Pay."
     },
     {
+      "title_fr": "Mon espace : Afrique ou Europe ?",
       "title": "My space: Africa or Europe?",
       "body": "The Africa space shows deliveries in Senegal and trips to or from Senegal. The Europe space shows only routes in Europe, in euros. Change space in Profile → My space."
     },
     {
+      "title_fr": "Quand dois-je payer ?",
       "title": "When do I pay?",
       "body": "Only once the courier has accepted your request: you then have 1 hour to pay in the app (“Pay” button on the tracking screen). Before that, you pay nothing. Your money is held by Jalofa until delivery: the courier is paid after their work."
     },
     {
+      "title_fr": "Puis-je annuler ?",
       "title": "Can I cancel?",
       "body": "Yes, as long as you have not paid: “Cancel the request” button on the tracking screen (nothing to pay, nothing to refund). Once the job is paid, report a problem if needed."
     },
     {
+      "title_fr": "Comment joindre le livreur ?",
       "title": "How do I reach the courier?",
       "body": "As soon as you have paid, their number appears on the tracking screen, with a button to call them."
     },
     {
+      "title_fr": "Comment indiquer la taille du colis ?",
       "title": "How do I give the size of the parcel?",
       "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm) or Extra large (large suitcase, up to 80 × 50 × 30 cm). The courier sees it before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
     },
     {
+      "title_fr": "Comment supprimer mon compte ?",
       "title": "How do I delete my account?",
       "body": "Profile → Info and help → Delete my account. Without the app, write to mactravail23@gmail.com from your account’s email. Details: jalofa.com/moov/supprimer-mon-compte"
     }
   ],
   "faq_courier": [
     {
+      "title_fr": "Comment les clients me trouvent ?",
       "title": "How do customers find me?",
       "body": "Set your price per kilo (Profile → My rate) and go “Online”. Customers looking for a route in your zones see you with your price."
     },
     {
+      "title_fr": "Je voyage avec de la place dans ma valise ?",
       "title": "I travel with room in my suitcase?",
       "body": "Profile → Carry parcels: enter the departure, the arrival, the date, the free kilos and your price per kilo."
     },
     {
+      "title_fr": "Quand le client paie-t-il ?",
       "title": "When does the customer pay?",
       "body": "Right after you accept: they have 1 hour to pay in the app. You are notified as soon as it is done; the job is then confirmed and you can see the recipient. Without payment, the request is cancelled. The money is held by Jalofa and paid to you after delivery ({delai_versement} later; in euros: the following Monday, by bank transfer), minus the Jalofa commission of {commission} % (Wave, Orange Money and card fees included: you have nothing else to pay)."
     },
     {
+      "title_fr": "Je peux refuser ?",
       "title": "Can I decline?",
       "body": "Yes, freely: the customer has not paid anything yet and chooses another courier. As long as they have not paid, you can also withdraw from an accepted request."
     },
     {
+      "title_fr": "Que faire une fois la demande acceptée ?",
       "title": "What do I do once the request is accepted?",
       "body": "Wait for the customer’s payment (you will be notified). Then pick up the parcel and tap “I picked up the parcel”. Deliver to the recipient, then tap “Parcel delivered”."
     },
     {
+      "title_fr": "Je ne trouve pas l’expéditeur ou le destinataire ?",
       "title": "I cannot find the sender or the recipient?",
       "body": "Call them directly from the job screen: their numbers are shown there."
     },
     {
+      "title_fr": "Comment connaître la taille d’un colis ?",
       "title": "How do I know the size of a parcel?",
       "body": "It is shown on the request, next to the weight: Small (envelope), Medium (shoebox), Large (cabin suitcase) or Extra large (large suitcase), with the measurements. On a request made with an older version of the app, the customer writes it with the parcel’s contents; if it is missing, ask them once the job is paid. If the parcel is much bigger than stated, you can cancel the job before picking it up, giving a reason."
     },
     {
+      "title_fr": "Comment supprimer mon compte ?",
       "title": "How do I delete my account?",
       "body": "Profile → Info and help → Delete my account. Without the app, write to mactravail23@gmail.com from your account’s email. Details: jalofa.com/moov/supprimer-mon-compte"
     }
   ],
   "prohibited": [
     {
+      "title_fr": "Toujours interdits",
       "title": "Always prohibited",
       "body": "• Drugs and narcotics\n• Weapons, ammunition, knives, items that can be used as a weapon\n• Explosives, fireworks, gas, flammable products (petrol, methylated spirits, aerosols)\n• Toxic, corrosive or radioactive products\n• Counterfeit notes, cash, stolen or counterfeit goods\n• Live animals\n• Any item prohibited by the law of the departure or arrival country"
     },
     {
+      "title_fr": "Interdits en voyage (avion)",
       "title": "Prohibited when travelling (plane)",
       "body": "• Lithium batteries and power banks on their own\n• Liquids over 100 ml in cabin baggage\n• Medicines without a prescription in the recipient’s name\n• Fresh food, meat, fish, dairy products\n• Anything the airline or customs refuses"
     },
     {
+      "title_fr": "Le livreur peut vérifier",
       "title": "The courier can check",
       "body": "The courier or traveller can ask to see the contents of the parcel at hand-over. If it does not match the description or contains a prohibited item, they can refuse to take it: the job is cancelled and the customer is refunded."
     },
     {
+      "title_fr": "Responsabilité",
       "title": "Responsibility",
       "body": "The customer is responsible for the contents of their parcel. Sending a prohibited item may lead to account suspension and be reported to the authorities."
     }
   ],
   "terms_sender": [
     {
+      "title_fr": "Le service",
       "title": "The service",
       "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers, who set their own price per kilo."
     },
     {
+      "title_fr": "Votre compte",
       "title": "Your account",
       "body": "You are responsible for the shipments made from your account."
     },
     {
+      "title_fr": "Les envois",
       "title": "Shipments",
       "body": "The weight, the contents and the recipient’s details must be accurate. Items prohibited by law or by airlines are not accepted."
     },
     {
+      "title_fr": "Le paiement",
       "title": "Payment",
       "body": "You first send your request to the chosen courier, without paying anything. As soon as they accept, you have 1 hour to pay the displayed price in the app, with no extra fees; otherwise, the request is cancelled. Your payment is what confirms the job. The money is then held by Jalofa until delivery: the courier is only paid after their work. A paid job can no longer be cancelled in the app (report a problem if needed); if it does not take place (cancelled by the courier, parcel refused at hand-over), you are refunded in full."
     },
     {
+      "title_fr": "Modifications",
       "title": "Changes",
       "body": "These terms may change. You will be informed of important changes in the app."
     }
   ],
   "terms_courier": [
     {
+      "title_fr": "Le service",
       "title": "The service",
       "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers, who set their own price per kilo."
     },
     {
+      "title_fr": "Votre compte",
       "title": "Your account",
       "body": "You sign up with accurate information. Jalofa checks your ID (front and back photos and a selfie with your ID, added in the app or on jalofa.com) before showing you to customers and may suspend an account in case of abuse."
     },
     {
+      "title_fr": "Vos prix et vos voyages",
       "title": "Your prices and your trips",
       "body": "You set your price per kilo and publish accurate trips (date, free kilos). You are free to accept or decline each request; an accepted request must be carried through to the end."
     },
     {
+      "title_fr": "Le colis",
       "title": "The parcel",
       "body": "The parcel is entrusted to you: you take care of it and hand it over in good condition, only to the stated recipient. You may refuse a parcel whose contents do not match the description."
     },
     {
+      "title_fr": "Votre rémunération",
       "title": "Your earnings",
       "body": "When you accept a request, the customer pays in the app the price you set; the job is only confirmed once paid (you will be notified). Without payment within the hour, the request is cancelled. The money is held by Jalofa and then paid to you after delivery ({delai_versement} later; in euros: the following Monday, by bank transfer), minus a Jalofa commission of {commission} %. Payment fees (Wave, Orange Money, card) are included in this {commission} % and paid by Jalofa."
     },
     {
+      "title_fr": "Modifications",
       "title": "Changes",
       "body": "These terms may change. You will be informed of important changes in the app."
     }
   ],
   "courier_terms": [
     {
+      "title_fr": "Livreur indépendant",
       "title": "Independent courier",
       "body": "You work for yourself, with your own means of transport. You are not an employee of Jalofa. You follow the highway code, the airlines’ rules and the laws of the countries you travel through."
     },
     {
+      "title_fr": "Conditions pour porter des colis",
       "title": "Requirements to carry parcels",
       "body": "To carry parcels with Jalofa, you must be 18 or older and have a valid ID and a smartphone."
     },
     {
+      "title_fr": "Vérification de votre dossier",
       "title": "Review of your file",
       "body": "You add a photo of the front and back of your ID and a selfie holding it next to your face, in the app (when signing up or from your request tracking screen) or on jalofa.com. By adding them, you agree that Jalofa processes this data to verify your identity. Without these photos, your account is not approved and you receive no jobs."
     },
     {
+      "title_fr": "Les colis confiés",
       "title": "Parcels entrusted to you",
       "body": "You deliver each accepted parcel yourself, without handing it to a third party. You do not open it without the sender’s consent and you refuse any suspicious or prohibited parcel. You report any delay, damage or loss to Jalofa without delay."
     },
     {
+      "title_fr": "Prix et paiement",
       "title": "Price and payment",
       "body": "The price is the one you display. All payments go through the app: the customer pays after you accept, and you only start the job once the payment is confirmed in the app. You never ask the customer for extra money. Jalofa pays you your share after delivery ({delai_versement} later; in euros: the following Monday, by bank transfer), minus its commission of {commission} % (payment fees included)."
     },
     {
+      "title_fr": "Comportement",
       "title": "Behaviour",
       "body": "You are polite and punctual. You use customers’ details only for the delivery in progress."
     },
     {
+      "title_fr": "Suspension",
       "title": "Suspension",
       "body": "In case of breach, fraud or repeated complaints, Jalofa may suspend or close your account."
     }
   ],
   "privacy_sender": [
     {
+      "title_fr": "Ce que nous collectons",
       "title": "What we collect",
       "body": "Your name, phone and address (payment is handled by a provider, without storing any card number), as well as your recipients’ information (name, phone, address, zone)."
     },
     {
+      "title_fr": "Pourquoi",
       "title": "Why",
       "body": "To find a courier, tell them where to pick up and deliver the parcel, and let you track your shipments."
     },
     {
+      "title_fr": "Qui voit ces informations",
       "title": "Who sees this information",
       "body": "The recipient’s details are only shown to the courier who accepted the job, to carry out the delivery. You only see your own requests."
     },
     {
+      "title_fr": "Sécurité",
       "title": "Security",
       "body": "Data is stored securely and access is limited to what each person needs."
     },
     {
+      "title_fr": "Vos droits",
       "title": "Your rights",
       "body": "You can ask to access, correct or delete your data by contacting Jalofa from “Contact us”."
     }
   ],
   "privacy_courier": [
     {
+      "title_fr": "Ce que nous collectons",
       "title": "What we collect",
       "body": "Your name, phone, email, means of transport, work zones, prices and trips, as well as the photos of your ID (front, back and a selfie with your ID). These photos stay private, visible only to the Jalofa team, and are only used to verify your identity."
     },
     {
+      "title_fr": "Pourquoi",
       "title": "Why",
       "body": "To verify your identity, offer you jobs in your zones, let the sender reach you and track your deliveries and earnings."
     },
     {
+      "title_fr": "Qui voit vos informations",
       "title": "Who sees your information",
       "body": "Customers see your name and your price; your phone number only for the jobs you have accepted. Your ID is only visible to the Jalofa team."
     },
     {
+      "title_fr": "Les données des clients",
       "title": "Customer data",
       "body": "The recipient’s name, phone and address are shown to you only to carry out the delivery. You must not use them for any other purpose."
     },
     {
+      "title_fr": "Sécurité",
       "title": "Security",
       "body": "Data is stored securely and access is limited to what each person needs."
     },
     {
+      "title_fr": "Vos droits",
       "title": "Your rights",
       "body": "You can ask to access, correct or delete your data by contacting Jalofa from “Contact us”."
     }

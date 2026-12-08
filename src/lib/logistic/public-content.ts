@@ -162,11 +162,12 @@ export async function getMoovConfig(): Promise<MoovConfig> {
 }
 
 /**
- * Une page de textes de l'app dans la langue demandée (italien → français si vide).
- * Anglais : la base n'a que le français et l'italien ; on montre les textes
- * anglais intégrés à l'app (`help_pages.dart`), copiés dans `moov-texts-en.json`
- * par `tool/export_help_en.py` du projet de l'app. Ils ne suivent donc pas les
- * modifications faites dans l'admin.
+ * Une page de textes de l'app dans la langue demandée (italien ou anglais vide
+ * → français), lue dans la base : l'admin écrit les trois langues (anglais
+ * depuis le 08/12/2026, migration 20261208000005_app_texts_english.sql).
+ * Si la page n'a encore aucun anglais en base, ou si la base ne répond pas, la
+ * version anglaise montre les textes anglais intégrés à l'app, copiés dans
+ * `moov-texts-en.json` (`tool/export_help_en.py` du projet de l'app).
  */
 export async function getMoovSections(
   key: string,
@@ -178,27 +179,30 @@ export async function getMoovSections(
       .replaceAll("{commission}", percentLabel(config.commissionPercent).replace(",", locale === "en" ? "." : ","))
       .replaceAll("{frais_service}", percentLabel(config.serviceFeePercent))
       .replaceAll("{delai_versement}", delayLabel(config.payoutDelayDays, locale));
-  if (locale === "en") {
-    const sections = (MOOV_TEXTS_EN as Record<string, MoovSection[] | undefined>)[key] ?? [];
-    return sections.map((s) => ({ title: fill(s.title), body: fill(s.body) }));
-  }
+  const builtInEnglish = () =>
+    ((MOOV_TEXTS_EN as Record<string, MoovSection[] | undefined>)[key] ?? []).map((s) => ({
+      title: fill(s.title),
+      body: fill(s.body),
+    }));
   const db = anonClient();
-  if (!db) return [];
+  if (!db) return locale === "en" ? builtInEnglish() : [];
   try {
     const { data, error } = await db.rpc("logistic_app_page", { p_key: key });
-    if (error || !Array.isArray(data)) return [];
-    return (data as Record<string, unknown>[])
+    if (error || !Array.isArray(data)) return locale === "en" ? builtInEnglish() : [];
+    const rows = data as Record<string, unknown>[];
+    const str = (e: Record<string, unknown>, k: string) => (typeof e[k] === "string" ? (e[k] as string).trim() : "");
+    if (locale === "en" && !rows.some((e) => str(e, "title_en"))) return builtInEnglish();
+    return rows
       .map((e) => {
         const pick = (field: "title" | "body") => {
-          const itText = typeof e[`${field}_it`] === "string" ? (e[`${field}_it`] as string).trim() : "";
-          const frText = typeof e[`${field}_fr`] === "string" ? (e[`${field}_fr`] as string).trim() : "";
-          return locale === "it" && itText ? itText : frText;
+          const own = locale === "fr" ? "" : str(e, `${field}_${locale}`);
+          return own || str(e, `${field}_fr`);
         };
         return { title: fill(pick("title")), body: fill(pick("body")) };
       })
       .filter((s) => s.title && s.body);
   } catch {
-    return [];
+    return locale === "en" ? builtInEnglish() : [];
   }
 }
 

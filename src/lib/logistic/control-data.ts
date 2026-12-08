@@ -105,6 +105,9 @@ export type ContentSection = {
   body_fr: string;
   title_it: string;
   body_it: string;
+  /** Absents tant que l'anglais n'est pas écrit (l'app et le site montrent alors le français). */
+  title_en?: string;
+  body_en?: string;
 };
 
 export type ContentPage = {

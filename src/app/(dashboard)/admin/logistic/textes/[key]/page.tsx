@@ -15,7 +15,7 @@ export default async function LogisticTextEditPage({ params }: { params: Promise
   return (
     <AdminPage
       title={CONTENT_PAGES[key].label}
-      subtitle="Chaque section = un titre et son texte. L'app montre la version italienne aux téléphones en italien."
+      subtitle="Chaque section = un titre et son texte. L'app et le site montrent la version italienne ou anglaise selon la langue."
     >
       <Link
         href="/admin/logistic/textes"
@@ -31,6 +31,8 @@ export default async function LogisticTextEditPage({ params }: { params: Promise
           body_fr: s.body_fr ?? "",
           title_it: s.title_it ?? "",
           body_it: s.body_it ?? "",
+          title_en: s.title_en ?? "",
+          body_en: s.body_en ?? "",
         }))}
       />
     </AdminPage>

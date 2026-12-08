@@ -44,7 +44,14 @@ export async function saveAppSettings(patch: Record<string, string | number | bo
 }
 
 // ------------------------------------------------------------ textes de l'app
-export type SectionInput = { title_fr: string; body_fr: string; title_it: string; body_it: string };
+export type SectionInput = {
+  title_fr: string;
+  body_fr: string;
+  title_it: string;
+  body_it: string;
+  title_en: string;
+  body_en: string;
+};
 
 export async function saveAppContent(key: string, sections: SectionInput[]): Promise<ActionResult> {
   const { error } = await rpc("logistic_admin_save_content", { p_key: key, p_sections: sections });
