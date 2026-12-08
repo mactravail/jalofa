@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 
 import { CourierSignupForm, type Place } from "@/components/moov-home/courier-signup-form";
+import type { Locale } from "@/lib/i18n/config";
+import { pickText } from "@/lib/i18n/pick";
 import { getLocale } from "@/lib/i18n/server";
-import { MOOV_COUNTRIES } from "@/lib/logistic/countries";
+import { englishCityName } from "@/lib/logistic/city-names-en";
+import { MOOV_COUNTRIES, moovCountryName } from "@/lib/logistic/countries";
 import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient, getAuthUser } from "@/lib/supabase/server";
 
@@ -12,19 +15,21 @@ import { createClient, getAuthUser } from "@/lib/supabase/server";
 // l'acceptation des conditions. Action : src/lib/logistic/courier-signup.ts.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const it = (await getLocale()) === "it";
+  const t = pickText(await getLocale());
   return {
-    title: it ? "Porta pacchi — Jalofa Moov" : "Porter des colis — Jalofa Moov",
-    description: it
-      ? "Iscriviti a Jalofa Moov per portare pacchi durante i tuoi viaggi."
-      : "Inscrivez-vous à Jalofa Moov pour porter des colis pendant vos voyages.",
+    title: t("Porter des colis — Jalofa Moov", "Porta pacchi — Jalofa Moov", "Carry parcels — Jalofa Moov"),
+    description: t(
+      "Inscrivez-vous à Jalofa Moov pour porter des colis pendant vos voyages.",
+      "Iscriviti a Jalofa Moov per portare pacchi durante i tuoi viaggi.",
+      "Sign up to Jalofa Moov to carry parcels on your trips.",
+    ),
   };
 }
 
 type CityRow = { id: string; name: string; name_it: string | null; country_code: string; sort_order: number };
 type ZoneRow = { id: string; name: string; city_id: string; is_city_wide: boolean; sort_order: number };
 
-async function loadPlaces(it: boolean): Promise<{ places: Place[]; countryCodes: Set<string> }> {
+async function loadPlaces(locale: Locale): Promise<{ places: Place[]; countryCodes: Set<string> }> {
   if (!isSupabaseConfigured()) return { places: [], countryCodes: new Set() };
   const supabase = await createClient();
   const [{ data: cities }, { data: zones }] = await Promise.all([
@@ -36,7 +41,10 @@ async function loadPlaces(it: boolean): Promise<{ places: Place[]; countryCodes:
   for (const z of (zones ?? []) as ZoneRow[]) {
     const city = cityById.get(z.city_id);
     if (!city) continue;
-    const cityName = (it && city.name_it) || city.name;
+    const cityName =
+      locale === "en"
+        ? englishCityName(city.name, city.country_code, city.name_it)
+        : (locale === "it" && city.name_it) || city.name;
     places.push({
       id: z.id,
       label: z.is_city_wide ? cityName : `${z.name} · ${cityName}`,
@@ -50,13 +58,19 @@ async function loadPlaces(it: boolean): Promise<{ places: Place[]; countryCodes:
 }
 
 export default async function CourierSignupPage() {
-  const it = (await getLocale()) === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
-  const [{ places, countryCodes }, user] = await Promise.all([loadPlaces(it), getAuthUser()]);
+  const locale = await getLocale();
+  const t = pickText(locale);
+  const [{ places, countryCodes }, user] = await Promise.all([loadPlaces(locale), getAuthUser()]);
   const countries = MOOV_COUNTRIES.filter((c) => countryCodes.has(c.code)).map((c) => ({
     code: c.code,
-    name: it ? c.it : c.fr,
+    name: moovCountryName(c, locale),
   }));
+  // Pays dans l'ordre alphabétique de la langue (le Sénégal et l'Italie d'abord, comme avant).
+  if (locale === "en") {
+    const head = countries.filter((c) => c.code === "SN" || c.code === "IT");
+    const rest = countries.filter((c) => c.code !== "SN" && c.code !== "IT").sort((a, b) => a.name.localeCompare(b.name, "en"));
+    countries.splice(0, countries.length, ...head, ...rest);
+  }
 
   return (
     <div className="bg-[#e2dcce] text-[#000000]">
@@ -65,9 +79,9 @@ export default async function CourierSignupPage() {
         {/* Une seule ligne, sur toute la largeur de la colonne : la taille suit la
             largeur du conteneur (cqw), réglée selon la longueur du titre FR / IT. */}
         <h1
-          className={`mt-2 whitespace-nowrap font-extrabold leading-[1.05] tracking-[-0.02em] ${it ? "text-[9.5cqw]" : "text-[6.3cqw]"}`}
+          className={`mt-2 whitespace-nowrap font-extrabold leading-[1.05] tracking-[-0.02em] ${locale === "it" ? "text-[9.5cqw]" : locale === "en" ? "text-[7.1cqw]" : "text-[6.3cqw]"}`}
         >
-          {t("Gagnez de l'argent en voyageant", "Guadagna viaggiando")}
+          {t("Gagnez de l'argent en voyageant", "Guadagna viaggiando", "Earn money while you travel")}
         </h1>
         <CourierSignupForm
           countries={countries}

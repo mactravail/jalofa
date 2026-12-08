@@ -4,8 +4,19 @@
  * préfixe avant d'atteindre les pages, il n'existe donc qu'UNE arborescence de
  * pages, rendue dans la langue transmise par l'en-tête `x-jalofa-locale`.
  */
-export const LOCALES = ["fr", "it"] as const;
+export const LOCALES = ["fr", "it", "en"] as const;
 export type Locale = (typeof LOCALES)[number];
+
+/**
+ * L'anglais (/en, 08/12/2026) ne couvre que Jalofa Moov : l'accueil et les
+ * pages /moov. Partout ailleurs (boutiques, compte, admin…), une page demandée
+ * en anglais est servie en français, sans préfixe.
+ */
+export function localeSupportsPath(locale: Locale, path: string): boolean {
+  if (locale !== "en") return true;
+  const p = path.split(/[?#]/)[0] || "/";
+  return p === "/" || p === "/moov" || p.startsWith("/moov/");
+}
 
 export const DEFAULT_LOCALE: Locale = "fr";
 
@@ -51,10 +62,11 @@ export function localizeHref(href: string, locale: Locale): string {
   if (!href.startsWith("/") || href.startsWith("//")) return href;
   if (href.startsWith("/api/") || href.startsWith("/auth/")) return href;
   if (localeFromPath(href.split(/[?#]/)[0])) return href;
+  if (!localeSupportsPath(locale, href)) return href;
   return href === "/" ? `/${locale}` : `/${locale}${href}`;
 }
 
 /** Balise BCP 47 pour `toLocaleDateString` / `Intl.NumberFormat`. */
 export function intlLocale(locale: Locale): string {
-  return locale === "it" ? "it-IT" : "fr-FR";
+  return locale === "it" ? "it-IT" : locale === "en" ? "en-GB" : "fr-FR";
 }

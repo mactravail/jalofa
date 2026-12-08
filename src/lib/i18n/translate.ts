@@ -52,5 +52,5 @@ export function setActiveDictionary(dict: Dictionary | null): void {
  */
 export function translateNow(text: string, vars?: TranslateVars): string {
   const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
-  return translateWith(lang === "it" ? activeDictionary : null, text, vars);
+  return translateWith(lang === "it" || lang === "en" ? activeDictionary : null, text, vars);
 }

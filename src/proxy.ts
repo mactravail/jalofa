@@ -5,6 +5,7 @@ import {
   isLocale,
   LOCALE_COOKIE,
   localeFromPath,
+  localeSupportsPath,
   localizeHref,
   stripLocale,
   type Locale,
@@ -53,11 +54,24 @@ export async function proxy(request: NextRequest) {
 
   const isApi = pathname.startsWith("/api/") || pathname.startsWith("/auth/");
 
+  // L'anglais ne couvre que Jalofa Moov : /en/boutiques → /boutiques (français).
+  if (pathLocale && !localeSupportsPath(pathLocale, stripLocale(pathname))) {
+    const url = request.nextUrl.clone();
+    url.pathname = stripLocale(pathname);
+    return NextResponse.redirect(url);
+  }
+
+  // Page non préfixée que la langue du cookie ne couvre pas (anglais hors de
+  // Moov) : servie en français, et le cookie repasse au français, pour que la
+  // suite de la visite (navigation sans rechargement) reste en français.
+  const cookieFits = cookieLocale != null && localeSupportsPath(cookieLocale, pathname);
+
   // Visiteur italien sur un lien non préfixé : on garde l'URL honnête.
   if (
     !pathLocale &&
     !isApi &&
     cookieLocale &&
+    cookieFits &&
     cookieLocale !== DEFAULT_LOCALE &&
     request.method === "GET" &&
     !request.headers.has("rsc") &&
@@ -69,7 +83,8 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  const locale: Locale = pathLocale ?? (isApi ? DEFAULT_LOCALE : (cookieLocale ?? DEFAULT_LOCALE));
+  const locale: Locale =
+    pathLocale ?? (isApi || !cookieFits ? DEFAULT_LOCALE : (cookieLocale ?? DEFAULT_LOCALE));
 
   // Les pages vivent sans préfixe : la session et les gardes voient le vrai chemin.
   const response = await updateSession(request, {
@@ -79,6 +94,12 @@ export async function proxy(request: NextRequest) {
 
   if (pathLocale && cookieLocale !== pathLocale) {
     response.cookies.set(LOCALE_COOKIE, pathLocale, {
+      path: "/",
+      maxAge: ONE_YEAR,
+      sameSite: "lax",
+    });
+  } else if (!pathLocale && !isApi && cookieLocale && !cookieFits) {
+    response.cookies.set(LOCALE_COOKIE, DEFAULT_LOCALE, {
       path: "/",
       maxAge: ONE_YEAR,
       sameSite: "lax",

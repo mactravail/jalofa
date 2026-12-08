@@ -3,12 +3,12 @@
 import { useSearchParams } from "next/navigation";
 
 import { useLocale } from "@/components/i18n/locale-provider";
-import { LOCALES, localizeHref, type Locale } from "@/lib/i18n/config";
+import { LOCALES, localeSupportsPath, localizeHref, type Locale } from "@/lib/i18n/config";
 import { usePathname } from "@/lib/i18n/navigation";
 import { cn } from "@/lib/utils";
 
 /**
- * FR | IT. Un vrai lien (rechargement complet) : le proxy mémorise le choix
+ * FR | IT (| EN sur les pages Moov). Un vrai lien (rechargement complet) : le proxy mémorise le choix
  * dans un cookie — `/it/...` pour l'italien, `?lang=fr` pour revenir au français.
  */
 export function LanguageSwitcher({ className }: { className?: string }) {
@@ -24,9 +24,12 @@ export function LanguageSwitcher({ className }: { className?: string }) {
     return `${localizeHref(pathname, target)}${qs ? `?${qs}` : ""}`;
   };
 
+  // EN seulement là où la page existe en anglais (Jalofa Moov).
+  const locales = LOCALES.filter((l) => localeSupportsPath(l, pathname));
+
   return (
     <div className={cn("flex items-center gap-1 text-xs tracking-[0.1em] uppercase", className)}>
-      {LOCALES.map((l, i) => (
+      {locales.map((l, i) => (
         <span key={l} className="flex items-center gap-1">
           {i > 0 && <span aria-hidden className="opacity-40">|</span>}
           {l === locale ? (

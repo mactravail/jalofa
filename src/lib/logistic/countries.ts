@@ -5,6 +5,8 @@
  * (`logistic_check_country`) : la page d'inscription filtre cette liste avec
  * les villes de la base.
  */
+import type { Locale } from "@/lib/i18n/config";
+
 export type MoovCountry = { code: string; fr: string; it: string; dial: string };
 
 export const MOOV_COUNTRIES: MoovCountry[] = [
@@ -48,6 +50,19 @@ export function moovCountry(code: string | null | undefined): MoovCountry | unde
   return MOOV_COUNTRIES.find((c) => c.code === code);
 }
 
+/** Nom du pays dans la langue de la page (anglais : nom officiel donné par `Intl`). */
+export function moovCountryName(c: MoovCountry, locale: Locale): string {
+  if (locale === "it") return c.it;
+  if (locale === "en") {
+    try {
+      return new Intl.DisplayNames(["en"], { type: "region" }).of(c.code) ?? c.fr;
+    } catch {
+      return c.fr;
+    }
+  }
+  return c.fr;
+}
+
 /**
  * Numéro au format international (+221771234567), comme le serveur l'exige
  * (`^\+[0-9]{8,15}$`). Accepte « +39 333… », « 0039 333… » ou un numéro local
@@ -65,11 +80,11 @@ export function normalizeMoovPhone(raw: string, countryCode: string): string {
 }
 
 export const MOOV_VEHICLES = [
-  { value: "avion", fr: "Avion", it: "Aereo" },
-  { value: "voiture", fr: "Voiture", it: "Auto" },
-  { value: "moto", fr: "Moto", it: "Moto" },
-  { value: "velo", fr: "Vélo", it: "Bici" },
-  { value: "autre", fr: "Autre", it: "Altro" },
+  { value: "avion", fr: "Avion", it: "Aereo", en: "Plane" },
+  { value: "voiture", fr: "Voiture", it: "Auto", en: "Car" },
+  { value: "moto", fr: "Moto", it: "Moto", en: "Motorbike" },
+  { value: "velo", fr: "Vélo", it: "Bici", en: "Bike" },
+  { value: "autre", fr: "Autre", it: "Altro", en: "Other" },
 ] as const;
 
 export type MoovVehicle = (typeof MOOV_VEHICLES)[number]["value"];

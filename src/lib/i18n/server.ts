@@ -7,12 +7,14 @@ import {
   DEFAULT_LOCALE,
   isLocale,
   LOCALE_HEADER,
+  localeSupportsPath,
   LOCALES,
   localizeHref,
   PATH_HEADER,
   SEARCH_HEADER,
   type Locale,
 } from "@/lib/i18n/config";
+import { en } from "@/lib/i18n/dictionaries/en";
 import { it } from "@/lib/i18n/dictionaries/it";
 import {
   makeTranslateWith,
@@ -23,7 +25,7 @@ import {
 } from "@/lib/i18n/translate";
 
 // Les dictionnaires ne vivent que côté serveur (cf. `translate.ts`).
-const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { it };
+const DICTIONARIES: Partial<Record<Locale, Dictionary>> = { it, en };
 
 /** Le dictionnaire d'une langue (`null` pour le français, langue source). */
 export function getDictionary(locale: Locale): Dictionary | null {
@@ -57,7 +59,7 @@ export async function localizedPath(href: string): Promise<string> {
 /** Les versions de la page courante dans chaque langue (balises hreflang). */
 export async function languageAlternates(): Promise<Record<string, string>> {
   const path = await significantPath();
-  const entries = LOCALES.map((l) => [l, localizeHref(path, l)] as const);
+  const entries = LOCALES.filter((l) => localeSupportsPath(l, path)).map((l) => [l, localizeHref(path, l)] as const);
   return { ...Object.fromEntries(entries), "x-default": path };
 }
 

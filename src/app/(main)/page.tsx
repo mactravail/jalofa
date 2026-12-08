@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ArrowUpRight, Plane, Scissors } from "lucide-react";
 
 import Link from "@/components/i18n/link";
+import { pickText } from "@/lib/i18n/pick";
 import { getLocale } from "@/lib/i18n/server";
 
 // Accueil de jalofa.com (28/11/2026) : deux grandes bannières pleine largeur.
@@ -19,12 +20,20 @@ import { getLocale } from "@/lib/i18n/server";
 // Pas de sphère (règle du propriétaire).
 
 export async function generateMetadata(): Promise<Metadata> {
-  const it = (await getLocale()) === "it";
+  const t = pickText(await getLocale());
   return {
-    title: { absolute: it ? "JALOFA — Affida il tuo pacco a un viaggiatore" : "JALOFA — Confiez votre colis à un voyageur" },
-    description: it
-      ? "JALOFA Moov: spedisci un pacco con chi viaggia già. JALOFA Couture: la sartoria su misura."
-      : "JALOFA Moov : envoyez un colis avec quelqu'un qui voyage déjà. JALOFA Couture : la couture sur mesure.",
+    title: {
+      absolute: t(
+        "JALOFA — Confiez votre colis à un voyageur",
+        "JALOFA — Affida il tuo pacco a un viaggiatore",
+        "JALOFA — Hand your parcel to a traveller",
+      ),
+    },
+    description: t(
+      "JALOFA Moov : envoyez un colis avec quelqu'un qui voyage déjà. JALOFA Couture : la couture sur mesure.",
+      "JALOFA Moov: spedisci un pacco con chi viaggia già. JALOFA Couture: la sartoria su misura.",
+      "JALOFA Moov: send a parcel with someone who is already travelling. JALOFA Couture: made-to-measure tailoring.",
+    ),
   };
 }
 
@@ -33,14 +42,13 @@ const BANNER =
   "relative isolate flex flex-col justify-end overflow-hidden scroll-mt-16 bg-[#000000] text-[#f3eee4] h-[calc(100svh-4rem)] min-h-[34rem] max-h-[60rem] md:h-[calc(100svh-4.5rem)]";
 
 export default async function HomePage() {
-  const it = (await getLocale()) === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
-  const discover = t("Découvrir", "Scopri");
+  const t = pickText(await getLocale());
+  const discover = t("Découvrir", "Scopri", "Discover");
 
   return (
     <div className="flex flex-col gap-1.5 bg-[#e2dcce]">
       <h1 className="sr-only">
-        {t("JALOFA : confiez votre colis à un voyageur qui fait le trajet", "JALOFA: affida il tuo pacco a un viaggiatore che fa il tragitto")}
+        {t("JALOFA : confiez votre colis à un voyageur qui fait le trajet", "JALOFA: affida il tuo pacco a un viaggiatore che fa il tragitto", "JALOFA: hand your parcel to a traveller who is making the trip")}
       </h1>
 
       {/* ───────── JALOFA Moov ───────── */}
@@ -65,14 +73,14 @@ export default async function HomePage() {
           route={<Route from="Milano" to="Paris" icon={<Plane className="size-4 rotate-45" strokeWidth={1.75} />} />}
           name="Moov"
           accent
-          line={t("Confiez votre colis à un voyageur qui fait le trajet.", "Affida il tuo pacco a un viaggiatore che fa il tragitto.")}
+          line={t("Confiez votre colis à un voyageur qui fait le trajet.", "Affida il tuo pacco a un viaggiatore che fa il tragitto.", "Hand your parcel to a traveller who is making the trip.")}
         >
           <PillLink href="/moov">{discover}</PillLink>
           <Link
             href="/moov/porter-des-colis"
             className="text-[13px] tracking-[0.14em] text-[#f3eee4]/80 uppercase underline decoration-[#ff7d00] decoration-2 underline-offset-[7px] transition-colors hover:text-[#f3eee4]"
           >
-            {t("Proposer un trajet", "Offri un tragitto")}
+            {t("Proposer un trajet", "Offri un tragitto", "Offer a trip")}
           </Link>
         </BannerText>
       </section>
@@ -93,7 +101,7 @@ export default async function HomePage() {
           id="couture-title"
           route={<Route from="Dakar" to="Milano" icon={<Scissors className="size-4 -rotate-90" strokeWidth={1.75} />} />}
           name="Couture"
-          line={t("Cousu sur mesure par nos tailleurs.", "Cucito su misura dai nostri sarti.")}
+          line={t("Cousu sur mesure par nos tailleurs.", "Cucito su misura dai nostri sarti.", "Made to measure by our tailors.")}
         >
           <PillLink href="/boutiques">{discover}</PillLink>
         </BannerText>

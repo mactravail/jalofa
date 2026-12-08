@@ -3,6 +3,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 import type { Locale } from "@/lib/i18n/config";
+import MOOV_TEXTS_EN from "@/lib/logistic/moov-texts-en.json";
 
 /**
  * Textes publics de l'app Jalofa Moov (ex-Jalofa Logistic), lus par les pages
@@ -20,36 +21,41 @@ export const MOOV_PAGES = {
   conditions: {
     titleFr: "Conditions d'utilisation",
     titleIt: "Condizioni d'uso",
+    titleEn: "Terms of use",
     parts: [
-      { key: "terms_sender", fr: "Pour les clients", it: "Per i clienti" },
-      { key: "terms_courier", fr: "Pour les livreurs et voyageurs", it: "Per i corrieri e i viaggiatori" },
+      { key: "terms_sender", fr: "Pour les clients", it: "Per i clienti", en: "For customers" },
+      { key: "terms_courier", fr: "Pour les livreurs et voyageurs", it: "Per i corrieri e i viaggiatori", en: "For couriers and travellers" },
     ],
   },
   "termes-livreur": {
     titleFr: "Termes livreur",
     titleIt: "Termini per i corrieri",
-    parts: [{ key: "courier_terms", fr: null, it: null }],
+    titleEn: "Courier terms",
+    parts: [{ key: "courier_terms", fr: null, it: null, en: null }],
   },
   confidentialite: {
     titleFr: "Confidentialité",
     titleIt: "Privacy",
+    titleEn: "Privacy",
     parts: [
-      { key: "privacy_sender", fr: "Pour les clients", it: "Per i clienti" },
-      { key: "privacy_courier", fr: "Pour les livreurs et voyageurs", it: "Per i corrieri e i viaggiatori" },
+      { key: "privacy_sender", fr: "Pour les clients", it: "Per i clienti", en: "For customers" },
+      { key: "privacy_courier", fr: "Pour les livreurs et voyageurs", it: "Per i corrieri e i viaggiatori", en: "For couriers and travellers" },
     ],
   },
   "objets-interdits": {
     titleFr: "Objets interdits",
     titleIt: "Oggetti vietati",
-    parts: [{ key: "prohibited", fr: null, it: null }],
+    titleEn: "Prohibited items",
+    parts: [{ key: "prohibited", fr: null, it: null, en: null }],
   },
   faq: {
     titleFr: "Questions fréquentes",
     titleIt: "Domande frequenti",
+    titleEn: "Frequently asked questions",
     parts: [
-      { key: "faq_sender_senegal", fr: "Clients · Afrique", it: "Clienti · Africa" },
-      { key: "faq_sender_europe", fr: "Clients · Europe", it: "Clienti · Europa" },
-      { key: "faq_courier", fr: "Livreurs et voyageurs", it: "Corrieri e viaggiatori" },
+      { key: "faq_sender_senegal", fr: "Clients · Afrique", it: "Clienti · Africa", en: "Customers · Africa" },
+      { key: "faq_sender_europe", fr: "Clients · Europe", it: "Clienti · Europa", en: "Customers · Europe" },
+      { key: "faq_courier", fr: "Livreurs et voyageurs", it: "Corrieri e viaggiatori", en: "Couriers and travellers" },
     ],
   },
 } as const;
@@ -58,6 +64,20 @@ export type MoovPageSlug = keyof typeof MOOV_PAGES;
 
 export function isMoovPageSlug(v: string): v is MoovPageSlug {
   return Object.prototype.hasOwnProperty.call(MOOV_PAGES, v);
+}
+
+/** Titre d'une page dans la langue demandée. */
+export function moovPageTitle(slug: MoovPageSlug, locale: Locale): string {
+  const p = MOOV_PAGES[slug];
+  return locale === "it" ? p.titleIt : locale === "en" ? p.titleEn : p.titleFr;
+}
+
+/** Intitulé d'une partie de page (« Pour les clients »…), ou null. */
+export function moovPartHeading(
+  part: { fr: string | null; it: string | null; en: string | null },
+  locale: Locale,
+): string | null {
+  return locale === "it" ? part.it : locale === "en" ? part.en : part.fr;
 }
 
 export type MoovConfig = {
@@ -85,9 +105,10 @@ function percentLabel(v: number): string {
   return s.replace(".", ",");
 }
 
-/** Même rendu que l'app : « 3 jours » / « 3 giorni », « 1 jour » / « 1 giorno ». */
+/** Même rendu que l'app : « 3 jours » / « 3 giorni » / « 3 days », « 1 jour »… */
 export function delayLabel(days: number, locale: Locale): string {
   if (locale === "it") return `${days} ${days > 1 ? "giorni" : "giorno"}`;
+  if (locale === "en") return `${days} day${days > 1 ? "s" : ""}`;
   return `${days} jour${days > 1 ? "s" : ""}`;
 }
 
@@ -140,22 +161,32 @@ export async function getMoovConfig(): Promise<MoovConfig> {
   }
 }
 
-/** Une page de textes de l'app dans la langue demandée (italien → français si vide). */
+/**
+ * Une page de textes de l'app dans la langue demandée (italien → français si vide).
+ * Anglais : la base n'a que le français et l'italien ; on montre les textes
+ * anglais intégrés à l'app (`help_pages.dart`), copiés dans `moov-texts-en.json`
+ * par `tool/export_help_en.py` du projet de l'app. Ils ne suivent donc pas les
+ * modifications faites dans l'admin.
+ */
 export async function getMoovSections(
   key: string,
   locale: Locale,
   config: MoovConfig,
 ): Promise<MoovSection[]> {
+  const fill = (s: string) =>
+    s
+      .replaceAll("{commission}", percentLabel(config.commissionPercent).replace(",", locale === "en" ? "." : ","))
+      .replaceAll("{frais_service}", percentLabel(config.serviceFeePercent))
+      .replaceAll("{delai_versement}", delayLabel(config.payoutDelayDays, locale));
+  if (locale === "en") {
+    const sections = (MOOV_TEXTS_EN as Record<string, MoovSection[] | undefined>)[key] ?? [];
+    return sections.map((s) => ({ title: fill(s.title), body: fill(s.body) }));
+  }
   const db = anonClient();
   if (!db) return [];
   try {
     const { data, error } = await db.rpc("logistic_app_page", { p_key: key });
     if (error || !Array.isArray(data)) return [];
-    const fill = (s: string) =>
-      s
-        .replaceAll("{commission}", percentLabel(config.commissionPercent))
-        .replaceAll("{frais_service}", percentLabel(config.serviceFeePercent))
-        .replaceAll("{delai_versement}", delayLabel(config.payoutDelayDays, locale));
     return (data as Record<string, unknown>[])
       .map((e) => {
         const pick = (field: "title" | "body") => {

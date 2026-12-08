@@ -3,6 +3,8 @@
  * (target market: Senegal). Codes/keys stay in English for the database.
  */
 
+import type { Locale } from "@/lib/i18n/config";
+
 export const APP_NAME = "JALOFA";
 export const APP_TAGLINE = "La couture sur mesure, depuis votre téléphone";
 
@@ -77,7 +79,7 @@ const TIME_UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
  * Renders against the current clock, so a server/client pair can disagree by a
  * few seconds: mark the element `suppressHydrationWarning`.
  */
-export function formatTimeAgo(iso: string, locale: "fr" | "it" = "fr"): string {
+export function formatTimeAgo(iso: string, locale: Locale = "fr"): string {
   const fmt = locale === "it" ? RELATIVE_TIME_IT : RELATIVE_TIME;
   const seconds = Math.round((Date.parse(iso) - Date.now()) / 1000);
   const magnitude = Math.abs(seconds);
@@ -105,7 +107,7 @@ const DAY_FR = new Intl.DateTimeFormat("fr-FR", {
  * Rendu contre l'horloge locale (« aujourd'hui » dépend du fuseau du lecteur) :
  * marquer l'élément `suppressHydrationWarning`.
  */
-export function formatReceivedAt(iso: string, locale: "fr" | "it" = "fr"): string {
+export function formatReceivedAt(iso: string, locale: Locale = "fr"): string {
   const date = new Date(iso);
   const now = new Date();
   if (locale === "it") {

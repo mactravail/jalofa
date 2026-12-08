@@ -6,6 +6,7 @@ import { Camera, Check, Search, X } from "lucide-react";
 import { PasswordField } from "@/components/auth/password-field";
 import Link from "@/components/i18n/link";
 import { useLocale } from "@/components/i18n/locale-provider";
+import { pickText } from "@/lib/i18n/pick";
 import { resizeImage } from "@/lib/image";
 import { checkPassword } from "@/lib/password";
 import { MOOV_VEHICLES } from "@/lib/logistic/countries";
@@ -26,13 +27,15 @@ export function CourierSignupForm({
   places: Place[];
   signedIn: boolean;
 }) {
-  const it = useLocale() === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
+  const locale = useLocale();
+  const t = pickText(locale);
 
   const [state, formAction] = useActionState<CourierSignupState, FormData>(submitCourierSignup, null);
   const [pending, startTransition] = useTransition();
 
-  const [country, setCountry] = useState(countries.find((c) => c.code === (it ? "IT" : "SN"))?.code ?? "");
+  // Pays proposé : l'Italie en italien, le Sénégal en français ; en anglais, à choisir.
+  const defaultCountry = locale === "it" ? "IT" : locale === "fr" ? "SN" : "";
+  const [country, setCountry] = useState(countries.find((c) => c.code === defaultCountry)?.code ?? "");
   const [vehicle, setVehicle] = useState("avion");
   const [pickup, setPickup] = useState<string[]>([]);
   const [dropoff, setDropoff] = useState<string[]>([]);
@@ -53,16 +56,18 @@ export function CourierSignupForm({
         <span className="grid size-12 place-items-center rounded-full bg-[#ff7d00] text-[#000000]">
           <Check aria-hidden className="size-6" strokeWidth={2.25} />
         </span>
-        <h2 className="font-wordmark mt-6 text-3xl sm:text-4xl">{t("Demande envoyée", "Richiesta inviata")}</h2>
+        <h2 className="font-wordmark mt-6 text-3xl sm:text-4xl">{t("Demande envoyée", "Richiesta inviata", "Request sent")}</h2>
         <p className="mt-4 text-[17px] leading-relaxed text-[#f3eee4]/80">
           {t(
             "Jalofa vérifie votre pièce d'identité et vous répond bientôt.",
             "Jalofa verifica il tuo documento e ti risponde presto.",
+            "Jalofa is checking your ID and will reply soon.",
           )}{" "}
           {state.confirmEmail
             ? t(
                 "Confirmez d'abord votre e-mail avec le lien que nous venons de vous envoyer.",
                 "Prima conferma la tua email con il link che ti abbiamo appena inviato.",
+                "First confirm your email with the link we have just sent you.",
               )
             : ""}
         </p>
@@ -70,13 +75,14 @@ export function CourierSignupForm({
           {t(
             "Ensuite, connectez-vous dans l'app Jalofa Moov avec le même e-mail pour publier vos voyages.",
             "Poi accedi all'app Jalofa Moov con la stessa email per pubblicare i tuoi viaggi.",
+            "Then sign in to the Jalofa Moov app with the same email to post your trips.",
           )}
         </p>
         <Link
           href="/moov"
           className="mt-8 inline-flex rounded-full bg-[#e2dcce] px-6 py-3 text-[15px] font-medium text-[#000000]"
         >
-          {t("Découvrir l'app", "Scopri l'app")}
+          {t("Découvrir l'app", "Scopri l'app", "Discover the app")}
         </Link>
       </div>
     );
@@ -84,9 +90,9 @@ export function CourierSignupForm({
 
   const error = localError ?? (state && !state.ok ? state.error : null);
   const steps = [
-    t("Vous", "Tu"),
-    t("Vos trajets", "I tuoi tragitti"),
-    t("Pièce d'identité", "Documento"),
+    t("Vous", "Tu", "You"),
+    t("Vos trajets", "I tuoi tragitti", "Your routes"),
+    t("Pièce d'identité", "Documento", "ID"),
   ];
 
   function goTo(n: number) {
@@ -102,14 +108,14 @@ export function CourierSignupForm({
     setLocalError(null);
     if (step === 1) {
       if (!signedIn && !checkPassword(password).valid) {
-        setLocalError(t("Choisissez un mot de passe qui respecte les règles.", "Scegli una password che rispetti le regole."));
+        setLocalError(t("Choisissez un mot de passe qui respecte les règles.", "Scegli una password che rispetti le regole.", "Choose a password that follows the rules."));
         return;
       }
       goTo(2);
       return;
     }
     if (pickup.length === 0 || dropoff.length === 0) {
-      setLocalError(t("Choisissez au moins un lieu de départ et un lieu d'arrivée.", "Scegli almeno un luogo di partenza e uno di arrivo."));
+      setLocalError(t("Choisissez au moins un lieu de départ et un lieu d'arrivée.", "Scegli almeno un luogo di partenza e uno di arrivo.", "Choose at least one departure place and one arrival place."));
       if (step !== 2) setStep(2);
       return;
     }
@@ -118,11 +124,11 @@ export function CourierSignupForm({
       return;
     }
     if (!front || !back) {
-      setLocalError(t("Ajoutez la photo du recto et du verso de votre pièce d'identité.", "Aggiungi la foto del fronte e del retro del tuo documento d'identità."));
+      setLocalError(t("Ajoutez la photo du recto et du verso de votre pièce d'identité.", "Aggiungi la foto del fronte e del retro del tuo documento d'identità.", "Add a photo of the front and back of your ID."));
       return;
     }
     if (!selfie) {
-      setLocalError(t("Ajoutez un selfie où vous tenez votre pièce d'identité.", "Aggiungi un selfie in cui tieni in mano il tuo documento d'identità."));
+      setLocalError(t("Ajoutez un selfie où vous tenez votre pièce d'identité.", "Aggiungi un selfie in cui tieni in mano il tuo documento d'identità.", "Add a selfie of you holding your ID."));
       return;
     }
     const fd = new FormData(e.currentTarget);
@@ -138,7 +144,7 @@ export function CourierSignupForm({
       <input type="text" name="robot_check" tabIndex={-1} autoComplete="off" aria-hidden className="hidden" />
 
       {/* Étapes : trois arrêts sur un trajet, l'étape en cours en orange. */}
-      <ol className="mb-10 flex items-start" aria-label={t("Étapes", "Passaggi")}>
+      <ol className="mb-10 flex items-start" aria-label={t("Étapes", "Passaggi", "Steps")}>
         {steps.map((label, i) => {
           const n = i + 1;
           const done = n < step;
@@ -180,11 +186,11 @@ export function CourierSignupForm({
       </ol>
 
       <div hidden={step !== 1} className="space-y-10">
-        <Section title={t("Vous", "Tu")}>
-          <Labeled label={t("Prénom et nom", "Nome e cognome")}>
+        <Section title={t("Vous", "Tu", "You")}>
+          <Labeled label={t("Prénom et nom", "Nome e cognome", "First and last name")}>
             <input name="full_name" required minLength={2} maxLength={80} autoComplete="name" className={field} />
           </Labeled>
-          <Labeled label={t("Pays où vous vivez", "Paese in cui vivi")}>
+          <Labeled label={t("Pays où vous vivez", "Paese in cui vivi", "Country you live in")}>
             <select
               name="country"
               required
@@ -193,7 +199,7 @@ export function CourierSignupForm({
               className={`${field} appearance-none`}
             >
               <option value="" disabled>
-                {t("Choisir", "Scegli")}
+                {t("Choisir", "Scegli", "Choose")}
               </option>
               {countries.map((c) => (
                 <option key={c.code} value={c.code}>
@@ -203,23 +209,23 @@ export function CourierSignupForm({
             </select>
           </Labeled>
           <Labeled
-            label={t("Téléphone", "Telefono")}
-            hint={t("Avec l'indicatif si vous le connaissez : +221 77…, +39 333…", "Con il prefisso se lo conosci: +39 333…, +221 77…")}
+            label={t("Téléphone", "Telefono", "Phone")}
+            hint={t("Avec l'indicatif si vous le connaissez : +221 77…, +39 333…", "Con il prefisso se lo conosci: +39 333…, +221 77…", "With the country code if you know it: +44 7…, +221 77…, +39 333…")}
           >
             <input name="phone" type="tel" required autoComplete="tel" inputMode="tel" className={field} />
           </Labeled>
           {!signedIn && (
             <>
-              <Labeled label="Email" hint={t("Pour vous connecter ensuite dans l'app.", "Per accedere poi all'app.")}>
+              <Labeled label="Email" hint={t("Pour vous connecter ensuite dans l'app.", "Per accedere poi all'app.", "To sign in to the app afterwards.")}>
                 <input name="email" type="email" required autoComplete="email" className={field} />
               </Labeled>
               <PasswordField
                 value={password}
                 onChange={setPassword}
-                label={t("Mot de passe", "Password")}
+                label={t("Mot de passe", "Password", "Password")}
                 inputClassName="h-12 rounded-2xl border-[#000000]/20 bg-[#f3eee4] text-[15px]"
               />
-              <Labeled label={t("Code de parrainage (facultatif)", "Codice invito (facoltativo)")}>
+              <Labeled label={t("Code de parrainage (facultatif)", "Codice invito (facoltativo)", "Referral code (optional)")}>
                 <input name="referral_code" maxLength={40} autoComplete="off" className={`${field} uppercase`} />
               </Labeled>
             </>
@@ -228,7 +234,7 @@ export function CourierSignupForm({
       </div>
 
       <div hidden={step !== 2} className="space-y-10">
-        <Section title={t("Votre transport", "Il tuo mezzo")}>
+        <Section title={t("Votre transport", "Il tuo mezzo", "Your transport")}>
           <div className="flex flex-wrap gap-2">
             {MOOV_VEHICLES.map((v) => (
               <label
@@ -247,22 +253,23 @@ export function CourierSignupForm({
                   onChange={() => setVehicle(v.value)}
                   className="sr-only"
                 />
-                {it ? v.it : v.fr}
+                {t(v.fr, v.it, v.en)}
               </label>
             ))}
           </div>
         </Section>
 
         <Section
-          title={t("Vos trajets", "I tuoi tragitti")}
+          title={t("Vos trajets", "I tuoi tragitti", "Your routes")}
           hint={t(
             "Villes ou quartiers. Vous recevez une demande seulement si son départ et son arrivée sont dans vos lieux. Modifiables plus tard dans l'app.",
             "Città o quartieri. Ricevi una richiesta solo se partenza e arrivo sono nei tuoi luoghi. Modificabili poi nell'app.",
+            "Cities or neighbourhoods. You only receive a request if its departure and arrival are among your places. You can change them later in the app.",
           )}
         >
           <PlacePicker
             name="pickup"
-            label={t("Où pouvez-vous prendre des colis ?", "Dove puoi prendere i pacchi?")}
+            label={t("Où pouvez-vous prendre des colis ?", "Dove puoi prendere i pacchi?", "Where can you pick up parcels?")}
             places={places}
             country={country}
             selected={pickup}
@@ -270,7 +277,7 @@ export function CourierSignupForm({
           />
           <PlacePicker
             name="dropoff"
-            label={t("Où pouvez-vous les livrer ?", "Dove puoi consegnarli?")}
+            label={t("Où pouvez-vous les livrer ?", "Dove puoi consegnarli?", "Where can you deliver them?")}
             places={places}
             country={country}
             selected={dropoff}
@@ -281,25 +288,27 @@ export function CourierSignupForm({
 
       <div hidden={step !== 3} className="space-y-10">
         <Section
-          title={t("Votre pièce d'identité", "Il tuo documento d'identità")}
+          title={t("Votre pièce d'identité", "Il tuo documento d'identità", "Your ID")}
           hint={t(
             "Carte d'identité ou passeport en cours de validité. Seule l'équipe Jalofa la voit.",
             "Carta d'identità o passaporto valido. Lo vede solo il team Jalofa.",
+            "A valid ID card or passport. Only the Jalofa team sees it.",
           )}
         >
           <div className="grid grid-cols-2 gap-3">
-            <IdPhoto label={t("Recto", "Fronte")} file={front} onChange={setFront} />
-            <IdPhoto label={t("Verso", "Retro")} file={back} onChange={setBack} />
+            <IdPhoto label={t("Recto", "Fronte", "Front")} file={front} onChange={setFront} />
+            <IdPhoto label={t("Verso", "Retro", "Back")} file={back} onChange={setBack} />
           </div>
         </Section>
 
         {/* Selfie avec la pièce (demande du propriétaire, 01/12/2026) : Jalofa
             vérifie que la pièce appartient bien à la personne. */}
         <Section
-          title={t("Selfie avec votre pièce", "Selfie con il documento")}
+          title={t("Selfie avec votre pièce", "Selfie con il documento", "Selfie with your ID")}
           hint={t(
             "Tenez votre pièce à côté de votre visage. Visage et photo de la pièce bien visibles.",
             "Tieni il documento accanto al viso. Viso e foto del documento ben visibili.",
+            "Hold your ID next to your face. Your face and the ID photo must be clearly visible.",
           )}
         >
           <div className="grid grid-cols-2 gap-3">
@@ -314,18 +323,18 @@ export function CourierSignupForm({
             onChange={setTerms}
             label={
               <>
-                {t("J'accepte les ", "Accetto le ")}
+                {t("J'accepte les ", "Accetto le ", "I accept the ")}
                 <Link href="/moov/conditions" target="_blank" className="underline decoration-[#ff7d00] underline-offset-4">
-                  {t("Conditions d'utilisation", "Condizioni d'uso")}
+                  {t("Conditions d'utilisation", "Condizioni d'uso", "Terms of use")}
                 </Link>
-                {t(" et les ", " e i ")}
+                {t(" et les ", " e i ", " and the ")}
                 <Link href="/moov/termes-livreur" target="_blank" className="underline decoration-[#ff7d00] underline-offset-4">
-                  {t("Termes livreur", "Termini per i corrieri")}
+                  {t("Termes livreur", "Termini per i corrieri", "Courier terms")}
                 </Link>
               </>
             }
           />
-          <Check2 name="adult" checked={adult} onChange={setAdult} label={t("J'ai 18 ans ou plus", "Ho almeno 18 anni")} />
+          <Check2 name="adult" checked={adult} onChange={setAdult} label={t("J'ai 18 ans ou plus", "Ho almeno 18 anni", "I am 18 or over")} />
         </div>
       </div>
 
@@ -336,7 +345,7 @@ export function CourierSignupForm({
             <>
               {" "}
               <Link href="/connexion?redirect=/moov/porter-des-colis" className="font-medium underline underline-offset-4">
-                {t("Se connecter", "Accedi")}
+                {t("Se connecter", "Accedi", "Sign in")}
               </Link>
             </>
           )}
@@ -350,7 +359,7 @@ export function CourierSignupForm({
             onClick={() => goTo(step - 1)}
             className="h-12 rounded-xl border border-[#000000]/30 px-6 text-base font-medium text-[#000000] transition-colors hover:border-[#000000]"
           >
-            {t("Retour", "Indietro")}
+            {t("Retour", "Indietro", "Back")}
           </button>
         )}
         <button
@@ -359,10 +368,10 @@ export function CourierSignupForm({
           className="flex h-12 flex-1 items-center justify-center rounded-xl bg-[#000000] px-10 text-base sm:flex-none font-medium text-[#f3eee4] transition-opacity disabled:opacity-40"
         >
           {step < 3
-            ? t("Continuer", "Continua")
+            ? t("Continuer", "Continua", "Continue")
             : pending
-              ? t("Envoi…", "Invio…")
-              : t("Envoyer ma demande", "Invia la mia richiesta")}
+              ? t("Envoi…", "Invio…", "Sending…")
+              : t("Envoyer ma demande", "Invia la mia richiesta", "Send my request")}
         </button>
       </div>
     </form>
@@ -435,7 +444,7 @@ function PlacePicker({
   selected: string[];
   onChange: (ids: string[]) => void;
 }) {
-  const it = useLocale() === "it";
+  const t = pickText(useLocale());
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
   const byId = useMemo(() => new Map(places.map((p) => [p.id, p])), [places]);
@@ -465,7 +474,7 @@ function PlacePicker({
                 className="inline-flex items-center gap-1.5 rounded-full bg-[#000000] py-1.5 pr-2.5 pl-3.5 text-sm text-[#f3eee4]"
               >
                 {byId.get(id)?.label ?? "?"}
-                <X aria-label={it ? "Rimuovi" : "Retirer"} className="size-3.5 opacity-70" />
+                <X aria-label={t("Retirer", "Rimuovi", "Remove")} className="size-3.5 opacity-70" />
               </button>
             </li>
           ))}
@@ -482,7 +491,7 @@ function PlacePicker({
           }}
           onFocus={() => setOpen(true)}
           onBlur={() => setTimeout(() => setOpen(false), 150)}
-          placeholder={it ? "Cerca una città o un quartiere" : "Chercher une ville ou un quartier"}
+          placeholder={t("Chercher une ville ou un quartier", "Cerca una città o un quartiere", "Search for a city or neighbourhood")}
           className={`${field} pl-11`}
         />
         {open && suggestions.length > 0 && (
@@ -529,7 +538,7 @@ function IdPhoto({
   capture?: "user" | "environment";
   portrait?: boolean;
 }) {
-  const it = useLocale() === "it";
+  const t = pickText(useLocale());
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
@@ -547,7 +556,7 @@ function IdPhoto({
         ) : (
           <span className="flex flex-col items-center gap-2 text-sm">
             <Camera aria-hidden className="size-6 text-[#ff7d00]" strokeWidth={1.75} />
-            {busy ? (it ? "Attendi…" : "Patientez…") : it ? "Aggiungi la foto" : "Ajouter la photo"}
+            {busy ? t("Patientez…", "Attendi…", "Please wait…") : t("Ajouter la photo", "Aggiungi la foto", "Add the photo")}
           </span>
         )}
       </button>
@@ -555,7 +564,7 @@ function IdPhoto({
         {label}
         {file && (
           <button type="button" onClick={() => onChange(null)} className="ml-2 text-xs text-[#000000]/55 underline">
-            {it ? "Cambia" : "Changer"}
+            {t("Changer", "Cambia", "Change")}
           </button>
         )}
       </p>

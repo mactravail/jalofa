@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 
 import Link from "@/components/i18n/link";
 import { getLocale } from "@/lib/i18n/server";
-import { getMoovConfig, MOOV_PAGES, type MoovPageSlug } from "@/lib/logistic/public-content";
+import { pickText } from "@/lib/i18n/pick";
+import { getMoovConfig, moovPageTitle, type MoovPageSlug } from "@/lib/logistic/public-content";
 
 // Page de l'app mobile Jalofa Moov. Les textes légaux sous /moov/… sont lus en
 // direct dans la base de l'app (src/lib/logistic/public-content.ts).
@@ -16,12 +17,14 @@ import { getMoovConfig, MOOV_PAGES, type MoovPageSlug } from "@/lib/logistic/pub
 // orange #ff7d00 rare ; photo en tête ; pas d'italique ; exemple chiffré retiré.
 
 export async function generateMetadata(): Promise<Metadata> {
-  const it = (await getLocale()) === "it";
+  const t = pickText(await getLocale());
   return {
     title: "Jalofa Moov",
-    description: it
-      ? "Spedisci un pacco con chi parte già. Oppure porta un pacco e guadagna."
-      : "Envoyez un colis avec quelqu'un qui part déjà. Ou portez un colis et gagnez de l'argent.",
+    description: t(
+      "Envoyez un colis avec quelqu'un qui part déjà. Ou portez un colis et gagnez de l'argent.",
+      "Spedisci un pacco con chi parte già. Oppure porta un pacco e guadagna.",
+      "Send a parcel with someone who is already leaving. Or carry a parcel and earn money.",
+    ),
   };
 }
 
@@ -29,8 +32,7 @@ const SUPPORT_EMAIL = "mactravail23@gmail.com";
 
 export default async function MoovPage() {
   const locale = await getLocale();
-  const it = locale === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
+  const t = pickText(locale);
   const config = await getMoovConfig();
 
   // 08/12/2026 (propriétaire : « explique c'est quoi Jalofa Moov et comment elle
@@ -39,52 +41,59 @@ export default async function MoovPage() {
     t(
       "Jalofa Moov met en relation ceux qui ont un colis à envoyer et ceux qui font déjà le trajet : un livreur dans votre ville, ou un voyageur qui a de la place dans sa valise, par exemple de Paris à Dakar ou de Milan à Rome.",
       "Jalofa Moov mette in contatto chi ha un pacco da spedire e chi fa già il tragitto: un corriere nella tua città, o un viaggiatore con spazio in valigia, per esempio da Parigi a Dakar o da Milano a Roma.",
+      "Jalofa Moov connects people who have a parcel to send with people who are already making the trip: a courier in your city, or a traveller with room in their suitcase, for example from Paris to Dakar or from Milan to Rome.",
     ),
     t(
       "Chaque voyageur fixe son prix au kilo. Vous comparez, vous choisissez, vous payez dans l'app, il livre.",
       "Ogni viaggiatore decide il suo prezzo al chilo. Confronti, scegli, paghi nell'app, lui consegna.",
+      "Each traveller sets their own price per kilo. You compare, you choose, you pay in the app, they deliver.",
     ),
   ];
 
   const columns = [
     {
-      label: t("Envoyer", "Spedire"),
-      title: t("Envoyez vos colis", "Spedisci i tuoi pacchi"),
+      label: t("Envoyer", "Spedire", "Send"),
+      title: t("Envoyez vos colis", "Spedisci i tuoi pacchi", "Send your parcels"),
       steps: [
-        t("Indiquez le poids, la taille, le départ et l'arrivée.", "Indica peso, dimensione, partenza e arrivo."),
-        t("Comparez les voyageurs disponibles et leurs prix.", "Confronta i viaggiatori disponibili e i loro prezzi."),
-        t("Choisissez-en un : il accepte ou refuse votre demande.", "Scegline uno: accetta o rifiuta la tua richiesta."),
+        t("Indiquez le poids, la taille, le départ et l'arrivée.", "Indica peso, dimensione, partenza e arrivo.", "Enter the weight, the size, the departure and the arrival."),
+        t("Comparez les voyageurs disponibles et leurs prix.", "Confronta i viaggiatori disponibili e i loro prezzi.", "Compare the available travellers and their prices."),
+        t("Choisissez-en un : il accepte ou refuse votre demande.", "Scegline uno: accetta o rifiuta la tua richiesta.", "Choose one: they accept or decline your request."),
         t(
           "Payez dans l'app après son accord : Wave, Orange Money ou carte.",
           "Paga nell'app dopo il suo sì: carta, Apple Pay o Google Pay.",
+          "Pay in the app once they accept: card, Apple Pay, Google Pay, Wave or Orange Money.",
         ),
         t(
           "Le colis est remis au destinataire contre votre code de livraison.",
           "Il pacco viene consegnato al destinatario con il tuo codice di consegna.",
+          "The parcel is handed to the recipient in exchange for your delivery code.",
         ),
       ],
     },
     {
-      label: t("Porter", "Portare"),
-      title: t("Portez un colis", "Porta un pacco"),
+      label: t("Porter", "Portare", "Carry"),
+      title: t("Portez un colis", "Porta un pacco", "Carry a parcel"),
       steps: [
         t(
           "Inscrivez-vous avec votre pièce d'identité ; Jalofa valide votre compte.",
           "Iscriviti con il tuo documento d'identità; Jalofa convalida il tuo account.",
+          "Sign up with your ID; Jalofa approves your account.",
         ),
-        t("Publiez votre trajet, vos kilos libres et votre prix au kilo.", "Pubblica il tragitto, i chili liberi e il prezzo al chilo."),
-        t("Acceptez les demandes qui vous conviennent.", "Accetta le richieste che ti vanno bene."),
+        t("Publiez votre trajet, vos kilos libres et votre prix au kilo.", "Pubblica il tragitto, i chili liberi e il prezzo al chilo.", "Post your route, your free kilos and your price per kilo."),
+        t("Acceptez les demandes qui vous conviennent.", "Accetta le richieste che ti vanno bene.", "Accept the requests that suit you."),
         t(
           "Récupérez le colis et livrez-le contre le code du destinataire.",
           "Ritira il pacco e consegnalo con il codice del destinatario.",
+          "Pick up the parcel and deliver it in exchange for the recipient's code.",
         ),
         t(
           "Recevez votre argent après la livraison, moins 10 % de commission Jalofa.",
           "Ricevi i tuoi soldi dopo la consegna, meno il 10 % di commissione Jalofa.",
+          "Get your money after delivery, minus a 10% Jalofa commission.",
         ),
       ],
-      cta: { href: "/moov/porter-des-colis", text: t("Porter un colis", "Porta un pacco") },
-      note: t("18 ans ou plus · pièce d'identité · smartphone", "18+ anni · documento d'identità · smartphone"),
+      cta: { href: "/moov/porter-des-colis", text: t("Porter un colis", "Porta un pacco", "Carry a parcel") },
+      note: t("18 ans ou plus · pièce d'identité · smartphone", "18+ anni · documento d'identità · smartphone", "18 or over · ID · smartphone"),
     },
   ];
 
@@ -92,18 +101,22 @@ export default async function MoovPage() {
     t(
       "Rien à payer tant que le voyageur n'a pas accepté.",
       "Non paghi nulla finché il viaggiatore non ha accettato.",
+      "Nothing to pay until the traveller has accepted.",
     ),
     t(
       "Votre argent reste bloqué par Jalofa jusqu'à la livraison.",
       "I tuoi soldi restano bloccati da Jalofa fino alla consegna.",
+      "Jalofa holds your money until delivery.",
     ),
     t(
       "Chaque voyageur est vérifié sur pièce d'identité.",
       "Ogni viaggiatore è verificato con un documento d'identità.",
+      "Every traveller is checked against an ID document.",
     ),
     t(
       "Un code à 4 chiffres prouve que le bon destinataire a reçu le colis.",
       "Un codice di 4 cifre prova che il pacco è arrivato al destinatario giusto.",
+      "A 4-digit code proves the right recipient received the parcel.",
     ),
   ];
 
@@ -123,10 +136,10 @@ export default async function MoovPage() {
           {/* Mobile : trois lignes (Voyagez, / transportez, / gagnez), taille qui suit
               la largeur de l'écran (10 vw). Dès la tablette : deux lignes. */}
           <span className="block whitespace-nowrap">
-            {t("Voyagez,", "Viaggia,")}
-            <br className="sm:hidden" /> {t("transportez,", "trasporta,")}
+            {t("Voyagez,", "Viaggia,", "Travel,")}
+            <br className="sm:hidden" /> {t("transportez,", "trasporta,", "carry,")}
           </span>
-          <span className="block whitespace-nowrap text-[#f3eee4]/50">{t("gagnez", "guadagna")}</span>
+          <span className="block whitespace-nowrap text-[#f3eee4]/50">{t("gagnez", "guadagna", "earn")}</span>
         </h1>
 
         {/* Mobile : texte plus petit, peut aller à la ligne. Web : une seule ligne. */}
@@ -134,6 +147,7 @@ export default async function MoovPage() {
           {t(
             "En ville ou d'un pays à l'autre, quelqu'un fait déjà le trajet.",
             "In città o da un paese all'altro, qualcuno fa già il tragitto.",
+            "Across town or across borders, someone is already making the trip.",
           )}
         </p>
 
@@ -145,14 +159,14 @@ export default async function MoovPage() {
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center rounded-xl bg-[#e2dcce] px-8 py-3 text-[15px] sm:min-w-64 sm:px-12 sm:py-4 sm:text-base font-medium text-[#000000] transition-opacity hover:opacity-85"
             >
-              {t("Télécharger l'app", "Scarica l'app")}
+              {t("Télécharger l'app", "Scarica l'app", "Download the app")}
             </a>
           ) : (
             <Link
               href="/moov/porter-des-colis"
               className="inline-flex items-center justify-center rounded-xl bg-[#e2dcce] px-8 py-3 text-[15px] sm:min-w-64 sm:px-12 sm:py-4 sm:text-base font-medium text-[#000000] transition-opacity hover:opacity-85"
             >
-              {t("Porter un colis", "Porta un pacco")}
+              {t("Porter un colis", "Porta un pacco", "Carry a parcel")}
             </Link>
           )}
         </div>
@@ -163,7 +177,7 @@ export default async function MoovPage() {
       <section className="border-t border-[#f3eee4]/15">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
           <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            {t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?")}
+            {t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?", "What is Jalofa Moov?")}
           </h2>
           <div className="space-y-5 text-lg leading-relaxed text-[#f3eee4]/75">
             {intro.map((p) => (
@@ -181,7 +195,7 @@ export default async function MoovPage() {
               key={col.label}
               className={`px-6 py-20 sm:py-24 ${c === 1 ? "border-t border-[#f3eee4]/15 md:border-t-0 md:border-l md:pl-16" : "md:pr-16"}`}
             >
-              <p className="text-[13px] text-[#ff7d00]">{t("Comment ça marche", "Come funziona")}</p>
+              <p className="text-[13px] text-[#ff7d00]">{t("Comment ça marche", "Come funziona", "How it works")}</p>
               <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">{col.title}</h2>
               <ul className="mt-12">
                 {col.steps.map((step) => (
@@ -210,7 +224,7 @@ export default async function MoovPage() {
       <section className="border-t border-[#f3eee4]/15">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
           <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            {t("Ce qui vous protège", "Cosa ti protegge")}
+            {t("Ce qui vous protège", "Cosa ti protegge", "What protects you")}
           </h2>
           <ul>
             {safety.map((line) => (
@@ -230,17 +244,19 @@ export default async function MoovPage() {
         <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-24 sm:py-32 md:flex-row md:items-end md:justify-between">
           <div>
             <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-6xl">
-              {t("Tout se passe dans l'app", "Tutto succede nell'app")}
+              {t("Tout se passe dans l'app", "Tutto succede nell'app", "It all happens in the app")}
             </h2>
             <p className="mt-6 max-w-md text-lg text-[#f3eee4]/70">
               {config.appStoreUrl
                 ? t(
                     "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Sur Android et iPhone.",
                     "Scarica Jalofa Moov per spedire o portare un pacco. Su Android e iPhone.",
+                    "Download Jalofa Moov to send or carry a parcel. On Android and iPhone.",
                   )
                 : t(
                     "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Disponible sur Android, bientôt sur iPhone.",
                     "Scarica Jalofa Moov per spedire o portare un pacco. Disponibile su Android, presto su iPhone.",
+                    "Download Jalofa Moov to send or carry a parcel. Available on Android, soon on iPhone.",
                   )}
             </p>
           </div>
@@ -248,13 +264,13 @@ export default async function MoovPage() {
             <StoreButton
               href={config.storeUrl ?? "https://play.google.com/store/apps/details?id=com.jalofa.logistic"}
               icon={<GooglePlayIcon />}
-              small={t("Disponible sur", "Disponibile su")}
+              small={t("Disponible sur", "Disponibile su", "Get it on")}
               name="Google Play"
             />
             <StoreButton
               href={config.appStoreUrl}
               icon={<AppleIcon />}
-              small={config.appStoreUrl ? t("Télécharger dans", "Scarica su") : t("Bientôt sur", "Presto su")}
+              small={config.appStoreUrl ? t("Télécharger dans", "Scarica su", "Download on the") : t("Bientôt sur", "Presto su", "Coming soon on")}
               name="App Store"
             />
           </div>
@@ -267,7 +283,7 @@ export default async function MoovPage() {
           {legal.map((slug) => (
             <li key={slug}>
               <Link href={`/moov/${slug}`} className="transition-colors hover:text-[#f3eee4]">
-                {it ? MOOV_PAGES[slug].titleIt : MOOV_PAGES[slug].titleFr}
+                {moovPageTitle(slug, locale)}
               </Link>
             </li>
           ))}

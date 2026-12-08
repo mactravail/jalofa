@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 
+import { pickText } from "@/lib/i18n/pick";
 import { getLocale } from "@/lib/i18n/server";
 import {
   MOOV_COURIER_TERMS_VERSION,
@@ -66,14 +67,17 @@ export async function submitCourierSignup(
   _prev: CourierSignupState,
   formData: FormData,
 ): Promise<CourierSignupState> {
-  const it = (await getLocale()) === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
-  const fail = (fr: string, itText: string): CourierSignupState => ({ ok: false, error: t(fr, itText) });
+  const locale = await getLocale();
+  const t = pickText(locale);
+  const fail = (fr: string, itText: string, en: string): CourierSignupState => ({
+    ok: false,
+    error: t(fr, itText, en),
+  });
 
   // Piège à robots (champ invisible pour un humain).
-  if (text(formData, "robot_check") !== "") return fail("Accès refusé.", "Accesso negato.");
+  if (text(formData, "robot_check") !== "") return fail("Accès refusé.", "Accesso negato.", "Access denied.");
   if (!isSupabaseConfigured()) {
-    return fail("Le site n'est pas encore relié à la base.", "Il sito non è ancora collegato al database.");
+    return fail("Le site n'est pas encore relié à la base.", "Il sito non è ancora collegato al database.", "The site is not connected to the database yet.");
   }
 
   // ------------------------------------------------------------ 1. contrôles
@@ -88,52 +92,57 @@ export async function submitCourierSignup(
   const back = toFile(formData.get("id_back"));
   const selfie = toFile(formData.get("id_selfie"));
 
-  if (fullName.length < 2) return fail("Écrivez votre prénom et votre nom.", "Scrivi nome e cognome.");
+  if (fullName.length < 2) return fail("Écrivez votre prénom et votre nom.", "Scrivi nome e cognome.", "Enter your first and last name.");
   if (/[<>\u0000-\u001f]/.test(fullName)) {
-    return fail("Le nom contient des caractères non autorisés.", "Il nome contiene caratteri non ammessi.");
+    return fail("Le nom contient des caractères non autorisés.", "Il nome contiene caratteri non ammessi.", "The name contains characters that are not allowed.");
   }
   if (!/^\+[0-9]{8,15}$/.test(phone)) {
-    return fail("Numéro de téléphone invalide.", "Numero di telefono non valido.");
+    return fail("Numéro de téléphone invalide.", "Numero di telefono non valido.", "Invalid phone number.");
   }
   if (!MOOV_VEHICLES.some((v) => v.value === vehicle)) {
-    return fail("Choisissez votre moyen de transport.", "Scegli il tuo mezzo di trasporto.");
+    return fail("Choisissez votre moyen de transport.", "Scegli il tuo mezzo di trasporto.", "Choose your means of transport.");
   }
   if (pickup.length === 0 || dropoff.length === 0) {
     return fail(
       "Choisissez au moins un lieu de départ et un lieu d'arrivée.",
       "Scegli almeno un luogo di partenza e uno di arrivo.",
+      "Choose at least one departure place and one arrival place.",
     );
   }
   if (!front || !back) {
     return fail(
       "Ajoutez la photo du recto et du verso de votre pièce d'identité.",
       "Aggiungi la foto del fronte e del retro del tuo documento d'identità.",
+      "Add a photo of the front and back of your ID.",
     );
   }
   if (!selfie) {
     return fail(
       "Ajoutez un selfie où vous tenez votre pièce d'identité.",
       "Aggiungi un selfie in cui tieni in mano il tuo documento d'identità.",
+      "Add a selfie of you holding your ID.",
     );
   }
   for (const f of [front, back, selfie]) {
     if (!ID_TYPES[f.type]) {
-      return fail("Envoyez des photos (JPEG, PNG ou WebP).", "Invia delle foto (JPEG, PNG o WebP).");
+      return fail("Envoyez des photos (JPEG, PNG ou WebP).", "Invia delle foto (JPEG, PNG o WebP).", "Send photos (JPEG, PNG or WebP).");
     }
     if (f.size > MAX_ID_BYTES) {
-      return fail("Chaque photo doit faire moins de 8 Mo.", "Ogni foto deve pesare meno di 8 MB.");
+      return fail("Chaque photo doit faire moins de 8 Mo.", "Ogni foto deve pesare meno di 8 MB.", "Each photo must be under 8 MB.");
     }
   }
   if (formData.get("accept_terms") !== "true") {
     return fail(
       "Acceptez les Conditions d'utilisation et les Termes livreur.",
       "Accetta le Condizioni d'uso e i Termini per i corrieri.",
+      "Accept the Terms of use and the Courier terms.",
     );
   }
   if (formData.get("adult") !== "true") {
     return fail(
       "Il faut avoir 18 ans ou plus pour porter des colis.",
       "Per portare pacchi devi avere almeno 18 anni.",
+      "You must be 18 or over to carry parcels.",
     );
   }
 
@@ -144,12 +153,13 @@ export async function submitCourierSignup(
     supabase.from("logistic_cities").select("id").eq("country_code", country).eq("is_active", true).limit(1),
     supabase.from("logistic_zones").select("id").eq("is_active", true).in("id", [...pickup, ...dropoff]),
   ]);
-  if (!cities?.length) return fail("Indiquez le pays où vous vivez.", "Indica il paese in cui vivi.");
+  if (!cities?.length) return fail("Indiquez le pays où vous vivez.", "Indica il paese in cui vivi.", "Enter the country you live in.");
   const active = new Set(((zones ?? []) as { id: string }[]).map((z) => z.id));
   if (!pickup.some((id) => active.has(id)) || !dropoff.some((id) => active.has(id))) {
     return fail(
       "Choisissez au moins un lieu de départ et un lieu d'arrivée.",
       "Scegli almeno un luogo di partenza e uno di arrivo.",
+      "Choose at least one departure place and one arrival place.",
     );
   }
 
@@ -180,7 +190,7 @@ export async function submitCourierSignup(
   } else {
     const email = text(formData, "email", 200);
     const password = String(formData.get("password") ?? "");
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("E-mail invalide.", "Email non valida.");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fail("E-mail invalide.", "Email non valida.", "Invalid email.");
     const weak = passwordIssue(password);
     if (weak) return { ok: false, error: weak };
     const accountExists: CourierSignupState = {
@@ -189,6 +199,7 @@ export async function submitCourierSignup(
       error: t(
         "Un compte existe déjà avec cet e-mail. Connectez-vous, puis revenez sur cette page.",
         "Esiste già un account con questa email. Accedi e poi torna su questa pagina.",
+        "An account already exists with this email. Sign in, then come back to this page.",
       ),
     };
 
@@ -206,7 +217,7 @@ export async function submitCourierSignup(
           dropoff_zone_ids: dropoff,
           terms_version: MOOV_COURIER_TERMS_VERSION,
           country_code: country,
-          lang: it ? "it" : "fr",
+          lang: locale,
           ...(referral ? { referral_code: referral } : {}),
         },
       },
@@ -216,6 +227,7 @@ export async function submitCourierSignup(
         return fail(
           "Mot de passe trop faible : 8 caractères minimum, avec une majuscule, une minuscule, un chiffre et un caractère spécial.",
           "Password troppo debole: almeno 8 caratteri, con una maiuscola, una minuscola, un numero e un carattere speciale.",
+          "Password too weak: at least 8 characters, with an uppercase letter, a lowercase letter, a number and a special character.",
         );
       }
       if (error.code === "user_already_exists" || error.code === "email_exists") {
@@ -224,6 +236,7 @@ export async function submitCourierSignup(
       return fail(
         "Le compte n'a pas pu être créé. Vérifiez vos informations et réessayez.",
         "Impossibile creare l'account. Controlla i tuoi dati e riprova.",
+        "The account could not be created. Check your details and try again.",
       );
     }
     // E-mail déjà utilisé (confirmation activée) : Supabase ne crée rien.
@@ -256,6 +269,7 @@ export async function submitCourierSignup(
     return fail(
       "Votre demande est enregistrée, mais les photos de la pièce d'identité n'ont pas pu être envoyées. Envoyez-les à Jalofa par e-mail.",
       "La tua richiesta è registrata, ma le foto del documento non sono state inviate. Inviale a Jalofa via email.",
+      "Your request is saved, but the ID photos could not be uploaded. Send them to Jalofa by email.",
     );
   }
 

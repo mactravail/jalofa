@@ -6,6 +6,7 @@ import Image from "next/image";
 import Link from "@/components/i18n/link";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useLocale } from "@/components/i18n/locale-provider";
+import { pickText } from "@/lib/i18n/pick";
 import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +28,7 @@ export function HomeNav({
   userMenu: React.ReactNode;
   isHome?: boolean;
 }) {
-  const it = useLocale() === "it";
-  const t = (fr: string, itText: string) => (it ? itText : fr);
+  const t = pickText(useLocale());
   const [open, setOpen] = useState(false);
 
   // Échap ferme le menu.
@@ -42,7 +42,7 @@ export function HomeNav({
   const links = [
     { href: "/moov", label: "Jalofa Moov" },
     { href: "/boutiques", label: "Jalofa Couture" },
-    { href: "/moov/porter-des-colis", label: t("Proposer un trajet", "Offri un tragitto") },
+    { href: "/moov/porter-des-colis", label: t("Proposer un trajet", "Offri un tragitto", "Offer a trip") },
   ];
 
   const caps = "text-[13px] tracking-[0.14em] uppercase transition-opacity hover:opacity-70";
@@ -55,7 +55,7 @@ export function HomeNav({
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls="home-menu"
-          aria-label={t("Menu", "Menu")}
+          aria-label={t("Menu", "Menu", "Menu")}
           className="-ml-2 grid size-10 place-items-center"
         >
           <span aria-hidden className="flex w-6 flex-col gap-[7px]">
@@ -66,7 +66,7 @@ export function HomeNav({
 
         <Link
           href="/"
-          aria-label={t("JALOFA — accueil", "JALOFA — home")}
+          aria-label={t("JALOFA — accueil", "JALOFA — home", "JALOFA — home")}
           className="absolute left-1/2 -translate-x-1/2"
         >
           <Image
@@ -85,7 +85,7 @@ export function HomeNav({
             userMenu
           ) : (
             <Link href="/connexion" className={cn(caps, isHome && "hidden sm:inline")}>
-              {t("Accéder", "Accedi")}
+              {t("Accéder", "Accedi", "Sign in")}
             </Link>
           )}
         </div>
@@ -94,7 +94,7 @@ export function HomeNav({
       {open && (
         <nav
           id="home-menu"
-          aria-label={t("Navigation principale", "Navigazione principale")}
+          aria-label={t("Navigation principale", "Navigazione principale", "Main navigation")}
           className="border-t border-[#f3eee4]/10 px-5 pt-2 pb-7 md:px-7"
         >
           <ul className="max-w-md">
