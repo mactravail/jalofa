@@ -3,7 +3,6 @@ import {
   AlertTriangle,
   CalendarClock,
   CalendarDays,
-  CreditCard,
   History,
   Landmark,
   Lock,
@@ -13,7 +12,7 @@ import {
 
 import { AdminPage } from "@/components/admin/admin-page";
 import { PartialRefundButton, PayoutButton } from "@/components/admin/logistic/actions";
-import { PayoutHoldButton, StripeValidateButton } from "@/components/admin/logistic/payout-actions";
+import { PayoutHoldButton } from "@/components/admin/logistic/payout-actions";
 import { EmptyState, formatDate, PersonAvatar, Pill, SectionHeader, StatTile } from "@/components/admin/logistic/parts";
 import { TONES, type Tone } from "@/components/admin/tones";
 import { formatPrice } from "@/lib/constants";
@@ -114,7 +113,7 @@ function Amount({ tone, children }: { tone: Tone; children: React.ReactNode }) {
 }
 
 export default async function LogisticPayoutsPage() {
-  const [{ ready, soon, delayDays, stripeDue, stripeNext, held }, refunds, history, settings] = await Promise.all([
+  const [{ ready, soon, delayDays, held }, refunds, history, settings] = await Promise.all([
     listPayoutsSplit(),
     listPartialRefunds(),
     listPayouts(),
@@ -130,17 +129,14 @@ export default async function LogisticPayoutsPage() {
   const totalSoon = formatTotals(soon);
   const totalHeld = formatTotals(held.map((d) => ({ amount: d.courier_amount_fcfa, currency: d.currency })));
   const totalRefunds = refunds.reduce((s, r) => s + r.price_fcfa, 0);
-  const stripeTotal = stripeDue.reduce((s, x) => s + x.amount, 0);
-  const stripeCount = stripeDue.reduce((s, x) => s + x.deliveries.length, 0);
-  const stripeNextTotal = stripeNext.reduce((s, x) => s + x.amount, 0);
 
   return (
     <AdminPage
       title="Versements aux livreurs"
-      subtitle={`L'argent reste bloqué chez Jalofa jusqu'à la livraison. Euros des livreurs au compte Stripe prêt : versés par Stripe le lundi qui suit la livraison, après votre validation ci-dessous. FCFA : ${delay} après la livraison (délai réglable dans Réglages → Versement des livreurs ; « Verser maintenant » pour verser avant) ; Jalofa paie elle-même (Wave Business, Orange Money ou virement), puis appuie sur « Marquer comme versé ». Un envoi bloqué n'est jamais versé. Les montants sont déjà diminués de la commission de ${commission} %.`}
+      subtitle={`L'argent reste bloqué chez Jalofa jusqu'à la livraison. Tout est versé à la main (aucun versement automatique par Stripe). FCFA : ${delay} après la livraison (délai réglable dans Réglages → Versement des livreurs) ; euros : le lundi qui suit la livraison ; « Verser maintenant » pour verser avant. Jalofa paie elle-même (Wave Business, Orange Money ou virement sur l'IBAN), puis appuie sur « Marquer comme versé ». Un envoi bloqué n'est jamais versé. Les montants sont déjà diminués de la commission de ${commission} %.`}
     >
       {/* Les chiffres en tête : un clic descend à la section. */}
-      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         <StatTile
           tone="amber"
           icon={Wallet}
@@ -148,15 +144,6 @@ export default async function LogisticPayoutsPage() {
           value={ready.length}
           hint={ready.length ? totalDue : undefined}
           href="#a-verser"
-          highlight
-        />
-        <StatTile
-          tone="blue"
-          icon={CreditCard}
-          label="Stripe · à valider"
-          value={stripeCount}
-          hint={stripeCount ? formatMoney(stripeTotal, "EUR") : undefined}
-          href="#stripe"
           highlight
         />
         <StatTile
@@ -192,8 +179,8 @@ export default async function LogisticPayoutsPage() {
         <SectionHeader title={`À verser à la main · ${totalDue}`} count={ready.length} tone="amber" />
         {ready.length === 0 ? (
           <EmptyState>
-            Rien à verser à la main : FCFA {delay} après la livraison ; euros sans compte Stripe le
-            lundi qui suit la livraison.
+            Rien à verser : FCFA {delay} après la livraison ; euros le lundi qui suit la
+            livraison.
           </EmptyState>
         ) : (
           <Box tone="amber">
@@ -226,85 +213,6 @@ export default async function LogisticPayoutsPage() {
               </div>
             ))}
           </Box>
-        )}
-      </section>
-
-      <section id="stripe" className="mb-8 scroll-mt-20">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <SectionHeader title={`Stripe · lundi · ${formatMoney(stripeTotal, "EUR")}`} count={stripeCount} tone="blue" />
-          {stripeCount > 0 && (
-            <StripeValidateButton total={stripeTotal} count={stripeCount} couriers={stripeDue.length} />
-          )}
-        </div>
-        <p className="text-muted-foreground -mt-1 mb-3 text-sm">
-          Courses en euros livrées avant ce lundi, par des livreurs au compte Stripe prêt. Bloquez ce
-          qui pose problème, puis validez : Stripe envoie la part du livreur sur son compte Stripe, puis
-          sur sa banque. Les frais Stripe restent sur la part de Jalofa.
-        </p>
-        {stripeDue.length === 0 ? (
-          <EmptyState>Rien à valider : les courses de la semaine passent le lundi suivant.</EmptyState>
-        ) : (
-          <Box tone="blue">
-            {stripeDue.map((s) => (
-              <div key={s.courier.id} className="p-4 pt-5">
-                <div className="flex flex-wrap items-center gap-3">
-                  <PersonAvatar name={s.courier.full_name} tone="blue" />
-                  <Link href={`/admin/logistic/livreurs/${s.courier.id}`} className="group min-w-0 flex-1">
-                    <p className="truncate font-semibold group-hover:underline">{s.courier.full_name}</p>
-                    <p className="mt-1 flex flex-wrap items-center gap-1.5">
-                      <Pill tone="blue">
-                        {s.deliveries.length} envoi{s.deliveries.length > 1 ? "s" : ""}
-                      </Pill>
-                      <Pill tone="violet" icon={CreditCard}>
-                        Stripe {s.courier.stripe_account_id}
-                      </Pill>
-                    </p>
-                  </Link>
-                  <Amount tone="blue">{formatMoney(s.amount, "EUR")}</Amount>
-                  <StripeValidateButton
-                    total={s.amount}
-                    count={s.deliveries.length}
-                    couriers={1}
-                    courierId={s.courier.id}
-                    name={s.courier.full_name}
-                  />
-                </div>
-                <div className="mt-3 space-y-1.5 border-l-2 border-blue-500/30 pl-3">
-                  {s.deliveries.map((d) => (
-                    <div
-                      key={d.id}
-                      className={cn(
-                        "text-muted-foreground flex flex-wrap items-center gap-2 rounded-lg px-2 py-1 text-xs",
-                        d.disputed && "bg-rose-500/10",
-                      )}
-                    >
-                      <Link href={`/admin/logistic/envois/${d.id}`} className="hover:underline">
-                        Livré le {formatDate(d.delivered_at)}
-                      </Link>
-                      {d.disputed && (
-                        <Pill tone="rose" icon={AlertTriangle}>
-                          Incident ouvert
-                        </Pill>
-                      )}
-                      <span className="text-foreground ml-auto font-semibold">
-                        {formatMoney(d.courier_amount_fcfa, "EUR")}
-                      </span>
-                      <PayoutHoldButton deliveryId={d.id} courierId={d.courier_id} held={false} />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </Box>
-        )}
-        {stripeNext.length > 0 && (
-          <p className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-blue-500/10 px-3 py-2 text-sm text-blue-700 dark:text-blue-400">
-            <CalendarDays className="size-4 shrink-0" />
-            <span>
-              <span className="font-semibold">Lundi prochain : {formatMoney(stripeNextTotal, "EUR")}</span> ·{" "}
-              {stripeNext.map((s) => `${s.courier.full_name} (${formatMoney(s.amount, "EUR")})`).join(", ")}.
-            </span>
-          </p>
         )}
       </section>
 

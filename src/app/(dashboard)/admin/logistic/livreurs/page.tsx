@@ -64,7 +64,7 @@ const ZONE: Record<"africa" | "europe" | "international", { label: string; tone:
 const isOnline = (c: CourierRow) => c.status === "approved" && c.is_available;
 const isCertified = (c: CourierRow) => c.status === "approved" && !!c.certified_at;
 const hasIdCard = (c: CourierRow) => !!(c.id_card_front_path && c.id_card_back_path);
-const canBePaid = (c: CourierRow) => !!(c.payout_number || c.payout_iban || c.stripe_payouts_enabled);
+const canBePaid = (c: CourierRow) => !!(c.payout_number || c.payout_iban);
 
 export default async function LogisticCouriersPage({
   searchParams,

@@ -11,17 +11,13 @@ import {
 import { payoutReady, type Currency } from "@/lib/logistic/labels";
 
 /**
- * Versements aux livreurs (page Versements de l'admin Logistic) : ce qui est à
- * verser à la main (FCFA, euros sans compte Stripe), les versements Stripe du
- * lundi (migration 20261127000001 du projet Logistic) et les envois bloqués.
- * Mêmes règles que la base (`logistic_payable_at`, `logistic_stripe_transfers_due`) ;
- * c'est toujours la base qui décide au moment de verser.
+ * Versements aux livreurs (page Versements de l'admin Logistic) : tout est
+ * versé à la main par Jalofa (FCFA et euros), puis confirmé par « Marquer comme
+ * versé ». Plus aucun versement automatique par Stripe (décision du
+ * propriétaire, 08/12/2026, migration 20261208000001 du projet Logistic).
+ * Mêmes règles que la base (`logistic_payable_at`) ; c'est toujours la base qui
+ * décide au moment de verser.
  */
-
-/** Le GP peut recevoir ses euros par Stripe (compte prêt chez Stripe). */
-export function stripeReady(c: Pick<CourierRow, "stripe_account_id" | "stripe_payouts_enabled"> | null | undefined) {
-  return !!c?.stripe_account_id && c.stripe_payouts_enabled === true;
-}
 
 /** Un envoi livré dont l'argent est encore bloqué chez Jalofa. */
 export type DueDelivery = {
@@ -36,55 +32,28 @@ export type DueDelivery = {
   disputed?: boolean;
 };
 
-/** Versements Stripe d'un GP : ses envois en euros, un par ligne (blocables). */
-export type StripeDue = { courier: CourierRow; amount: number; deliveries: DueDelivery[] };
-
 /**
- * Versements :
- *  - « Stripe · lundi » : euros des GP au compte Stripe prêt. `stripeDue` =
- *    versable (le lundi qui suit la livraison est passé), validé par l'admin ;
- *    `stripeNext` = pour le lundi suivant ;
- *  - « à verser » (à la main) = FCFA livré depuis au moins le délai réglé, et
- *    euros des GP sans compte Stripe le lundi passé ; « bientôt » = le reste ;
+ * Versements (tous à la main) :
+ *  - « à verser » = FCFA livré depuis au moins le délai réglé, euros dont le
+ *    lundi qui suit la livraison est passé ; « bientôt » = le reste ;
  *  - `held` = envois dont l'admin a suspendu le versement.
  */
 export async function listPayoutsSplit(): Promise<{
   ready: PayoutDue[];
   soon: PayoutDue[];
   delayDays: number;
-  stripeDue: StripeDue[];
-  stripeNext: StripeDue[];
   held: (DueDelivery & { courier: CourierRow | null })[];
 }> {
   const [all, delayDays] = await Promise.all([listPayoutsDueRows(), getPayoutDelayDays()]);
   const courierOf = (id: string) => all.couriers.find((c) => c.id === id) ?? null;
-  const viaStripe = (d: DueDelivery) => d.currency === "EUR" && stripeReady(courierOf(d.courier_id));
   const isReady = (d: DueDelivery) => payoutReady(d.delivered_at, delayDays, Date.now(), d.currency);
   const free = all.rows.filter((d) => !d.payout_hold);
-  const manual = free.filter((d) => !viaStripe(d));
-  const stripe = free.filter(viaStripe);
   return {
-    ready: groupByCourier(manual.filter(isReady), all.couriers),
-    soon: groupByCourier(manual.filter((d) => !isReady(d)), all.couriers),
+    ready: groupByCourier(free.filter(isReady), all.couriers),
+    soon: groupByCourier(free.filter((d) => !isReady(d)), all.couriers),
     delayDays,
-    stripeDue: groupStripe(stripe.filter(isReady), all.couriers),
-    stripeNext: groupStripe(stripe.filter((d) => !isReady(d)), all.couriers),
     held: all.rows.filter((d) => d.payout_hold).map((d) => ({ ...d, courier: courierOf(d.courier_id) })),
   };
-}
-
-function groupStripe(list: DueDelivery[], couriers: CourierRow[]): StripeDue[] {
-  const by = new Map<string, StripeDue>();
-  for (const d of list) {
-    const courier = couriers.find((c) => c.id === d.courier_id);
-    if (!courier) continue;
-    const cur = by.get(d.courier_id) ?? { courier, amount: 0, deliveries: [] };
-    cur.amount += d.courier_amount_fcfa;
-    cur.deliveries.push(d);
-    by.set(d.courier_id, cur);
-  }
-  for (const s of by.values()) s.deliveries.sort((a, b) => a.delivered_at.localeCompare(b.delivered_at));
-  return [...by.values()].sort((a, b) => a.courier.full_name.localeCompare(b.courier.full_name));
 }
 
 type DueRow = DueDelivery;

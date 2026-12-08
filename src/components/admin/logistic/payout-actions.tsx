@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Ban, Check, Loader2, Wallet } from "lucide-react";
+import { Ban, Check, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -18,8 +18,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { ActionResult } from "@/lib/actions/logistic";
-import { setPayoutHold, validateStripePayouts } from "@/lib/actions/logistic-payouts";
-import { formatMoney } from "@/lib/logistic/labels";
+import { setPayoutHold } from "@/lib/actions/logistic-payouts";
 
 /** Lance une action serveur, affiche le résultat, rafraîchit la page. */
 function useRun() {
@@ -85,61 +84,6 @@ function TextDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-/**
- * Versements Stripe du lundi (euros) : un transfert Stripe par envoi vers le
- * compte Stripe du GP. Rien ne part sans ce clic de l'admin.
- */
-export function StripeValidateButton({
-  total,
-  count,
-  couriers,
-  courierId,
-  name,
-}: {
-  /** Centimes d'euro. */
-  total: number;
-  count: number;
-  couriers: number;
-  /** Un seul livreur (sinon tous ceux de la liste). */
-  courierId?: string;
-  name?: string;
-}) {
-  const { pending, run } = useRun();
-  const [open, setOpen] = useState(false);
-  const label = courierId ? "Valider" : "Valider les versements Stripe";
-  return (
-    <>
-      <Button size={courierId ? "sm" : "default"} variant={courierId ? "outline" : "default"} onClick={() => setOpen(true)}>
-        <Wallet /> {label}
-      </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>
-              {courierId ? `Verser à ${name} par Stripe` : "Valider les versements Stripe"}
-            </DialogTitle>
-            <DialogDescription>
-              Stripe va envoyer {formatMoney(total, "EUR")} ({count} envoi{count > 1 ? "s" : ""}
-              {courierId ? "" : `, ${couriers} livreur${couriers > 1 ? "s" : ""}`}) sur le compte Stripe
-              {courierId || couriers === 1 ? " du livreur" : " des livreurs"}, puis sur leur banque. Les envois
-              bloqués ne partent pas. Les frais Stripe restent sur la part de Jalofa. Cette action ne
-              s&apos;annule pas.
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <DialogClose render={<Button variant="outline" />}>Annuler</DialogClose>
-            <Button
-              disabled={pending}
-              onClick={() => run(() => validateStripePayouts(courierId), "Versements envoyés", () => setOpen(false))}
-            >
-              {pending && <Loader2 className="animate-spin" />} Envoyer {formatMoney(total, "EUR")}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
   );
 }
 
