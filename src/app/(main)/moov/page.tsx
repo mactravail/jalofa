@@ -33,27 +33,78 @@ export default async function MoovPage() {
   const t = (fr: string, itText: string) => (it ? itText : fr);
   const config = await getMoovConfig();
 
+  // 08/12/2026 (propriétaire : « explique c'est quoi Jalofa Moov et comment elle
+  // fonctionne ») : présentation, étapes complètes, ce qui protège le client.
+  const intro = [
+    t(
+      "Jalofa Moov met en relation ceux qui ont un colis à envoyer et ceux qui font déjà le trajet : un livreur dans votre ville, ou un voyageur qui a de la place dans sa valise, par exemple de Paris à Dakar ou de Milan à Rome.",
+      "Jalofa Moov mette in contatto chi ha un pacco da spedire e chi fa già il tragitto: un corriere nella tua città, o un viaggiatore con spazio in valigia, per esempio da Parigi a Dakar o da Milano a Roma.",
+    ),
+    t(
+      "Chaque voyageur fixe son prix au kilo. Vous comparez, vous choisissez, vous payez dans l'app, il livre.",
+      "Ogni viaggiatore decide il suo prezzo al chilo. Confronti, scegli, paghi nell'app, lui consegna.",
+    ),
+  ];
+
   const columns = [
     {
       label: t("Envoyer", "Spedire"),
       title: t("Envoyez vos colis", "Spedisci i tuoi pacchi"),
       steps: [
-        t("Décrivez votre colis et votre trajet.", "Descrivi il tuo pacco e il tuo tragitto."),
-        t("Choisissez un voyageur et son tarif.", "Scegli un viaggiatore e la sua tariffa."),
-        t("Envoyez après acceptation.", "Spedisci dopo l'accettazione."),
+        t("Indiquez le poids, la taille, le départ et l'arrivée.", "Indica peso, dimensione, partenza e arrivo."),
+        t("Comparez les voyageurs disponibles et leurs prix.", "Confronta i viaggiatori disponibili e i loro prezzi."),
+        t("Choisissez-en un : il accepte ou refuse votre demande.", "Scegline uno: accetta o rifiuta la tua richiesta."),
+        t(
+          "Payez dans l'app après son accord : Wave, Orange Money ou carte.",
+          "Paga nell'app dopo il suo sì: carta, Apple Pay o Google Pay.",
+        ),
+        t(
+          "Le colis est remis au destinataire contre votre code de livraison.",
+          "Il pacco viene consegnato al destinatario con il tuo codice di consegna.",
+        ),
       ],
     },
     {
       label: t("Porter", "Portare"),
       title: t("Portez un colis", "Porta un pacco"),
       steps: [
-        t("Publiez votre trajet.", "Pubblica il tuo tragitto."),
-        t("Fixez votre prix au kilo.", "Decidi il prezzo al chilo."),
-        t("Livrez, encaissez.", "Consegna, incassa."),
+        t(
+          "Inscrivez-vous avec votre pièce d'identité ; Jalofa valide votre compte.",
+          "Iscriviti con il tuo documento d'identità; Jalofa convalida il tuo account.",
+        ),
+        t("Publiez votre trajet, vos kilos libres et votre prix au kilo.", "Pubblica il tragitto, i chili liberi e il prezzo al chilo."),
+        t("Acceptez les demandes qui vous conviennent.", "Accetta le richieste che ti vanno bene."),
+        t(
+          "Récupérez le colis et livrez-le contre le code du destinataire.",
+          "Ritira il pacco e consegnalo con il codice del destinatario.",
+        ),
+        t(
+          "Recevez votre argent après la livraison, moins 10 % de commission Jalofa.",
+          "Ricevi i tuoi soldi dopo la consegna, meno il 10 % di commissione Jalofa.",
+        ),
       ],
       cta: { href: "/moov/porter-des-colis", text: t("Porter un colis", "Porta un pacco") },
       note: t("18 ans ou plus · pièce d'identité · smartphone", "18+ anni · documento d'identità · smartphone"),
     },
+  ];
+
+  const safety = [
+    t(
+      "Rien à payer tant que le voyageur n'a pas accepté.",
+      "Non paghi nulla finché il viaggiatore non ha accettato.",
+    ),
+    t(
+      "Votre argent reste bloqué par Jalofa jusqu'à la livraison.",
+      "I tuoi soldi restano bloccati da Jalofa fino alla consegna.",
+    ),
+    t(
+      "Chaque voyageur est vérifié sur pièce d'identité.",
+      "Ogni viaggiatore è verificato con un documento d'identità.",
+    ),
+    t(
+      "Un code à 4 chiffres prouve que le bon destinataire a reçu le colis.",
+      "Un codice di 4 cifre prova che il pacco è arrivato al destinatario giusto.",
+    ),
   ];
 
   const legal: MoovPageSlug[] = ["conditions", "termes-livreur", "confidentialite", "objets-interdits", "faq"];
@@ -108,6 +159,20 @@ export default async function MoovPage() {
       </div>
       </section>
 
+      {/* ───────── Qu'est-ce que Jalofa Moov ? ───────── */}
+      <section className="border-t border-[#f3eee4]/15">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+            {t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?")}
+          </h2>
+          <div className="space-y-5 text-lg leading-relaxed text-[#f3eee4]/75">
+            {intro.map((p) => (
+              <p key={p}>{p}</p>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {/* ───────── Envoyer / Porter ───────── */}
       <section id="comment" className="scroll-mt-20 border-t border-[#f3eee4]/15">
         <div className="mx-auto grid max-w-6xl md:grid-cols-2">
@@ -116,7 +181,8 @@ export default async function MoovPage() {
               key={col.label}
               className={`px-6 py-20 sm:py-24 ${c === 1 ? "border-t border-[#f3eee4]/15 md:border-t-0 md:border-l md:pl-16" : "md:pr-16"}`}
             >
-              <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">{col.title}</h2>
+              <p className="text-[13px] text-[#ff7d00]">{t("Comment ça marche", "Come funziona")}</p>
+              <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">{col.title}</h2>
               <ul className="mt-12">
                 {col.steps.map((step) => (
                   <li key={step} className="border-t border-[#f3eee4]/10 py-3.5 text-[0.9375rem] leading-snug text-[#f3eee4]/85">
@@ -137,6 +203,22 @@ export default async function MoovPage() {
               )}
             </div>
           ))}
+        </div>
+      </section>
+
+      {/* ───────── Ce qui vous protège ───────── */}
+      <section className="border-t border-[#f3eee4]/15">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+            {t("Ce qui vous protège", "Cosa ti protegge")}
+          </h2>
+          <ul>
+            {safety.map((line) => (
+              <li key={line} className="border-t border-[#f3eee4]/10 py-3.5 text-[0.9375rem] leading-snug text-[#f3eee4]/85">
+                {line}
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
