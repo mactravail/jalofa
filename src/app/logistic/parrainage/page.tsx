@@ -44,9 +44,14 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
   // Français, italien ou anglais selon la langue du téléphone (comme l'app).
   const lang = await browserLang();
   const t = pickText(lang);
-  // Lien Play Store (LOGISTIC_PLAY_STORE_URL dans Vercel) ;
-  // tant qu'il manque : « Bientôt disponible ».
-  const playStore = (await getMoovConfig()).storeUrl;
+  // Lien Play Store (LOGISTIC_PLAY_STORE_URL dans Vercel) et lien App Store
+  // (ios_store_url des réglages, posé le 09/12/2026) ; un lien qui manque :
+  // « Bientôt sur … ».
+  const config = await getMoovConfig();
+  const stores = [
+    { name: "App Store", href: config.appStoreUrl },
+    { name: "Google Play", href: config.storeUrl },
+  ];
 
   const steps = [
     {
@@ -137,18 +142,26 @@ export default async function LogisticReferralPage({ searchParams }: Props) {
           ))}
         </ol>
 
-        {playStore ? (
-          <a
-            href={playStore}
-            className="mt-8 inline-flex w-full items-center justify-center rounded-full bg-[#000000] px-6 py-4 text-base font-semibold text-[#f3eee4] transition-opacity hover:opacity-90"
-          >
-            {t("Télécharger l'app", "Scarica l'app", "Download the app")}
-          </a>
-        ) : (
-          <p className="mt-8 inline-flex w-full items-center justify-center rounded-full border border-[#000000]/25 px-6 py-4 text-base font-semibold text-[#000000]/70">
-            {t("Bientôt disponible sur Google Play", "Presto disponibile su Google Play", "Coming soon on Google Play")}
-          </p>
-        )}
+        <div className="mt-8 space-y-3">
+          {stores.map(({ name, href }) =>
+            href ? (
+              <a
+                key={name}
+                href={href}
+                className="flex w-full items-center justify-center rounded-full bg-[#000000] px-6 py-4 text-base font-semibold text-[#f3eee4] transition-opacity hover:opacity-90"
+              >
+                {t(`Télécharger sur ${name}`, `Scarica su ${name}`, `Download on ${name}`)}
+              </a>
+            ) : (
+              <p
+                key={name}
+                className="flex w-full items-center justify-center rounded-full border border-[#000000]/25 px-6 py-4 text-base font-semibold text-[#000000]/70"
+              >
+                {t(`Bientôt sur ${name}`, `Presto su ${name}`, `Coming soon on ${name}`)}
+              </p>
+            ),
+          )}
+        </div>
 
         <a href={lang === "fr" ? "/moov" : `/${lang}/moov`} className="mt-4 inline-block text-sm text-[#000000] underline decoration-[#ff7d00] underline-offset-4">
           {t("Découvrir l'app Jalofa Moov", "Scopri l'app Jalofa Moov", "Discover the Jalofa Moov app")}
