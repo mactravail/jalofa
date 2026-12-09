@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 
 import { CommercialApp, type Tab } from "@/components/commercial/commercial-app";
+import type { ReviewsByStore } from "@/components/commercial/review-upload";
 import { loadCommercial } from "@/lib/commercial/data";
 import {
   computeEarnings,
@@ -9,6 +10,7 @@ import {
   payoutRows,
   periodRange,
   referralRows,
+  ruleAt,
   summarize,
 } from "@/lib/commercial/rules";
 
@@ -55,6 +57,12 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
   const earnings = computeEarnings(source, now);
   const payouts = payoutRows(source, earnings);
 
+  // Dernier avis de chaque filleul, par store (un avis refusé peut être renvoyé).
+  const reviews: Record<string, ReviewsByStore> = {};
+  for (const rv of [...source.reviews].sort((a, b) => a.submittedAt.localeCompare(b.submittedAt))) {
+    (reviews[rv.referralId] ??= {})[rv.store] = { status: rv.status, reason: rv.rejectReason };
+  }
+
   return (
     <div lang="fr" className="surface-light">
       <CommercialApp
@@ -68,6 +76,8 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
         rows={referralRows(source, earnings, now)}
         payouts={payouts}
         names={Object.fromEntries(source.referrals.map((r) => [r.id, r.name]))}
+        reviews={reviews}
+        reviewBonusFcfa={ruleAt(source.rules, now.toISOString()).reviewBonusFcfa}
       />
     </div>
   );

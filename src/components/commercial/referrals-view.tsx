@@ -7,6 +7,7 @@ import { PROFILE_LABELS, fcfa, shortDate } from "@/lib/commercial/format";
 import { cn } from "@/lib/utils";
 import { StateBadge, followUpText } from "./badges";
 import { Card, Chip, Empty, Money, initials } from "./ui";
+import { ReviewUpload, type ReviewsByStore } from "./review-upload";
 
 export type StatusFilter = "all" | "active" | "inactive" | "follow-up";
 
@@ -19,7 +20,14 @@ const STATUS: { key: StatusFilter; label: string }[] = [
 const PROFILES: (ReferralProfile | "all")[] = ["all", "vendor", "courier", "gp", "client"];
 const digits = (s: string) => s.replace(/\D/g, "");
 
-export function ReferralsView({ rows, filter, onFilter }: { rows: ReferralRow[]; filter: StatusFilter; onFilter: (f: StatusFilter) => void }) {
+export function ReferralsView({ rows, filter, onFilter, reviews, isDemo, reviewBonusFcfa }: {
+  rows: ReferralRow[];
+  filter: StatusFilter;
+  onFilter: (f: StatusFilter) => void;
+  reviews: Record<string, ReviewsByStore>;
+  isDemo: boolean;
+  reviewBonusFcfa: number;
+}) {
   const [q, setQ] = useState("");
   const [profile, setProfile] = useState<ReferralProfile | "all">("all");
 
@@ -82,7 +90,7 @@ export function ReferralsView({ rows, filter, onFilter }: { rows: ReferralRow[];
           <Empty>Aucun filleul ne correspond.</Empty>
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {list.map((r) => <ReferralCard key={r.referral.id} r={r} />)}
+            {list.map((r) => <ReferralCard key={r.referral.id} r={r} reviews={reviews[r.referral.id] ?? {}} isDemo={isDemo} reviewBonusFcfa={reviewBonusFcfa} />)}
           </div>
         )}
       </div>
@@ -90,7 +98,7 @@ export function ReferralsView({ rows, filter, onFilter }: { rows: ReferralRow[];
   );
 }
 
-function ReferralCard({ r }: { r: ReferralRow }) {
+function ReferralCard({ r, reviews, isDemo, reviewBonusFcfa }: { r: ReferralRow; reviews: ReviewsByStore; isDemo: boolean; reviewBonusFcfa: number }) {
   const phone = digits(r.referral.phone);
   const tip = followUpText(r.followUp);
   return (
@@ -128,6 +136,8 @@ function ReferralCard({ r }: { r: ReferralRow }) {
           <MessageCircle className="size-[18px]" aria-hidden />
         </a>
       </div>
+
+      <ReviewUpload refereeId={r.referral.id} name={r.referral.name} reviews={reviews} isDemo={isDemo} bonusFcfa={reviewBonusFcfa} />
     </Card>
   );
 }

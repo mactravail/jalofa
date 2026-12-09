@@ -11,6 +11,7 @@ import { Overview } from "./overview";
 import { PayoutsView } from "./payouts-view";
 import { ReferralsView, type StatusFilter } from "./referrals-view";
 import { Money, initials } from "./ui";
+import type { ReviewsByStore } from "./review-upload";
 
 export type Tab = "apercu" | "gains" | "filleuls" | "versements";
 
@@ -38,6 +39,8 @@ export interface CommercialAppProps {
   rows: ReferralRow[];
   payouts: PayoutRow[];
   names: Record<string, string>;
+  reviews: Record<string, ReviewsByStore>;
+  reviewBonusFcfa: number;
 }
 
 export function CommercialApp(props: CommercialAppProps) {
@@ -147,7 +150,7 @@ export function CommercialApp(props: CommercialAppProps) {
       <main className={cn("mx-auto max-w-5xl px-4 pt-5 transition-opacity lg:px-8", pending && "opacity-50")}>
         {tab === "apercu" && <Overview summary={summary} rows={props.rows} payouts={props.payouts} periodWord={word} onGo={go} />}
         {tab === "gains" && <EarningsView earnings={props.earnings} names={props.names} summary={summary} periodWord={word} />}
-        {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} />}
+        {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} reviews={props.reviews} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />}
         {tab === "versements" && <PayoutsView payouts={props.payouts} balanceFcfa={summary.balanceFcfa} />}
       </main>
     </div>
