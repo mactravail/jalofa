@@ -1,8 +1,10 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Banknote, Check, Copy, House, Link2, MessageCircle, Users, Wallet } from "lucide-react";
+import { Banknote, Check, Copy, House, Link2, LogOut, MessageCircle, Smartphone, Users, Wallet } from "lucide-react";
+import { signOut } from "@/lib/actions/auth";
 import type { Commercial, DashboardSummary, Earning, PayoutRow, PeriodKey, ReferralRow } from "@/lib/commercial/types";
 import { fcfa } from "@/lib/commercial/format";
 import { cn } from "@/lib/utils";
@@ -70,10 +72,10 @@ export function CommercialApp(props: CommercialAppProps) {
       <header className="rounded-b-[32px] bg-[#141414] text-[#f3eee4]">
         <div className={cn("mx-auto max-w-5xl px-4 pt-5 sm:px-5 lg:px-8", tab === "apercu" ? "pb-6 lg:pb-8" : "pb-5")}>
           <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold tracking-[0.28em] text-[#f3eee4]/60">
+            <Link href="/moov" className="-m-2 p-2 text-[11px] font-semibold tracking-[0.28em] text-[#f3eee4]/60 hover:text-[#f3eee4]">
               JALOFA <span className="text-[#ff7d00]">MOOV</span>
-            </p>
-            <span className="flex size-9 items-center justify-center rounded-full bg-[#f3eee4]/10 text-xs font-semibold">{initials(commercial.name)}</span>
+            </Link>
+            <AccountMenu name={commercial.name} />
           </div>
 
           <div className="mt-4 lg:flex lg:items-end lg:justify-between lg:gap-10">
@@ -206,6 +208,41 @@ function InviteCard({ code, link }: { code: string; link: string }) {
           <span className="hidden min-[380px]:inline">{copied === "link" ? "Copié" : "Lien"}</span>
         </button>
       </div>
+    </div>
+  );
+}
+
+/** Rond aux initiales : menu avec la page Jalofa Moov et la déconnexion. */
+function AccountMenu({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label="Mon compte"
+        className="flex size-9 items-center justify-center rounded-full bg-[#f3eee4]/10 text-xs font-semibold hover:bg-[#f3eee4]/20"
+      >
+        {initials(name)}
+      </button>
+      {open && (
+        <>
+          <button type="button" aria-hidden tabIndex={-1} onClick={() => setOpen(false)} className="fixed inset-0 z-40 cursor-default" />
+          <div role="menu" className="absolute right-0 z-50 mt-2 w-56 overflow-hidden rounded-2xl bg-[#f3eee4] p-1 text-[#141414] shadow-lg">
+            <p className="truncate px-3 pb-1 pt-2 text-xs text-[#141414]/55">{name}</p>
+            <Link role="menuitem" href="/moov" className="flex h-11 items-center gap-2.5 rounded-xl px-3 text-sm font-medium hover:bg-[#141414]/[0.06]">
+              <Smartphone className="size-4" aria-hidden /> Jalofa Moov
+            </Link>
+            <form action={signOut}>
+              <button role="menuitem" type="submit" className="flex h-11 w-full items-center gap-2.5 rounded-xl px-3 text-sm font-medium hover:bg-[#141414]/[0.06]">
+                <LogOut className="size-4" aria-hidden /> Se déconnecter
+              </button>
+            </form>
+          </div>
+        </>
+      )}
     </div>
   );
 }
