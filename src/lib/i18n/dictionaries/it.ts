@@ -41,6 +41,7 @@ export const it: Record<string, string> = {
   "Compte": "Account",
   "Mon compte": "Il mio account",
   "Mes commandes": "I miei ordini",
+  "Espace commercial": "Area commerciale",
   "Mes adresses": "I miei indirizzi",
   "Client": "Cliente",
   "Tailleur": "Sarto",

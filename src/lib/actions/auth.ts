@@ -24,6 +24,23 @@ const ROLE_LANDING: Record<string, string> = {
   admin: "/admin",
 };
 
+/**
+ * Espace d'arrivée après connexion. Un commercial Jalofa Moov actif (compte
+ * client déclaré dans l'admin → Commerciaux) arrive sur son espace commercial.
+ */
+async function landingFor(supabase: Awaited<ReturnType<typeof createClient>>, userId: string): Promise<string> {
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", userId).single();
+  const role = (profile?.role as string) ?? "client";
+  if (role === "client") {
+    const untyped = supabase as unknown as {
+      rpc: (f: string) => PromiseLike<{ data: unknown; error: unknown }>;
+    };
+    const { data: isCommercial } = await untyped.rpc("logistic_is_commercial");
+    if (isCommercial === true) return "/logistic/commercial";
+  }
+  return ROLE_LANDING[role] ?? "/compte";
+}
+
 export async function signIn(
   _prev: AuthState,
   formData: FormData,
@@ -51,14 +68,7 @@ export async function signIn(
   // chemin interne (cf. `safeRedirect`). Une valeur externe est ignorée, et
   // l'utilisateur atterrit sur l'espace de son rôle.
   let destination = safeRedirect(redirectTo, "");
-  if (!destination) {
-    const { data: profile } = await supabase
-      .from("profiles")
-      .select("role")
-      .eq("id", data.user.id)
-      .single();
-    destination = ROLE_LANDING[(profile?.role as string) ?? "client"] ?? "/compte";
-  }
+  if (!destination) destination = await landingFor(supabase, data.user.id);
 
   revalidatePath("/", "layout");
   redirect(destination);
@@ -328,12 +338,7 @@ export async function setNewPassword(
     return { error: error.message };
   }
 
-  const { data: profile } = await supabase
-    .from("profiles")
-    .select("role")
-    .eq("id", user.id)
-    .single();
-
+  const destination = await landingFor(supabase, user.id);
   revalidatePath("/", "layout");
-  redirect(ROLE_LANDING[(profile?.role as string) ?? "client"] ?? "/compte");
+  redirect(destination);
 }

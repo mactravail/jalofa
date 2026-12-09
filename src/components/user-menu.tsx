@@ -2,6 +2,7 @@
 
 import Link from "@/components/i18n/link";
 import {
+  BriefcaseBusiness,
   LayoutDashboard,
   LogOut,
   MapPin,
@@ -31,13 +32,15 @@ import { useT } from "@/components/i18n/locale-provider";
 type Props = {
   fullName: string | null;
   role: UserRole;
+  /** Commercial Jalofa Moov actif : lien vers son espace. */
+  isCommercial?: boolean;
 };
 
 const isPro = (role: UserRole): role is ProRole =>
   // Plus d'espace vendeur : seul le tailleur a un espace pro.
   role === "tailor";
 
-export function UserMenu({ fullName, role }: Props) {
+export function UserMenu({ fullName, role, isCommercial }: Props) {
   const t = useT();
   const initials = (fullName ?? "?")
     .split(" ")
@@ -82,6 +85,14 @@ export function UserMenu({ fullName, role }: Props) {
             <MapPin className="size-4" /> {t("Mes adresses")}
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        {isCommercial && (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem render={<a href="/logistic/commercial" />}>
+              <BriefcaseBusiness className="size-4" /> {t("Espace commercial")}
+            </DropdownMenuItem>
+          </>
+        )}
         {isPro(role) && (
           <>
             <DropdownMenuSeparator />

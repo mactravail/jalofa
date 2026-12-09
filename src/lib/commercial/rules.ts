@@ -1,0 +1,394 @@
+// Règles de rémunération des commerciaux Jalofa Moov, et calcul du tableau de
+// bord. Fonctions pures : mêmes données → mêmes chiffres (testées dans
+// rules.test.ts). Heure de Dakar = UTC : les mois sont comptés en UTC.
+//
+// Les valeurs viennent de l'admin (logistic_commercial_rules, une version par
+// modification). Règle « contrat » : un filleul garde la version en vigueur le
+// jour de son inscription (taux, durée, prime) ; un avis, celle du jour du
+// dépôt ; un palier, celle du 1er jour du mois. Changer une règle ne change
+// donc jamais un gain déjà calculé.
+//
+// Choix de Claude, à valider :
+//  - durée comptée depuis l'inscription du filleul ;
+//  - gain arrondi au franc inférieur (on ne verse jamais plus que la règle) ;
+//  - prime d'activation = 1re course non annulée, validée à la livraison ;
+//  - palier = filleuls devenus actifs (1re course livrée) dans le mois,
+//    validé le dernier jour du mois.
+
+import type {
+  BonusState,
+  CommercialSource,
+  DashboardSummary,
+  Earning,
+  EarningKind,
+  FollowUp,
+  PayoutRow,
+  PeriodKey,
+  Referral,
+  ReferralRow,
+  ReferralState,
+  RuleSet,
+  SourceTotal,
+  Transaction,
+} from "./types.ts";
+
+/** Règles d'origine (première version en base). */
+export const DEFAULT_RULES: RuleSet = {
+  effectiveFrom: "2000-01-01T00:00:00.000Z",
+  profiles: {
+    vendor: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 1000 },
+    courier: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 1000 },
+    gp: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 1500 },
+    client: { ratePercent: 1.5, windowMonths: 2, activationBonusFcfa: 0 },
+  },
+  reviewBonusFcfa: 100,
+  tierThreshold: 20,
+  tierBonusFcfa: 15000,
+};
+
+/** Un inscrit sans course est « en suivi » pendant ses 2 premières semaines. */
+export const FOLLOW_UP_DAYS = 14;
+/** Fin de période « bientôt » : dans 14 jours ou moins. */
+export const ENDING_SOON_DAYS = 14;
+
+/** Version des règles en vigueur à une date. */
+export function ruleAt(rules: RuleSet[], iso: string): RuleSet {
+  if (!rules || rules.length === 0) return DEFAULT_RULES;
+  const t = Date.parse(iso);
+  const sorted = [...rules].sort((a, b) => Date.parse(a.effectiveFrom) - Date.parse(b.effectiveFrom));
+  let found = sorted[0];
+  for (const r of sorted) if (Date.parse(r.effectiveFrom) <= t) found = r;
+  return found;
+}
+
+const DAY = 86_400_000;
+export const EARNING_KINDS: EarningKind[] = ["activation", "commission", "review", "tier"];
+
+// ---------------------------------------------------------------- dates
+
+export function addMonths(iso: string, months: number): string {
+  const d = new Date(iso);
+  const target = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(d.getUTCDate(), lastDay));
+  target.setUTCHours(d.getUTCHours(), d.getUTCMinutes(), d.getUTCSeconds(), d.getUTCMilliseconds());
+  return target.toISOString();
+}
+
+/** « 2026-11 » */
+export function monthKey(iso: string): string {
+  return iso.slice(0, 7);
+}
+
+function monthEnd(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m, 1) - 1000).toISOString(); // 23:59:59 le dernier jour
+}
+
+export interface PeriodRange {
+  key: PeriodKey;
+  start: number; // inclus, ms
+  end: number; // exclu, ms
+}
+
+export function periodRange(key: PeriodKey, now: Date): PeriodRange {
+  const y = now.getUTCFullYear();
+  const m = now.getUTCMonth();
+  if (key === "ce-mois") return { key, start: Date.UTC(y, m, 1), end: Date.UTC(y, m + 1, 1) };
+  if (key === "mois-dernier") return { key, start: Date.UTC(y, m - 1, 1), end: Date.UTC(y, m, 1) };
+  return { key, start: -Infinity, end: Infinity };
+}
+
+function inRange(iso: string | undefined, r: PeriodRange): boolean {
+  if (!iso) return false;
+  const t = Date.parse(iso);
+  return t >= r.start && t < r.end;
+}
+
+export function parsePeriod(raw: string | string[] | undefined): PeriodKey {
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  return v === "mois-dernier" || v === "tout" ? v : "ce-mois";
+}
+
+// ---------------------------------------------------------------- gains
+
+/** Part du commercial sur une course : taux × prix, au franc inférieur. */
+export function commissionFor(amountFcfa: number, ratePercent: number, jalofaPercent = 10, jalofaFcfa?: number) {
+  return {
+    jalofaCommissionFcfa: jalofaFcfa ?? Math.round((amountFcfa * jalofaPercent) / 100),
+    commercialFcfa: Math.floor((amountFcfa * ratePercent) / 100),
+  };
+}
+
+function byDate<T>(get: (x: T) => string) {
+  return (a: T, b: T) => Date.parse(get(a)) - Date.parse(get(b));
+}
+
+function txByReferral(source: CommercialSource): Map<string, Transaction[]> {
+  const map = new Map<string, Transaction[]>();
+  for (const tx of [...source.transactions].sort(byDate((t) => t.paidAt))) {
+    const list = map.get(tx.referralId) ?? [];
+    list.push(tx);
+    map.set(tx.referralId, list);
+  }
+  return map;
+}
+
+/** Date à laquelle un filleul est devenu actif (1re course livrée), ou null. */
+function activeSince(txs: Transaction[]): string | null {
+  const delivered = txs
+    .filter((t) => t.status === "delivered" && t.deliveredAt)
+    .map((t) => t.deliveredAt!)
+    .sort();
+  return delivered[0] ?? null;
+}
+
+/** Nombre de filleuls devenus actifs dans un mois donné (« 2026-11 »). */
+export function newActivesInMonth(source: CommercialSource, key: string): number {
+  let n = 0;
+  for (const txs of txByReferral(source).values()) {
+    const since = activeSince(txs);
+    if (since && monthKey(since) === key) n++;
+  }
+  return n;
+}
+
+/**
+ * Tous les gains du commercial, avec leur statut. Les versements passent en
+ * « payé » chaque gain validé au plus tard à leur date d'arrêt.
+ */
+export function computeEarnings(source: CommercialSource, now: Date): Earning[] {
+  const earnings: Earning[] = [];
+  const names = new Map(source.referrals.map((r) => [r.id, r.name]));
+  const txMap = txByReferral(source);
+
+  for (const ref of source.referrals) {
+    const rule = ruleAt(source.rules, ref.signedUpAt).profiles[ref.profile];
+    const txs = txMap.get(ref.id) ?? [];
+    const windowEnd = Date.parse(addMonths(ref.signedUpAt, rule.windowMonths));
+
+    // Prime d'activation : 1re course réelle (non annulée).
+    const first = txs.find((t) => t.status !== "cancelled");
+    if (rule.activationBonusFcfa > 0 && first) {
+      const done = first.status === "delivered";
+      earnings.push({
+        id: `act-${ref.id}`,
+        kind: "activation",
+        referralId: ref.id,
+        label: `Prime d'activation · ${ref.name}`,
+        detail: done
+          ? `1re course livrée (${first.route})`
+          : `1re course en cours (${first.route}) : validée quand le code secret est saisi`,
+        occurredAt: first.paidAt,
+        validatedAt: done ? first.deliveredAt : undefined,
+        amountFcfa: rule.activationBonusFcfa,
+        status: done ? "validated" : "pending",
+      });
+    }
+
+    // Commissions : chaque course non annulée payée pendant la période du filleul.
+    for (const tx of txs) {
+      if (tx.status === "cancelled" || Date.parse(tx.paidAt) >= windowEnd) continue;
+      const { jalofaCommissionFcfa, commercialFcfa } = commissionFor(tx.amountFcfa, rule.ratePercent, source.jalofaPercent, tx.jalofaFcfa);
+      const done = tx.status === "delivered";
+      earnings.push({
+        id: `com-${tx.id}`,
+        kind: "commission",
+        referralId: ref.id,
+        label: `${tx.route}`,
+        detail: done ? "Course livrée" : "Course en cours : validée à la livraison (code secret)",
+        occurredAt: tx.paidAt,
+        validatedAt: done ? tx.deliveredAt : undefined,
+        courseAmountFcfa: tx.amountFcfa,
+        jalofaCommissionFcfa,
+        ratePercent: rule.ratePercent,
+        amountFcfa: commercialFcfa,
+        status: done ? "validated" : "pending",
+      });
+    }
+  }
+
+  // Avis sur les stores (100 F par avis vérifié).
+  for (const rv of source.reviews) {
+    const store = rv.store === "google_play" ? "Google Play" : "App Store";
+    earnings.push({
+      id: `rev-${rv.id}`,
+      kind: "review",
+      referralId: rv.referralId,
+      label: `Avis ${store} · ${names.get(rv.referralId) ?? "?"}`,
+      detail:
+        rv.status === "verified"
+          ? "Avis publié et vérifié"
+          : rv.status === "rejected"
+            ? `Refusé : ${rv.rejectReason ?? "preuve non valable"}`
+            : "Preuve reçue, vérification en cours",
+      occurredAt: rv.submittedAt,
+      validatedAt: rv.status === "verified" ? rv.checkedAt : undefined,
+      amountFcfa: ruleAt(source.rules, rv.submittedAt).reviewBonusFcfa,
+      status: rv.status === "verified" ? "validated" : rv.status === "rejected" ? "rejected" : "pending",
+    });
+  }
+
+  // Paliers mensuels : chaque mois où le seuil est atteint.
+  const months = new Set<string>();
+  for (const txs of txMap.values()) {
+    const since = activeSince(txs);
+    if (since) months.add(monthKey(since));
+  }
+  const current = monthKey(now.toISOString());
+  for (const key of [...months].sort()) {
+    const count = newActivesInMonth(source, key);
+    const tierRule = ruleAt(source.rules, `${key}-01T00:00:00.000Z`);
+    if (count < tierRule.tierThreshold) continue;
+    const closed = key < current;
+    earnings.push({
+      id: `tier-${key}`,
+      kind: "tier",
+      label: `Bonus de palier · ${monthLabel(key)}`,
+      detail: closed
+        ? `${count} nouveaux actifs (seuil ${tierRule.tierThreshold})`
+        : `${count} nouveaux actifs : validé à la fin du mois`,
+      occurredAt: `${key}-01T00:00:00.000Z`,
+      validatedAt: closed ? monthEnd(key) : undefined,
+      amountFcfa: tierRule.tierBonusFcfa,
+      status: closed ? "validated" : "pending",
+    });
+  }
+
+  // Versements : le plus ancien couvre d'abord.
+  const payouts = [...source.payouts].sort(byDate((p) => p.settledUntil));
+  for (const e of earnings) {
+    if (e.status !== "validated" || !e.validatedAt) continue;
+    const p = payouts.find((p) => Date.parse(e.validatedAt!) <= Date.parse(p.settledUntil));
+    if (p) {
+      e.status = "paid";
+      e.payoutId = p.id;
+    }
+  }
+
+  return earnings.sort((a, b) => Date.parse(b.validatedAt ?? b.occurredAt) - Date.parse(a.validatedAt ?? a.occurredAt));
+}
+
+export function monthLabel(key: string): string {
+  const [y, m] = key.split("-").map(Number);
+  return new Intl.DateTimeFormat("fr-FR", { month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, 1)),
+  );
+}
+
+// ---------------------------------------------------------------- vues
+
+/** Lignes de gains à montrer pour une période : validées/refusées dans la
+ *  période, et toujours celles encore en attente. */
+export function earningsForPeriod(earnings: Earning[], range: PeriodRange): Earning[] {
+  return earnings.filter((e) =>
+    e.status === "pending" ? true : inRange(e.validatedAt ?? e.occurredAt, range),
+  );
+}
+
+export function payoutRows(source: CommercialSource, earnings: Earning[]): PayoutRow[] {
+  return [...source.payouts]
+    .sort(byDate((p) => p.paidAt))
+    .reverse()
+    .map((p) => {
+      const lines = earnings.filter((e) => e.payoutId === p.id);
+      return { ...p, amountFcfa: lines.reduce((s, e) => s + e.amountFcfa, 0), earningCount: lines.length };
+    });
+}
+
+function followUpFor(ref: Referral, state: ReferralState, now: Date): FollowUp {
+  if (state === "active") return null;
+  const days = (now.getTime() - Date.parse(ref.signedUpAt)) / DAY;
+  if (days < 7) return "week-1";
+  if (days < FOLLOW_UP_DAYS) return "week-2";
+  return "relaunch";
+}
+
+export function referralRows(source: CommercialSource, earnings: Earning[], now: Date): ReferralRow[] {
+  const txMap = txByReferral(source);
+  return source.referrals
+    .map((ref): ReferralRow => {
+      const rule = ruleAt(source.rules, ref.signedUpAt).profiles[ref.profile];
+      const txs = (txMap.get(ref.id) ?? []).filter((t) => t.status !== "cancelled");
+      const endsAt = addMonths(ref.signedUpAt, rule.windowMonths);
+      const review = source.reviews.filter((r) => r.referralId === ref.id).sort(byDate((r) => r.submittedAt)).pop();
+      const mine = earnings.filter((e) => e.referralId === ref.id);
+
+      const state: ReferralState = txs.some((t) => t.status === "delivered")
+        ? "active"
+        : txs.length > 0 || review?.status === "submitted"
+          ? "pending"
+          : "registered";
+
+      let bonus: BonusState;
+      if (rule.activationBonusFcfa === 0) {
+        bonus = { kind: "review", status: review?.status ?? null };
+      } else {
+        const act = mine.find((e) => e.kind === "activation");
+        const amountFcfa = rule.activationBonusFcfa;
+        bonus = !act ? { kind: "locked", amountFcfa } : act.status === "pending" ? { kind: "pending", amountFcfa } : { kind: "unlocked", amountFcfa };
+      }
+
+      const com = mine.filter((e) => e.kind === "commission");
+      const dates = [ref.signedUpAt, ...txs.map((t) => t.deliveredAt ?? t.paidAt), ...(review ? [review.submittedAt] : [])];
+      return {
+        referral: ref,
+        state,
+        transactionCount: txs.length,
+        lastActivityAt: dates.sort().pop()!,
+        bonus,
+        commissionsFcfa: com.filter((e) => e.status !== "pending").reduce((s, e) => s + e.amountFcfa, 0),
+        commissionsPendingFcfa: com.filter((e) => e.status === "pending").reduce((s, e) => s + e.amountFcfa, 0),
+        commissionEndsAt: endsAt,
+        commissionActive: Date.parse(endsAt) > now.getTime(),
+        daysLeft: Math.ceil((Date.parse(endsAt) - now.getTime()) / DAY),
+        coursesAfterWindow: txs.filter((t) => Date.parse(t.paidAt) >= Date.parse(endsAt)).length,
+        rule,
+        followUp: followUpFor(ref, state, now),
+      };
+    })
+    .sort((a, b) => Date.parse(b.referral.signedUpAt) - Date.parse(a.referral.signedUpAt));
+}
+
+export function summarize(
+  source: CommercialSource,
+  earnings: Earning[],
+  payouts: PayoutRow[],
+  range: PeriodRange,
+  now: Date,
+): DashboardSummary {
+  const sum = (list: Earning[]) => list.reduce((s, e) => s + e.amountFcfa, 0);
+  const validatedInPeriod = earnings.filter(
+    (e) => (e.status === "validated" || e.status === "paid") && inRange(e.validatedAt, range),
+  );
+  const pending = earnings.filter((e) => e.status === "pending");
+
+  const bySource: SourceTotal[] = EARNING_KINDS.map((kind) => ({
+    kind,
+    validatedFcfa: sum(validatedInPeriod.filter((e) => e.kind === kind)),
+    pendingFcfa: sum(pending.filter((e) => e.kind === kind)),
+    count: validatedInPeriod.filter((e) => e.kind === kind).length,
+  }));
+
+  // Inscrits jusqu'à la fin de la période ; actifs = au moins une course livrée dans la période.
+  const txMap = txByReferral(source);
+  const registered = source.referrals.filter((r) => Date.parse(r.signedUpAt) < range.end);
+  const active = registered.filter((r) =>
+    (txMap.get(r.id) ?? []).some((t) => t.status === "delivered" && inRange(t.deliveredAt, range)),
+  );
+
+  const month = monthKey(now.toISOString());
+  const monthRule = ruleAt(source.rules, `${month}-01T00:00:00.000Z`);
+  return {
+    validatedFcfa: sum(validatedInPeriod),
+    pendingFcfa: sum(pending),
+    paidFcfa: payouts.filter((p) => inRange(p.paidAt, range)).reduce((s, p) => s + p.amountFcfa, 0),
+    balanceFcfa: sum(earnings.filter((e) => e.status === "validated")),
+    activeCount: active.length,
+    registeredCount: registered.length,
+    bySource,
+    tier: { month, newActives: newActivesInMonth(source, month), threshold: monthRule.tierThreshold, bonusFcfa: monthRule.tierBonusFcfa },
+    rules: ruleAt(source.rules, now.toISOString()),
+    jalofaPercent: source.jalofaPercent,
+  };
+}

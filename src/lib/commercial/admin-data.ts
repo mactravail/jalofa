@@ -1,0 +1,141 @@
+import "server-only";
+
+import { isSupabaseConfigured } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
+import { logisticAdminDb as db, logisticRows as rows } from "@/lib/logistic/data";
+import { withDefaults } from "./data.ts";
+import type { CommercialSource, RuleSet } from "./types.ts";
+
+/**
+ * Lectures de l'admin « Commerciaux » (migration 20261209000001 du projet
+ * Logistic). Les fonctions logistic_admin_* vérifient elles-mêmes is_admin() ;
+ * les lectures directes passent par logisticAdminDb, qui ne renvoie rien si
+ * l'appelant n'est pas admin.
+ */
+
+type Rpc = { rpc: (f: string, a?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }> };
+
+async function rpc(fn: string, args?: Record<string, unknown>) {
+  if (!isSupabaseConfigured()) return { data: null, error: { message: "Base non connectée" } };
+  const supabase = (await createClient()) as unknown as Rpc;
+  return supabase.rpc(fn, args);
+}
+
+export type CommercialListRow = {
+  user_id: string;
+  display_name: string;
+  code: string | null;
+  is_active: boolean;
+  referees: number;
+  active_referees: number;
+  last_payout_at: string | null;
+  reviews_to_check: number;
+  /** Filleuls dont la période de commission finit dans 14 jours / est finie. */
+  ending_soon: number;
+  ended: number;
+  email?: string | null;
+};
+
+export async function listCommercials(): Promise<CommercialListRow[]> {
+  const { data, error } = await rpc("logistic_admin_commercials");
+  if (error) {
+    console.error("[commercial] liste", error.message);
+    return [];
+  }
+  const list = (data as CommercialListRow[]) ?? [];
+  const c = await db();
+  if (!c) return list;
+  return Promise.all(
+    list.map(async (row) => ({
+      ...row,
+      email: (await c.auth.admin.getUserById(row.user_id)).data.user?.email ?? null,
+    })),
+  );
+}
+
+/** Mêmes données que l'espace du commercial, lues par l'admin. */
+export async function getCommercialForAdmin(id: string): Promise<{ source: CommercialSource; now: Date } | null> {
+  const { data, error } = await rpc("logistic_admin_commercial_dashboard", { p_commercial: id });
+  if (error || !data) {
+    if (error) console.error("[commercial] fiche", error.message);
+    return null;
+  }
+  const { now, ...source } = data as CommercialSource & { now: string };
+  return { source: withDefaults(source), now: new Date(now) };
+}
+
+export type ReviewToCheck = {
+  id: string;
+  store: "google_play" | "app_store";
+  submitted_at: string;
+  commercial_id: string;
+  commercial_name: string;
+  referee_name: string;
+  referee_phone: string;
+  proof_url: string | null;
+};
+
+/** Avis en attente de vérification (tous commerciaux, ou un seul). */
+export async function listReviewsToCheck(commercialId?: string): Promise<ReviewToCheck[]> {
+  const c = await db();
+  if (!c) return [];
+  let q = c
+    .from("logistic_commercial_reviews")
+    .select("id, store, submitted_at, commercial_id, referee_id, proof_path")
+    .eq("status", "submitted")
+    .order("submitted_at", { ascending: true })
+    .limit(200);
+  if (commercialId) q = q.eq("commercial_id", commercialId);
+  const list = await rows<{ id: string; store: ReviewToCheck["store"]; submitted_at: string; commercial_id: string; referee_id: string; proof_path: string }>(q);
+  if (list.length === 0) return [];
+
+  const ids = [...new Set(list.map((r) => r.referee_id))];
+  const comIds = [...new Set(list.map((r) => r.commercial_id))];
+  const [senders, couriers, coms] = await Promise.all([
+    rows<{ id: string; display_name: string; phone: string }>(c.from("logistic_senders").select("id, display_name, phone").in("id", ids)),
+    rows<{ id: string; full_name: string; phone: string }>(c.from("logistic_couriers").select("id, full_name, phone").in("id", ids)),
+    rows<{ user_id: string; display_name: string }>(c.from("logistic_commercials").select("user_id, display_name").in("user_id", comIds)),
+  ]);
+  const person = new Map<string, { name: string; phone: string }>();
+  for (const x of couriers) person.set(x.id, { name: x.full_name, phone: x.phone });
+  for (const x of senders) person.set(x.id, { name: x.display_name, phone: x.phone });
+  const comName = new Map(coms.map((x) => [x.user_id, x.display_name]));
+
+  return Promise.all(
+    list.map(async (r) => {
+      const { data: s } = await c.storage.from("logistic-commercial-proofs").createSignedUrl(r.proof_path, 600);
+      const p = person.get(r.referee_id);
+      return {
+        id: r.id,
+        store: r.store,
+        submitted_at: r.submitted_at,
+        commercial_id: r.commercial_id,
+        commercial_name: comName.get(r.commercial_id) ?? "?",
+        referee_name: p?.name ?? "Compte sans fiche",
+        referee_phone: p?.phone ?? "",
+        proof_url: s?.signedUrl ?? null,
+      };
+    }),
+  );
+}
+
+/** Retrouve un compte par son e-mail (fonction logistic_admin_find_user_by_email). */
+export async function findUserByEmail(email: string): Promise<{ id: string; name: string | null } | null> {
+  const { data, error } = await rpc("logistic_admin_find_user_by_email", { p_email: email });
+  if (error) {
+    console.error("[commercial] e-mail", error.message);
+    return null;
+  }
+  const row = (data as { user_id: string; name: string | null }[] | null)?.[0];
+  return row ? { id: row.user_id, name: row.name } : null;
+}
+
+/** Versions des règles (la dernière = en vigueur) et commission de Jalofa. */
+export async function getCommercialRules(): Promise<{ versions: RuleSet[]; jalofaPercent: number } | null> {
+  const { data, error } = await rpc("logistic_admin_commercial_rules");
+  if (error || !data) {
+    if (error) console.error("[commercial] règles", error.message);
+    return null;
+  }
+  return data as { versions: RuleSet[]; jalofaPercent: number };
+}

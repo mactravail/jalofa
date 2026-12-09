@@ -2,6 +2,7 @@ import {
   AlarmClock,
   AlertTriangle,
   BadgeCheck,
+  Briefcase,
   Bike,
   FileText,
   Gift,
@@ -98,6 +99,7 @@ export type AdminNavId =
   | "logisticTrips"
   | "logisticReviews"
   | "logisticReferral"
+  | "logisticCommercials"
   | "logisticAnnouncements"
   | "logisticTexts"
   | "logisticStats"
@@ -329,6 +331,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { id: "logisticTrips", href: `${LOGISTIC_ROOT}/voyages`, label: "Voyages", icon: Plane },
       { id: "logisticReviews", href: `${LOGISTIC_ROOT}/avis`, label: "Avis", icon: Star },
       { id: "logisticReferral", href: `${LOGISTIC_ROOT}/parrainage`, label: "Parrainage", icon: Gift },
+      { id: "logisticCommercials", href: `${LOGISTIC_ROOT}/commerciaux`, label: "Commerciaux", icon: Briefcase },
       { id: "logisticZones", href: `${LOGISTIC_ROOT}/zones`, label: "Villes et zones", icon: MapPinned },
     ],
   },

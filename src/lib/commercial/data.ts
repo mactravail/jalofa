@@ -1,0 +1,65 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+
+import { isSupabaseConfigured } from "@/lib/queries";
+import { createClient } from "@/lib/supabase/server";
+import { MOCK_NOW, MOCK_SOURCE } from "./mock-data.ts";
+import { DEFAULT_RULES } from "./rules.ts";
+import type { CommercialSource } from "./types.ts";
+
+/** Avant la migration 20261209000003, la base ne renvoie ni règles ni taux Jalofa. */
+export function withDefaults(source: CommercialSource): CommercialSource {
+  return {
+    ...source,
+    rules: source.rules?.length ? source.rules : [DEFAULT_RULES],
+    jalofaPercent: Number(source.jalofaPercent ?? 10),
+  };
+}
+
+const PAGE = "/logistic/commercial";
+
+export type CommercialLoad =
+  | { kind: "ok"; source: CommercialSource; now: Date; isDemo: boolean }
+  | { kind: "denied"; message: string };
+
+/**
+ * Seul point d'entrée des données de l'espace commercial.
+ *
+ * - `?demo=1` : données fictives (./mock-data.ts), pour montrer la page.
+ * - sinon : le commercial connecté, lu par la fonction serveur
+ *   `logistic_commercial_dashboard()` (migration 20261209000001 du projet
+ *   Logistic). Elle vérifie elle-même que la personne est un commercial actif
+ *   et ne renvoie que SES filleuls, courses, avis et versements.
+ * Les calculs (./rules.ts) sont les mêmes dans les deux cas.
+ */
+export async function loadCommercial(demo: boolean): Promise<CommercialLoad> {
+  if (demo || !isSupabaseConfigured()) {
+    return { kind: "ok", source: MOCK_SOURCE, now: MOCK_NOW, isDemo: true };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) redirect(`/connexion?redirect=${encodeURIComponent(PAGE)}`);
+
+  // La fonction n'est pas encore dans database.types.ts : appel non typé.
+  const untyped = supabase as unknown as {
+    rpc: (f: string) => PromiseLike<{ data: unknown; error: { message: string; code?: string } | null }>;
+  };
+  const { data, error } = await untyped.rpc("logistic_commercial_dashboard");
+  if (error) {
+    return {
+      kind: "denied",
+      message:
+        error.code === "42501"
+          ? "Cet espace est réservé aux commerciaux Jalofa Moov. Demandez à Jalofa d'activer votre compte."
+          : "Impossible de charger vos chiffres pour le moment. Réessayez dans un instant.",
+    };
+  }
+
+  const raw = data as CommercialSource & { now: string };
+  const { now, ...source } = raw;
+  return { kind: "ok", source: withDefaults(source), now: new Date(now), isDemo: false };
+}

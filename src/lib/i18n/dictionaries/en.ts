@@ -34,6 +34,7 @@ export const en: Record<string, string> = {
   "Compte": "Account",
   "Mon compte": "My account",
   "Mes commandes": "My orders",
+  "Espace commercial": "Sales dashboard",
   "Mes adresses": "My addresses",
   "Se déconnecter": "Sign out",
 
