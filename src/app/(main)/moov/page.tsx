@@ -125,52 +125,72 @@ export default async function MoovPage() {
   return (
     <div className="bg-[#141414] text-[#f3eee4]">
       {/* ───────── Promesse ───────── */}
-      {/* Photo (public/moov/hero-appas.jpg) sous un voile charbon, plus dense à gauche sous le texte. */}
-      <section className="relative isolate overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/moov/hero-appas.jpg" alt="" aria-hidden className="absolute inset-0 -z-20 size-full object-cover" />
-        <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-[#141414]/95 via-[#141414]/70 to-[#141414]/30" />
-        <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-t from-[#141414] to-transparent" />
-      <div className="mx-auto max-w-7xl px-6 pt-24 pb-28 sm:pt-36 sm:pb-40">
-        <h1 className="max-w-4xl text-[10vw] font-bold leading-[1.02] tracking-[-0.02em] sm:text-[4.75rem]">
-          {/* Mobile : trois lignes (Voyagez, / transportez, / gagnez), taille qui suit
-              la largeur de l'écran (10 vw). Dès la tablette : deux lignes. */}
-          <span className="block whitespace-nowrap">
-            {t("Voyagez,", "Viaggia,", "Travel,")}
-            <br className="sm:hidden" /> {t("transportez,", "trasporta,", "carry,")}
-          </span>
-          <span className="block whitespace-nowrap text-[#f3eee4]/50">{t("gagnez", "guadagna", "earn")}</span>
-        </h1>
+      {/* 09/12/2026 (maquette du propriétaire) : texte à gauche (titre, phrase, boutons
+          Google Play / App Store, garanties), à droite un montage : deux photos, deux
+          téléphones avec de VRAIES captures de l'app (store/app_store_src/raw, réduites dans
+          public/moov/hero/), deux étiquettes de trajet. Pas de carte ni de prix inventé :
+          l'app n'a pas de carte (§0.9) et chaque voyageur fixe son prix. */}
+      <section className="relative isolate overflow-hidden border-b border-[#ff7d00]/40">
+        <div
+          aria-hidden
+          className="absolute -right-40 top-1/2 -z-10 size-[44rem] -translate-y-1/2 rounded-full bg-[#ff7d00]/10 blur-3xl"
+        />
+        <div className="mx-auto grid max-w-7xl items-center gap-14 px-6 pt-16 pb-20 sm:pt-24 sm:pb-28 lg:grid-cols-[1fr_1.15fr] lg:gap-6">
+          <div>
+            <h1 className="text-[2.5rem] font-bold leading-[1.08] tracking-[-0.02em] sm:text-6xl lg:text-[3.6rem]">
+              {t(
+                "Vos colis livrés partout, par ceux qui font déjà le trajet.",
+                "I tuoi pacchi consegnati ovunque, da chi fa già il tragitto.",
+                "Your parcels delivered anywhere, by people already making the trip.",
+              )}
+            </h1>
+            <p className="mt-6 max-w-xl text-base leading-relaxed text-[#f3eee4]/75 sm:text-lg">
+              {t(
+                "Déplacement local ou international. Envoyez vos colis à moindre coût, ou rentabilisez vos trajets en portant des colis.",
+                "Spostamento locale o internazionale. Spedisci i tuoi pacchi spendendo poco, oppure guadagna dai tuoi viaggi portando pacchi.",
+                "Local or international trips. Send your parcels for less, or make your trips pay by carrying parcels.",
+              )}
+            </p>
 
-        {/* Mobile : texte plus petit, peut aller à la ligne. Web : une seule ligne. */}
-        <p className="mt-3 max-w-xs sm:mt-5 text-[0.9375rem] leading-relaxed text-[#f3eee4]/70 sm:max-w-none sm:whitespace-nowrap sm:text-lg">
-          {t(
-            "En ville ou d'un pays à l'autre, quelqu'un fait déjà le trajet.",
-            "In città o da un paese all'altro, qualcuno fa già il tragitto.",
-            "Across town or across borders, someone is already making the trip.",
-          )}
-        </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <StoreButton
+                href={config.storeUrl ?? "https://play.google.com/store/apps/details?id=com.jalofa.logistic"}
+                icon={<GooglePlayIcon />}
+                small={t("Disponible sur", "Disponibile su", "Get it on")}
+                name="Google Play"
+                outline
+              />
+              <StoreButton
+                href={config.appStoreUrl}
+                icon={<AppleIcon />}
+                small={config.appStoreUrl ? t("Télécharger dans", "Scarica su", "Download on the") : t("Bientôt sur", "Presto su", "Coming soon on")}
+                name="App Store"
+                outline
+              />
+            </div>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
-          {config.storeUrl ? (
-            <a
-              href={config.storeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center rounded-xl bg-[#e2dcce] px-8 py-3 text-[15px] sm:min-w-64 sm:px-12 sm:py-4 sm:text-base font-medium text-[#000000] transition-opacity hover:opacity-85"
-            >
-              {t("Télécharger l'app", "Scarica l'app", "Download the app")}
-            </a>
-          ) : (
-            <Link
-              href="/moov/porter-des-colis"
-              className="inline-flex items-center justify-center rounded-xl bg-[#e2dcce] px-8 py-3 text-[15px] sm:min-w-64 sm:px-12 sm:py-4 sm:text-base font-medium text-[#000000] transition-opacity hover:opacity-85"
-            >
-              {t("Porter un colis", "Porta un pacco", "Carry a parcel")}
-            </Link>
-          )}
+            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#f3eee4]/80">
+              {[
+                t("Inscription gratuite", "Iscrizione gratuita", "Free sign-up"),
+                t("Code de livraison", "Codice di consegna", "Delivery code"),
+                t("Voyageurs vérifiés", "Viaggiatori verificati", "Verified travellers"),
+              ].map((item) => (
+                <li key={item} className="flex items-center gap-2">
+                  <span aria-hidden className="text-[#ff7d00]">✓</span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <HeroVisual
+            lang={locale === "it" ? "it" : locale === "en" ? "en" : "fr"}
+            labels={[
+              { route: "Dakar → Thiès", note: t("Au Sénégal", "In Senegal", "In Senegal") },
+              { route: "Milano → Roma", note: t("Colis", "Pacco", "Parcel") },
+            ]}
+          />
         </div>
-      </div>
       </section>
 
       {/* ───────── Qu'est-ce que Jalofa Moov ? ───────── */}
@@ -303,11 +323,14 @@ function StoreButton({
   icon,
   small,
   name,
+  outline = false,
 }: {
   href: string | null;
   icon: React.ReactNode;
   small: string;
   name: string;
+  /** Contour crème sur fond noir (hero) au lieu du bouton sable plein. */
+  outline?: boolean;
 }) {
   const body = (
     <>
@@ -331,10 +354,79 @@ function StoreButton({
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className={`${base} bg-[#e2dcce] text-[#000000] hover:opacity-85`}
+      className={`${base} ${outline ? "border border-[#f3eee4]/60 text-[#f3eee4] hover:bg-[#f3eee4]/10" : "bg-[#e2dcce] text-[#000000] hover:opacity-85"}`}
     >
       {body}
     </a>
+  );
+}
+
+/**
+ * Montage du hero : deux photos en fond, deux téléphones (vraies captures de l'app,
+ * langue de la page) et deux étiquettes de trajet. Sur mobile, version plus petite.
+ */
+function HeroVisual({
+  lang,
+  labels,
+}: {
+  lang: "fr" | "it" | "en";
+  labels: { route: string; note: string }[];
+}) {
+  return (
+    <div aria-hidden className="relative mx-auto w-full max-w-[44rem] aspect-[5/4] select-none">
+      {/* Photos (assets/brand de l'app : si.jpeg → moto, app.jpeg → remise), voile noir par-dessus. */}
+      <HeroPhoto src="/moov/hero/moto.webp" className="left-0 top-[18%] h-[60%] w-[40%]" position="object-[52%_center]" />
+      <HeroPhoto src="/moov/hero/remise.webp" className="right-0 bottom-[2%] h-[48%] w-[38%]" position="object-[45%_center]" />
+
+      {/* Téléphones */}
+      <Phone src={`/moov/hero/departs-${lang}.webp`} className="left-[30%] top-[4%] w-[26%] -rotate-[4deg]" />
+      <Phone src={`/moov/hero/livreurs-${lang}.webp`} className="right-[24%] top-[14%] w-[27%] rotate-[3deg]" />
+
+      {/* Étiquettes de trajet */}
+      <RouteTag className="left-[14%] top-[12%]" route={labels[0].route} note={labels[0].note} />
+      <RouteTag className="right-0 bottom-[2%]" route={labels[1].route} note={labels[1].note} />
+    </div>
+  );
+}
+
+function HeroPhoto({ src, className, position = "object-center" }: { src: string; className: string; position?: string }) {
+  return (
+    <div className={`absolute overflow-hidden rounded-3xl shadow-2xl shadow-black/80 ${className}`}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className={`size-full object-cover ${position}`} />
+      {/* Ombre noire : voile léger partout, plus dense sur les bords. */}
+      <div className="absolute inset-0 bg-black/30" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
+    </div>
+  );
+}
+
+function Phone({ src, className }: { src: string; className: string }) {
+  return (
+    <div className={`absolute rounded-[2rem] border border-[#f3eee4]/15 bg-[#000000] p-1.5 shadow-2xl shadow-black/70 ${className}`}>
+      <div className="relative overflow-hidden rounded-[1.6rem]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="block w-full" />
+        <span className="absolute left-1/2 top-2 h-4 w-[34%] -translate-x-1/2 rounded-full bg-[#000000]" />
+      </div>
+    </div>
+  );
+}
+
+function RouteTag({ route, note, className }: { route: string; note: string; className: string }) {
+  return (
+    <div className={`absolute flex items-center gap-2.5 rounded-xl bg-[#e2dcce] px-3.5 py-2.5 text-[#000000] shadow-xl shadow-black/50 ${className}`}>
+      <span className="grid size-8 place-items-center rounded-lg bg-[#ff7d00]">
+        <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+          <path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z" />
+          <path d="M3 7.5 12 12l9-4.5M12 12v9" />
+        </svg>
+      </span>
+      <span className="flex flex-col leading-tight">
+        <span className="text-[12px] text-[#000000]/65">{note}</span>
+        <span className="text-[14px] font-semibold">{route}</span>
+      </span>
+    </div>
   );
 }
 
