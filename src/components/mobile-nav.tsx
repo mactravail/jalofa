@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "@/components/i18n/link";
-import { ShoppingBag } from "lucide-react";
+import { BriefcaseBusiness, ShoppingBag } from "lucide-react";
 
 import { useCart } from "@/components/cart/cart-context";
 import { Wordmark } from "@/components/wordmark";
@@ -22,9 +22,12 @@ import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 
 export function MobileNav({
   isAuthenticated,
+  isCommercial = false,
   triggerClassName,
 }: {
   isAuthenticated: boolean;
+  /** Commercial Jalofa Moov actif : lien « Espace commercial ». */
+  isCommercial?: boolean;
   /** Le header rend le bouton visible sur ordinateur, et blanc sur la vidéo de la home. */
   triggerClassName?: string;
 }) {
@@ -85,6 +88,15 @@ export function MobileNav({
               {t(link.label)}
             </Link>
           ))}
+          {isCommercial && (
+            <a
+              href="/logistic/commercial"
+              onClick={() => setOpen(false)}
+              className="flex items-center gap-2 rounded-md px-3 py-2.5 text-sm font-medium hover:bg-accent"
+            >
+              <BriefcaseBusiness className="size-4" /> {t("Espace commercial")}
+            </a>
+          )}
           <div className="my-2 h-px bg-border" />
           <button
             type="button"

@@ -23,10 +23,12 @@ export function HomeNav({
   isAuthenticated,
   userMenu,
   isHome = false,
+  isCommercial = false,
 }: {
   isAuthenticated: boolean;
   userMenu: React.ReactNode;
   isHome?: boolean;
+  isCommercial?: boolean;
 }) {
   const t = pickText(useLocale());
   const [open, setOpen] = useState(false);
@@ -43,6 +45,9 @@ export function HomeNav({
     { href: "/moov", label: "Jalofa Moov" },
     { href: "/boutiques", label: "Jalofa Couture" },
     { href: "/moov/porter-des-colis", label: t("Proposer un trajet", "Offri un tragitto", "Offer a trip") },
+    ...(isCommercial
+      ? [{ href: "/logistic/commercial", label: t("Espace commercial", "Area commerciale", "Sales dashboard") }]
+      : []),
   ];
 
   const caps = "text-[13px] tracking-[0.14em] uppercase transition-opacity hover:opacity-70";

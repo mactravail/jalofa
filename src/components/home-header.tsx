@@ -26,10 +26,12 @@ function Header({
   isAuthenticated,
   userMenu,
   overVideo,
+  isCommercial,
 }: {
   isAuthenticated: boolean;
   userMenu: React.ReactNode;
   overVideo: boolean;
+  isCommercial: boolean;
 }) {
   const [heroInView, setHeroInView] = useState(true);
   const { count, hydrated, setDrawerOpen } = useCart();
@@ -87,6 +89,7 @@ function Header({
           <div className="flex items-center">
             <MobileNav
               isAuthenticated={isAuthenticated}
+              isCommercial={isCommercial}
               triggerClassName={cn("md:inline-flex", iconClass)}
             />
           </div>
@@ -126,14 +129,17 @@ function Header({
 export function HeaderForRoute({
   isAuthenticated,
   userMenu,
+  isCommercial = false,
 }: {
   isAuthenticated: boolean;
   userMenu: React.ReactNode;
+  /** Commercial Jalofa Moov actif : lien « Espace commercial » dans le menu ☰. */
+  isCommercial?: boolean;
 }) {
   const pathname = usePathname();
   if (pathname === "/" || pathname === "/moov/porter-des-colis")
-    return <HomeNav isAuthenticated={isAuthenticated} userMenu={userMenu} isHome={pathname === "/"} />;
+    return <HomeNav isAuthenticated={isAuthenticated} userMenu={userMenu} isHome={pathname === "/"} isCommercial={isCommercial} />;
   return (
-    <Header isAuthenticated={isAuthenticated} userMenu={userMenu} overVideo={pathname === "/boutiques"} />
+    <Header isAuthenticated={isAuthenticated} userMenu={userMenu} overVideo={pathname === "/boutiques"} isCommercial={isCommercial} />
   );
 }

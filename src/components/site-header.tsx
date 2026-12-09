@@ -21,6 +21,7 @@ export async function SiteHeader() {
   return (
     <HeaderForRoute
       isAuthenticated={Boolean(profile)}
+      isCommercial={commercial}
       userMenu={
         profile ? (
           <UserMenu fullName={profile.full_name} role={profile.role as UserRole} isCommercial={commercial} />
