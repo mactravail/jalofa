@@ -39,7 +39,14 @@ function done(error: { message: string } | null, paths: string[], message?: stri
 // ------------------------------------------------------------------ réglages
 /** Seuls les champs présents changent ; la base vérifie chaque valeur. */
 export async function saveAppSettings(patch: Record<string, string | number | boolean | null>): Promise<ActionResult> {
-  const { error } = await rpc("logistic_admin_save_settings", { p: patch });
+  // Pièce d'identité des clients : fonction à part (migration 20261212000003).
+  const { sender_id_required: idRequired, ...rest } = patch;
+  if (idRequired !== undefined) {
+    const { error } = await rpc("logistic_admin_set_sender_id_required", { p_on: idRequired === true });
+    if (error) return done(error, []);
+    if (Object.keys(rest).length === 0) return done(null, [`${ROOT}/reglages`, ROOT]);
+  }
+  const { error } = await rpc("logistic_admin_save_settings", { p: rest });
   return done(error, [`${ROOT}/reglages`, ROOT]);
 }
 

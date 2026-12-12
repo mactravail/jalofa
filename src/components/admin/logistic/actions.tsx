@@ -26,6 +26,7 @@ import {
   setCourierCertified,
   setCourierDocuments,
   setCourierStatus,
+  reviewSenderId,
   setSenderBadge,
   setSenderSuspension,
   type ActionResult,
@@ -353,6 +354,39 @@ export function SenderActions({
         pending={pending}
         onConfirm={(note) =>
           run(() => setSenderSuspension(id, true, note), `${name} suspendu`, () => setOpen(false))
+        }
+      />
+    </>
+  );
+}
+
+/** Pièce d'identité d'un client : « Vérifiée » ou « Refuser » avec un motif. */
+export function SenderIdReview({ id, name }: { id: string; name: string }) {
+  const { pending, run } = useRun();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button
+        size="sm"
+        disabled={pending}
+        onClick={() => run(() => reviewSenderId(id, true, null), `Pièce de ${name} vérifiée`)}
+      >
+        {pending ? <Loader2 className="animate-spin" /> : <BadgeCheck />} Vérifiée
+      </Button>
+      <Button size="sm" variant="ghost" disabled={pending} onClick={() => setOpen(true)}>
+        <Ban /> Refuser
+      </Button>
+      <TextDialog
+        open={open}
+        onOpenChange={setOpen}
+        title={`Refuser la pièce de ${name} ?`}
+        description="Le client voit le motif dans l'app et ne peut plus envoyer de colis tant qu'il n'a pas envoyé de nouvelles photos."
+        label="Motif (ex. photo floue, pièce expirée, selfie absent)"
+        confirm="Refuser"
+        destructive
+        pending={pending}
+        onConfirm={(note) =>
+          run(() => reviewSenderId(id, false, note), `Pièce de ${name} refusée`, () => setOpen(false))
         }
       />
     </>

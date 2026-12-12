@@ -179,7 +179,49 @@ export type SenderRow = {
   /** Badge donné par l'admin aux meilleurs clients (20261124000006). */
   badge?: SenderBadge | null;
   badge_at?: string | null;
+  /** Pièce d'identité demandée pour envoyer (migration 20261212000003). */
+  id_card_front_path?: string | null;
+  id_card_back_path?: string | null;
+  id_card_selfie_path?: string | null;
+  id_submitted_at?: string | null;
+  id_verified_at?: string | null;
+  id_rejected_reason?: string | null;
+  phone_confirmed_at?: string | null;
 };
+
+export type SenderIdState = "none" | "to_check" | "verified" | "rejected";
+
+/** Où en est la pièce d'identité d'un client. */
+export function senderIdState(s: SenderRow): SenderIdState {
+  if (s.id_rejected_reason) return "rejected";
+  if (!s.id_card_front_path && !s.id_card_selfie_path) return "none";
+  return s.id_verified_at ? "verified" : "to_check";
+}
+
+/** Photos de la pièce des clients (URL signées, 10 minutes). */
+export async function signSenderIdPhotos(
+  senders: SenderRow[],
+): Promise<Map<string, { front: string | null; back: string | null; selfie: string | null }>> {
+  const out = new Map<string, { front: string | null; back: string | null; selfie: string | null }>();
+  const c = await db();
+  if (!c || senders.length === 0) return out;
+  const sign = async (path: string | null | undefined) => {
+    if (!path) return null;
+    const { data: s } = await c.storage.from("logistic-id-cards").createSignedUrl(path, 600);
+    return s?.signedUrl ?? null;
+  };
+  await Promise.all(
+    senders.map(async (s) => {
+      const [front, back, selfie] = await Promise.all([
+        sign(s.id_card_front_path),
+        sign(s.id_card_back_path),
+        sign(s.id_card_selfie_path),
+      ]);
+      out.set(s.id, { front, back, selfie });
+    }),
+  );
+  return out;
+}
 
 export type IncidentRow = {
   id: string;

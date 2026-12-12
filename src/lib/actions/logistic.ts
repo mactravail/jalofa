@@ -98,6 +98,20 @@ export async function setSenderBadge(
   return done(error, [`${ROOT}/expediteurs`]);
 }
 
+/** Pièce d'identité d'un client : vérifiée, ou refusée avec un motif (montré au client). */
+export async function reviewSenderId(
+  senderId: string,
+  ok: boolean,
+  reason: string | null,
+): Promise<ActionResult> {
+  const { error } = await rpc("logistic_admin_review_sender_id", {
+    p_sender: senderId,
+    p_ok: ok,
+    p_reason: reason,
+  });
+  return done(error, [`${ROOT}/expediteurs`]);
+}
+
 export async function setSenderSuspension(
   senderId: string,
   suspended: boolean,

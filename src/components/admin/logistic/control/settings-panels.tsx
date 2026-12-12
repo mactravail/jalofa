@@ -43,6 +43,7 @@ export function SettingsPanels({ s }: { s: AppSettings }) {
           pause_message_fr: s.pause_message_fr,
           pause_message_it: s.pause_message_it,
           courier_signups_open: s.courier_signups_open,
+          sender_id_required: s.sender_id_required ?? false,
         }}
         fields={[
           {
@@ -74,6 +75,15 @@ export function SettingsPanels({ s }: { s: AppSettings }) {
             onLabel: "Ouvertes",
             offLabel: "Fermées",
             hint: "Désactivé : les boutons « Porter des colis » disparaissent de l'app et les nouvelles demandes sont refusées.",
+          },
+          {
+            key: "sender_id_required",
+            kind: "toggle",
+            label: "Pièce d'identité exigée pour envoyer un colis",
+            onLabel: "Exigée",
+            offLabel: "Pas exigée",
+            hint: "Activé : avant d'envoyer un colis, le client ajoute sa pièce d'identité (recto + selfie) et confirme son numéro. L'inscription ne change pas. À activer quand la nouvelle version de l'app est sur Google Play et l'App Store : avec une ancienne version, le client ne peut plus envoyer (un message lui dit de mettre l'app à jour).",
+            danger: "Exiger la pièce d'identité ? Les clients qui ont une ancienne version de l'app ne pourront plus envoyer de colis avant de la mettre à jour.",
           },
         ]}
       />

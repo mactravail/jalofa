@@ -2,6 +2,8 @@ import {
   Ban,
   Building2,
   Clock,
+  IdCard,
+  ImageOff,
   MapPin,
   Phone,
   Trophy,
@@ -12,7 +14,7 @@ import {
 } from "lucide-react";
 
 import { AdminPage } from "@/components/admin/admin-page";
-import { SenderActions, SenderBadgeSelect } from "@/components/admin/logistic/actions";
+import { SenderActions, SenderBadgeSelect, SenderIdReview } from "@/components/admin/logistic/actions";
 import { ClientBadge } from "@/components/admin/logistic/badges";
 import { RemovePhotoButton } from "@/components/admin/logistic/control/moderation";
 import {
@@ -26,7 +28,15 @@ import {
 import { TONES, type Tone } from "@/components/admin/tones";
 import { Badge } from "@/components/ui/badge";
 import { formatTimeAgo } from "@/lib/constants";
-import { listDeliveries, listSenders, placeLabel, type SenderRow } from "@/lib/logistic/data";
+import {
+  listDeliveries,
+  listSenders,
+  placeLabel,
+  senderIdState,
+  signSenderIdPhotos,
+  type SenderIdState,
+  type SenderRow,
+} from "@/lib/logistic/data";
 import { getProfilePhotoUrls } from "@/lib/logistic/control-data";
 import { formatTotals, SENDER_KIND_LABELS, type Currency } from "@/lib/logistic/labels";
 import { cn } from "@/lib/utils";
@@ -46,8 +56,16 @@ type Stats = {
   spent: { amount: number; currency: Currency }[];
 };
 
-const FILTERS = ["nouveaux", "particuliers", "entreprises", "clients", "suspendus"] as const;
+const FILTERS = ["nouveaux", "particuliers", "entreprises", "clients", "suspendus", "pieces"] as const;
 type Filter = (typeof FILTERS)[number];
+
+/** Pièce d'identité demandée pour envoyer (migration 20261212000003). */
+const ID_PILL: Record<SenderIdState, { tone: Tone; label: string }> = {
+  none: { tone: "blue", label: "Pas de pièce" },
+  to_check: { tone: "amber", label: "Pièce à vérifier" },
+  verified: { tone: "emerald", label: "Pièce vérifiée" },
+  rejected: { tone: "rose", label: "Pièce refusée" },
+};
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -105,6 +123,7 @@ export default async function LogisticSendersPage({
     entreprises: (s) => s.kind === "business",
     clients: (s) => statsOf(s.id).paid > 0,
     suspendus: (s) => s.is_suspended,
+    pieces: (s) => senderIdState(s) === "to_check",
   };
   const count = (f: Filter) => senders.filter(matches[f]).length;
   const shown = filter ? senders.filter(matches[filter]) : senders;
@@ -120,6 +139,13 @@ export default async function LogisticSendersPage({
     .slice(0, 10);
 
   const base = "/admin/logistic/expediteurs";
+
+  // Pièces d'identité envoyées, pas encore regardées (les plus anciennes d'abord).
+  const toCheck = senders
+    .filter((s) => senderIdState(s) === "to_check")
+    .sort((a, b) => (a.id_submitted_at ?? "").localeCompare(b.id_submitted_at ?? ""))
+    .slice(0, 20);
+  const idPhotos = await signSenderIdPhotos(toCheck);
 
   return (
     <AdminPage
@@ -167,6 +193,46 @@ export default async function LogisticSendersPage({
           highlight
         />
       </div>
+
+      <SectionHeader title="Pièces d'identité à vérifier" count={count("pieces")} tone="amber" />
+      <p className="text-muted-foreground -mt-1 mb-3 text-sm">
+        Demandées au client avant son envoi pour protéger les livreurs (réglage dans Réglages → État de
+        l&apos;app). Le client peut envoyer dès que ses photos sont là ; si elles ne vont pas, refusez avec un
+        motif : il est bloqué jusqu&apos;à ce qu&apos;il en envoie de nouvelles. Photos privées, liens valables 10
+        minutes.
+      </p>
+      {toCheck.length === 0 ? (
+        <div className="mb-8">
+          <EmptyState>Aucune pièce à vérifier.</EmptyState>
+        </div>
+      ) : (
+        <div className="bg-card mb-8 divide-y overflow-hidden rounded-2xl border">
+          {toCheck.map((s) => {
+            const p = idPhotos.get(s.id);
+            return (
+              <div key={s.id} className="flex flex-col gap-3 p-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <PersonAvatar name={s.display_name} photo={photos.get(s.id)} tone={toneOf(s)} />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate font-semibold">{s.display_name}</p>
+                    <p className="text-muted-foreground text-xs" suppressHydrationWarning>
+                      {s.phone}
+                      {s.phone_confirmed_at ? " · numéro confirmé" : ""}
+                      {s.id_submitted_at ? ` · envoyée ${formatTimeAgo(s.id_submitted_at)}` : ""}
+                    </p>
+                  </div>
+                  <SenderIdReview id={s.id} name={s.display_name} />
+                </div>
+                <div className="grid max-w-xl grid-cols-3 gap-3">
+                  <IdPhoto label="Recto" url={p?.front ?? null} />
+                  <IdPhoto label="Verso (facultatif)" url={p?.back ?? null} />
+                  <IdPhoto label="Selfie avec la pièce" url={p?.selfie ?? null} />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
 
       <SectionHeader title="Meilleurs clients" count={top.length} tone="amber" />
       <p className="text-muted-foreground -mt-1 mb-3 text-sm">
@@ -225,6 +291,7 @@ export default async function LogisticSendersPage({
           { value: "entreprises", label: "Entreprises", count: count("entreprises") },
           { value: "clients", label: "Ont payé", count: count("clients") },
           { value: "suspendus", label: "Suspendus", count: count("suspendus") },
+          { value: "pieces", label: "Pièce à vérifier", count: count("pieces") },
         ]}
       />
       {shown.length === 0 ? (
@@ -261,6 +328,9 @@ export default async function LogisticSendersPage({
                     {s.is_suspended && (
                       <Badge className="border-transparent bg-rose-500 text-white">Suspendu</Badge>
                     )}
+                    <Pill tone={ID_PILL[senderIdState(s)].tone} icon={IdCard}>
+                      {ID_PILL[senderIdState(s)].label}
+                    </Pill>
                   </p>
                   <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                     <span className="inline-flex items-center gap-1">
@@ -276,6 +346,11 @@ export default async function LogisticSendersPage({
                       inscrit {formatTimeAgo(s.created_at)}
                     </span>
                   </p>
+                  {s.id_rejected_reason && (
+                    <p className="mt-2 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-700 dark:text-rose-400">
+                      Pièce refusée : {s.id_rejected_reason}
+                    </p>
+                  )}
                   {s.suspension_note && (
                     <p className="mt-2 rounded-lg bg-rose-500/10 px-2.5 py-1.5 text-xs text-rose-700 dark:text-rose-400">
                       Motif : {s.suspension_note}
@@ -306,5 +381,24 @@ export default async function LogisticSendersPage({
         </div>
       )}
     </AdminPage>
+  );
+}
+
+function IdPhoto({ label, url }: { label: string; url: string | null }) {
+  return (
+    <figure>
+      {url ? (
+        <a href={url} target="_blank" rel="noreferrer" className="block">
+          {/* Lien signé temporaire : pas d'optimisation next/image. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={url} alt={`Pièce d'identité · ${label}`} className="bg-muted aspect-[1.6] w-full rounded-lg border object-cover" />
+        </a>
+      ) : (
+        <div className="bg-muted text-muted-foreground flex aspect-[1.6] w-full flex-col items-center justify-center gap-1 rounded-lg border text-xs">
+          <ImageOff className="size-5" /> Non fournie
+        </div>
+      )}
+      <figcaption className="text-muted-foreground mt-1 text-xs">{label}</figcaption>
+    </figure>
   );
 }

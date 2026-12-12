@@ -40,6 +40,8 @@ export type AppSettings = {
   pause_message_fr: string | null;
   pause_message_it: string | null;
   courier_signups_open: boolean;
+  /** Pièce d'identité + numéro confirmé exigés pour envoyer (migration 20261212000003). */
+  sender_id_required?: boolean;
   /** Jours entre la livraison et le versement au livreur (migration 20261126000004). */
   payout_delay_days: number;
   updated_at: string;

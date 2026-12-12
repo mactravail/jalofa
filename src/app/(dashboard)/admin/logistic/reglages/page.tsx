@@ -43,6 +43,7 @@ const DEMO_SETTINGS: AppSettings = {
   pause_message_fr: "Les envois reprennent lundi. Merci de votre patience.",
   pause_message_it: "Le spedizioni riprendono lunedì. Grazie per la pazienza.",
   courier_signups_open: true,
+  sender_id_required: false,
   payout_delay_days: 3,
   updated_at: "2026-11-26T10:00:00Z",
 };
@@ -95,6 +96,7 @@ const LABELS: Record<string, string> = {
   pause_message_fr: "Message de pause (FR)",
   pause_message_it: "Message de pause (IT)",
   courier_signups_open: "Inscriptions livreurs ouvertes",
+  sender_id_required: "Pièce d'identité exigée pour envoyer",
 };
 
 function show(v: unknown) {
