@@ -166,7 +166,7 @@
     {
       "title_fr": "Votre compte",
       "title": "Your account",
-      "body": "You are responsible for the shipments made from your account."
+      "body": "You sign up with accurate information. Before a shipment, Jalofa may ask for your ID (valid ID card or passport: front, back if there is one, and a selfie holding it next to your face) and for you to confirm your phone number, to protect couriers. Without them, the shipment is not possible. If the photos do not identify you, Jalofa rejects them and you add new ones. By adding them, you agree that Jalofa processes this data to verify your identity. You are responsible for the shipments made from your account; Jalofa may suspend an account in case of abuse."
     },
     {
       "title_fr": "Les envois",
@@ -257,17 +257,17 @@
     {
       "title_fr": "Ce que nous collectons",
       "title": "What we collect",
-      "body": "Your name, phone and address (payment is handled by a provider, without storing any card number), as well as your recipients’ information (name, phone, address, zone)."
+      "body": "Your name, phone and address (payment is handled by a provider, without storing any card number), your recipients’ information (name, phone, address, zone) and, when Jalofa asks for it before a shipment, photos of your ID (front, back if there is one, and a selfie holding it)."
     },
     {
       "title_fr": "Pourquoi",
       "title": "Why",
-      "body": "To find a courier, tell them where to pick up and deliver the parcel, and let you track your shipments."
+      "body": "To find a courier, tell them where to pick up and deliver the parcel, and let you track your shipments. Your ID and confirmed number protect couriers: we know who sends each parcel."
     },
     {
       "title_fr": "Qui voit ces informations",
       "title": "Who sees this information",
-      "body": "The recipient’s details are only shown to the courier who accepted the job, to carry out the delivery. You only see your own requests."
+      "body": "The recipient’s details are only shown to the courier who accepted the job, to carry out the delivery. You only see your own requests. Photos of your ID stay private: only the Jalofa team sees them, never the courier."
     },
     {
       "title_fr": "Sécurité",
