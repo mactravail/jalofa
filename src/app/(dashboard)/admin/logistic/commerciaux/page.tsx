@@ -6,7 +6,7 @@ import { EmptyState, SectionHeader } from "@/components/admin/logistic/parts";
 import { AddCommercialForm, CommercialActiveButton } from "@/components/admin/logistic/commercials";
 import { ReviewList } from "@/components/admin/logistic/commercial-reviews";
 import { listCommercials, listReviewsToCheck } from "@/lib/commercial/admin-data";
-import { shortDate } from "@/lib/commercial/format";
+import { COMMERCIAL_KIND_LABELS, shortDate } from "@/lib/commercial/format";
 
 // Commerciaux Jalofa Moov (migration 20261209000001 du projet Logistic) :
 // payés seulement sur les courses de leurs filleuls, les avis Store vérifiés
@@ -27,7 +27,7 @@ export default async function CommercialsAdminPage() {
         <SlidersHorizontal className="size-5 text-orange-600" />
         <span className="min-w-0 flex-1">
           <span className="block font-medium">Règles de rémunération</span>
-          <span className="text-muted-foreground block text-sm">Taux, durées, primes, avis et palier : à régler ici.</span>
+          <span className="text-muted-foreground block text-sm">Terrain et télétravail : taux, durées, primes, avis et palier.</span>
         </span>
         <ChevronRight className="text-muted-foreground size-4" />
       </Link>
@@ -36,7 +36,9 @@ export default async function CommercialsAdminPage() {
         <section>
           <SectionHeader title="Ajouter un commercial" />
           <p className="text-muted-foreground mb-3 text-sm">
-            La personne crée d&apos;abord son compte dans l&apos;app, puis vous saisissez son e-mail. Son code de parrainage devient son code de commercial ; elle se connecte sur jalofa.com avec le même e-mail et mot de passe.
+            La personne crée d&apos;abord son compte dans l&apos;app, puis vous saisissez son e-mail et choisissez son type :
+            terrain (accompagne chaque inscrit en direct) ou télétravail. Chaque type a ses règles. Son code de parrainage
+            devient son code de commercial ; elle se connecte sur jalofa.com avec le même e-mail et mot de passe.
           </p>
           <AddCommercialForm />
         </section>
@@ -57,6 +59,9 @@ export default async function CommercialsAdminPage() {
                   <Link href={`/admin/logistic/commerciaux/${c.user_id}`} className="group min-w-0 flex-1">
                     <p className="flex items-center gap-2 font-medium">
                       {c.display_name}
+                      <span className={c.kind === "field" ? "rounded-full bg-orange-500/15 px-2 py-0.5 text-xs text-orange-700 dark:text-orange-300" : "rounded-full border px-2 py-0.5 text-xs text-muted-foreground"}>
+                        {COMMERCIAL_KIND_LABELS[c.kind ?? "remote"]}
+                      </span>
                       {!c.is_active && <span className="bg-muted text-muted-foreground rounded-full px-2 py-0.5 text-xs">désactivé</span>}
                       <ChevronRight className="text-muted-foreground size-4 transition-transform group-hover:translate-x-0.5" />
                     </p>

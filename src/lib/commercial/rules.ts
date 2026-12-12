@@ -17,6 +17,7 @@
 
 import type {
   BonusState,
+  CommercialKind,
   CommercialSource,
   DashboardSummary,
   Earning,
@@ -32,7 +33,7 @@ import type {
   Transaction,
 } from "./types.ts";
 
-/** Règles d'origine (première version en base). */
+/** Règles d'origine des commerciaux en télétravail (première version en base). */
 export const DEFAULT_RULES: RuleSet = {
   effectiveFrom: "2000-01-01T00:00:00.000Z",
   profiles: {
@@ -45,6 +46,39 @@ export const DEFAULT_RULES: RuleSet = {
   tierThreshold: 20,
   tierBonusFcfa: 15000,
 };
+
+/**
+ * Règles d'origine des commerciaux de terrain (document « Présentation JALOFA
+ * Moov ») : 2 000 F de prime après 3 livraisons (chauffeur, vendeur) ou 1 colis
+ * livré (GP), 2 % pendant 3 mois ; client 1,5 % pendant 3 mois.
+ */
+export const DEFAULT_FIELD_RULES: RuleSet = {
+  effectiveFrom: "2000-01-01T00:00:00.000Z",
+  profiles: {
+    vendor: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 2000, activationCourses: 3 },
+    courier: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 2000, activationCourses: 3 },
+    gp: { ratePercent: 2, windowMonths: 3, activationBonusFcfa: 2000, activationCourses: 1 },
+    client: { ratePercent: 1.5, windowMonths: 3, activationBonusFcfa: 0, activationCourses: 1 },
+  },
+  reviewBonusFcfa: 100,
+  tierThreshold: 20,
+  tierBonusFcfa: 15000,
+};
+
+export function defaultRules(kind: CommercialKind | undefined): RuleSet {
+  return kind === "field" ? DEFAULT_FIELD_RULES : DEFAULT_RULES;
+}
+
+/** Courses livrées qui débloquent la prime d'un profil (au moins 1). */
+export function activationCoursesOf(rule: { activationCourses?: number }): number {
+  return Math.max(1, Math.floor(rule.activationCourses ?? 1));
+}
+
+/** « 1re course livrée » / « 3 courses livrées ». */
+export function activationCondition(rule: { activationCourses?: number }): string {
+  const n = activationCoursesOf(rule);
+  return n === 1 ? "1re course livrée" : `${n} courses livrées`;
+}
 
 /** Un inscrit sans course est « en suivi » pendant ses 2 premières semaines. */
 export const FOLLOW_UP_DAYS = 14;
@@ -167,20 +201,31 @@ export function computeEarnings(source: CommercialSource, now: Date): Earning[] 
     const txs = txMap.get(ref.id) ?? [];
     const windowEnd = Date.parse(addMonths(ref.signedUpAt, rule.windowMonths));
 
-    // Prime d'activation : 1re course réelle (non annulée).
+    // Prime d'activation : N courses livrées (1 en télétravail ; 3 pour un
+    // chauffeur ou un vendeur suivi sur le terrain). Montrée en attente dès la
+    // 1re course réelle (non annulée).
     const first = txs.find((t) => t.status !== "cancelled");
     if (rule.activationBonusFcfa > 0 && first) {
-      const done = first.status === "delivered";
+      const needed = activationCoursesOf(rule);
+      const delivered = txs
+        .filter((t) => t.status === "delivered" && t.deliveredAt)
+        .sort(byDate((t) => t.deliveredAt!));
+      const done = delivered.length >= needed;
+      const last = done ? delivered[needed - 1] : undefined;
       earnings.push({
         id: `act-${ref.id}`,
         kind: "activation",
         referralId: ref.id,
         label: `Prime d'activation · ${ref.name}`,
         detail: done
-          ? `1re course livrée (${first.route})`
-          : `1re course en cours (${first.route}) : validée quand le code secret est saisi`,
+          ? needed === 1
+            ? `1re course livrée (${last!.route})`
+            : `${needed} courses livrées (la dernière : ${last!.route})`
+          : needed === 1
+            ? `1re course en cours (${first.route}) : validée quand le code secret est saisi`
+            : `${delivered.length} course${delivered.length > 1 ? "s" : ""} livrée${delivered.length > 1 ? "s" : ""} sur ${needed} : validée à la ${needed}e`,
         occurredAt: first.paidAt,
-        validatedAt: done ? first.deliveredAt : undefined,
+        validatedAt: done ? last!.deliveredAt : undefined,
         amountFcfa: rule.activationBonusFcfa,
         status: done ? "validated" : "pending",
       });
@@ -326,7 +371,13 @@ export function referralRows(source: CommercialSource, earnings: Earning[], now:
       } else {
         const act = mine.find((e) => e.kind === "activation");
         const amountFcfa = rule.activationBonusFcfa;
-        bonus = !act ? { kind: "locked", amountFcfa } : act.status === "pending" ? { kind: "pending", amountFcfa } : { kind: "unlocked", amountFcfa };
+        const needed = activationCoursesOf(rule);
+        const delivered = Math.min(needed, txs.filter((t) => t.status === "delivered").length);
+        bonus = !act
+          ? { kind: "locked", amountFcfa, delivered, needed }
+          : act.status === "pending"
+            ? { kind: "pending", amountFcfa, delivered, needed }
+            : { kind: "unlocked", amountFcfa };
       }
 
       const com = mine.filter((e) => e.kind === "commission");

@@ -12,6 +12,10 @@
 /** Profil du filleul. */
 export type ReferralProfile = "vendor" | "courier" | "gp" | "client";
 
+/** Type de commercial : terrain (accompagne en direct) ou télétravail. Chaque
+ *  type a ses propres règles de rémunération. */
+export type CommercialKind = "remote" | "field";
+
 /** Course / expédition liée à un filleul (il l'a envoyée ou portée). */
 export type TransactionStatus =
   | "in_progress" // payée par le client, livraison pas encore validée (code secret)
@@ -31,6 +35,8 @@ export interface Commercial {
   /** Code de parrainage : 6 caractères A-Z et 2-9, comme l'app. */
   code: string;
   city: string;
+  /** Absent avant la migration 20261212000001 = télétravail. */
+  kind?: CommercialKind;
 }
 
 export interface Referral {
@@ -89,6 +95,8 @@ export interface ProfileRule {
   ratePercent: number;
   windowMonths: number;
   activationBonusFcfa: number;
+  /** Courses livrées qu'il faut pour débloquer la prime (1 si absent). */
+  activationCourses?: number;
 }
 
 /**
@@ -147,8 +155,8 @@ export type ReferralState = "registered" | "pending" | "active";
 export type FollowUp = "week-1" | "week-2" | "relaunch" | null;
 export type BonusState =
   | { kind: "unlocked"; amountFcfa: number }
-  | { kind: "pending"; amountFcfa: number }
-  | { kind: "locked"; amountFcfa: number }
+  | { kind: "pending"; amountFcfa: number; delivered: number; needed: number }
+  | { kind: "locked"; amountFcfa: number; delivered: number; needed: number }
   | { kind: "review"; status: ReviewStatus | null };
 
 export interface ReferralRow {

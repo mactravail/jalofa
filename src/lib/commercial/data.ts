@@ -5,14 +5,17 @@ import { redirect } from "next/navigation";
 import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { MOCK_NOW, MOCK_SOURCE } from "./mock-data.ts";
-import { DEFAULT_RULES } from "./rules.ts";
+import { defaultRules } from "./rules.ts";
 import type { CommercialSource } from "./types.ts";
 
-/** Avant la migration 20261209000003, la base ne renvoie ni règles ni taux Jalofa. */
+/** Avant la migration 20261209000003, la base ne renvoie ni règles ni taux Jalofa ;
+ *  avant 20261212000001, ni le type du commercial (= télétravail). */
 export function withDefaults(source: CommercialSource): CommercialSource {
+  const kind = source.commercial?.kind ?? "remote";
   return {
     ...source,
-    rules: source.rules?.length ? source.rules : [DEFAULT_RULES],
+    commercial: { ...source.commercial, kind },
+    rules: source.rules?.length ? source.rules : [defaultRules(kind)],
     jalofaPercent: Number(source.jalofaPercent ?? 10),
   };
 }

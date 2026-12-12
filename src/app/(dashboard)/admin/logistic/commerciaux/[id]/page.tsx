@@ -4,10 +4,10 @@ import { ArrowLeft } from "lucide-react";
 
 import { AdminPage } from "@/components/admin/admin-page";
 import { EmptyState, SectionHeader } from "@/components/admin/logistic/parts";
-import { CommercialActiveButton, RecordPayoutForm } from "@/components/admin/logistic/commercials";
+import { CommercialActiveButton, CommercialKindButton, RecordPayoutForm } from "@/components/admin/logistic/commercials";
 import { ReviewList } from "@/components/admin/logistic/commercial-reviews";
 import { getCommercialForAdmin, listCommercials, listReviewsToCheck } from "@/lib/commercial/admin-data";
-import { PAYOUT_METHOD_LABELS, PROFILE_LABELS, fcfa, shortDate } from "@/lib/commercial/format";
+import { COMMERCIAL_KIND_LABELS, PAYOUT_METHOD_LABELS, PROFILE_LABELS, fcfa, shortDate } from "@/lib/commercial/format";
 import { ENDING_SOON_DAYS, computeEarnings, payoutRows, periodRange, referralRows, summarize } from "@/lib/commercial/rules";
 
 const STATE = { active: "Actif", pending: "En validation", registered: "Inscrit, pas actif" } as const;
@@ -61,12 +61,19 @@ export default async function CommercialAdminDetailPage({ params }: { params: Pr
   ];
 
   return (
-    <AdminPage title={source.commercial.name} subtitle={`Commercial · code ${source.commercial.code}`}>
+    <AdminPage title={source.commercial.name} subtitle={`Commercial ${COMMERCIAL_KIND_LABELS[source.commercial.kind ?? "remote"].toLowerCase()} · code ${source.commercial.code}`}>
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <Link href="/admin/logistic/commerciaux" className="text-muted-foreground hover:text-foreground flex items-center gap-1 text-sm">
           <ArrowLeft className="size-4" /> Tous les commerciaux
         </Link>
-        {row && <CommercialActiveButton id={id} name={row.display_name} active={row.is_active} />}
+        {row && (
+          <div className="flex flex-wrap gap-2">
+            {source.payouts.length === 0 && (
+              <CommercialKindButton id={id} name={row.display_name} active={row.is_active} kind={source.commercial.kind ?? "remote"} />
+            )}
+            <CommercialActiveButton id={id} name={row.display_name} active={row.is_active} />
+          </div>
+        )}
       </div>
 
       <div className="space-y-8">

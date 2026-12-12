@@ -115,7 +115,7 @@ sandaga.forEach((name, i) => {
 });
 
 export const MOCK_SOURCE: CommercialSource = {
-  commercial: { id: "c01", name: "Aminata Diop", code: "AMI7K2", city: "Dakar" },
+  commercial: { id: "c01", name: "Aminata Diop", code: "AMI7K2", city: "Dakar", kind: "remote" },
   rules: [DEFAULT_RULES],
   jalofaPercent: 10,
   referrals,

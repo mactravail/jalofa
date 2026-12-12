@@ -23,9 +23,10 @@ import {
   checkCommercialReview,
   recordCommercialPayout,
   setCommercialActive,
+  setCommercialKind,
 } from "@/lib/actions/commercial-admin";
-import { PAYOUT_METHOD_LABELS, fcfa } from "@/lib/commercial/format";
-import type { PayoutMethod } from "@/lib/commercial/types";
+import { COMMERCIAL_KIND_LABELS, PAYOUT_METHOD_LABELS, fcfa } from "@/lib/commercial/format";
+import type { CommercialKind, PayoutMethod } from "@/lib/commercial/types";
 
 function useRun() {
   const router = useRouter();
@@ -48,12 +49,14 @@ export function AddCommercialForm() {
   const { pending, run } = useRun();
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [kind, setKind] = useState<CommercialKind | "">("");
   return (
     <form
-      className="bg-card grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+      className="bg-card grid gap-3 rounded-xl border p-4 sm:grid-cols-[1fr_1fr_auto_auto] sm:items-end"
       onSubmit={(e) => {
         e.preventDefault();
-        run(() => addCommercial(email, name), "Commercial ajouté.", () => {
+        if (!kind) return;
+        run(() => addCommercial(email, name, kind), "Commercial ajouté.", () => {
           setEmail("");
           setName("");
         });
@@ -67,7 +70,15 @@ export function AddCommercialForm() {
         <Label htmlFor="com-name">Nom affiché (facultatif)</Label>
         <Input id="com-name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Nom du compte par défaut" maxLength={80} />
       </div>
-      <Button type="submit" disabled={pending || !email.includes("@")}>
+      <div className="grid gap-1.5">
+        <Label htmlFor="com-kind">Type</Label>
+        <select id="com-kind" className={field} value={kind} onChange={(e) => setKind(e.target.value as CommercialKind)} required>
+          <option value="" disabled>Choisir…</option>
+          <option value="field">{COMMERCIAL_KIND_LABELS.field}</option>
+          <option value="remote">{COMMERCIAL_KIND_LABELS.remote}</option>
+        </select>
+      </div>
+      <Button type="submit" disabled={pending || !email.includes("@") || !kind}>
         {pending ? <Loader2 className="animate-spin" /> : <UserPlus />} Ajouter
       </Button>
     </form>
@@ -88,6 +99,26 @@ export function CommercialActiveButton({ id, name, active }: { id: string; name:
     >
       {pending && <Loader2 className="animate-spin" />}
       {active ? "Désactiver" : "Réactiver"}
+    </Button>
+  );
+}
+
+/** Passer un commercial de télétravail à terrain (ou l'inverse), tant qu'il n'a jamais été payé. */
+export function CommercialKindButton({ id, name, active, kind }: { id: string; name: string; active: boolean; kind: CommercialKind }) {
+  const { pending, run } = useRun();
+  const next: CommercialKind = kind === "field" ? "remote" : "field";
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={pending}
+      onClick={() => {
+        if (window.confirm(`Passer ${name} en ${COMMERCIAL_KIND_LABELS[next].toLowerCase()} ? Tous ses gains seront calculés avec les règles ${COMMERCIAL_KIND_LABELS[next].toLowerCase()}. Impossible après un premier versement.`))
+          run(() => setCommercialKind(id, name, active, next), "Mis à jour.");
+      }}
+    >
+      {pending && <Loader2 className="animate-spin" />}
+      Passer en {COMMERCIAL_KIND_LABELS[next].toLowerCase()}
     </Button>
   );
 }

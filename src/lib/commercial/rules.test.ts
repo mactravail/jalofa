@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 
 import { MOCK_NOW, MOCK_SOURCE } from "./mock-data.ts";
 import {
+  DEFAULT_FIELD_RULES,
   DEFAULT_RULES,
   addMonths,
   commissionFor,
@@ -106,5 +107,41 @@ describe("règles réglables dans l'admin", () => {
     assert.equal(row("r12").coursesAfterWindow, 1); // Serigne Diop, période finie le 01/11
     assert.ok(row("r12").daysLeft < 0);
     assert.equal(e2.some((x) => x.id === "com-t071"), false);
+  });
+});
+
+describe("commercial de terrain", () => {
+  // Mêmes filleuls, mais suivis par un commercial de terrain.
+  const source = { ...MOCK_SOURCE, commercial: { ...MOCK_SOURCE.commercial, kind: "field" as const }, rules: [DEFAULT_FIELD_RULES] };
+  const e3 = computeEarnings(source, MOCK_NOW);
+  const rows = referralRows(source, e3, MOCK_NOW);
+  const act = (id: string) => e3.find((x) => x.id === `act-${id}`)!;
+
+  it("vendeur : 2 000 F validés à la 3e livraison, pas à la 1re", () => {
+    const e = act("r01"); // Sokhna Couture : livrées le 06/10, le 21/10, le 15/11
+    assert.equal(e.amountFcfa, 2000);
+    assert.equal(e.validatedAt, "2026-11-15T11:00:00.000Z");
+  });
+  it("une course annulée ne compte pas parmi les 3", () => {
+    const e = act("r02"); // Moussa : livrée, livrée, annulée, livrée le 02/12
+    assert.equal(e.validatedAt, "2026-12-02T11:00:00.000Z");
+  });
+  it("moins de 3 livraisons : prime en attente, avec la progression", () => {
+    const pending = rows.find((r) => r.bonus.kind === "pending" && r.referral.profile !== "gp");
+    assert.ok(pending, "un filleul vendeur ou livreur avec moins de 3 courses livrées");
+    if (pending.bonus.kind === "pending") {
+      assert.equal(pending.bonus.needed, 3);
+      assert.ok(pending.bonus.delivered < 3);
+    }
+  });
+  it("GP : 2 000 F dès le 1er colis livré", () => {
+    const gp = e3.filter((x) => x.kind === "activation" && rows.find((r) => r.referral.id === x.referralId)?.referral.profile === "gp" && x.status !== "pending");
+    assert.ok(gp.length > 0);
+    assert.ok(gp.every((x) => x.amountFcfa === 2000));
+  });
+  it("client : 1,5 % pendant 3 mois (télétravail : 2 mois)", () => {
+    const r04 = rows.find((r) => r.referral.id === "r04")!;
+    assert.equal(r04.rule.windowMonths, 3);
+    assert.equal(r04.commissionEndsAt.slice(0, 10), "2027-02-02");
   });
 });

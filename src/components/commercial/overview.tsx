@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronRight, MessageCircle, Phone } from "lucide-react";
 import type { DashboardSummary, PayoutRow, ReferralRow } from "@/lib/commercial/types";
 import { PROFILE_LABELS, fcfa, monthName } from "@/lib/commercial/format";
-import { commissionFor } from "@/lib/commercial/rules";
+import { activationCondition, commissionFor } from "@/lib/commercial/rules";
 import type { ReferralProfile, RuleSet } from "@/lib/commercial/types";
 import { cn } from "@/lib/utils";
 import type { Tab } from "./commercial-app";
@@ -161,8 +161,17 @@ export function Overview({
               <Example rules={s.rules} jalofaPercent={s.jalofaPercent} />
             </Rule>
             <Rule title="Prime d'activation">
-              {fcfa(s.rules.profiles.vendor.activationBonusFcfa)} par vendeur, {fcfa(s.rules.profiles.courier.activationBonusFcfa)} par livreur,{" "}
-              {fcfa(s.rules.profiles.gp.activationBonusFcfa)} par GP, une seule fois, quand sa 1re course est livrée (code secret saisi).
+              <ul className="space-y-1">
+                {(["vendor", "courier", "gp"] as const).map((p) => (
+                  <li key={p} className="flex justify-between gap-3">
+                    <span>{PROFILE_LABELS[p]}</span>
+                    <span className="text-right tabular-nums text-[#141414]">
+                      {fcfa(s.rules.profiles[p].activationBonusFcfa)} · {activationCondition(s.rules.profiles[p])}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-2">Une seule fois par filleul, quand ses courses sont livrées (code secret saisi).</p>
             </Rule>
             <Rule title="Avis Store">{fcfa(s.rules.reviewBonusFcfa)} par avis d&apos;un ami publié sur Google Play ou l&apos;App Store, après vérification de la preuve.</Rule>
             <Rule title="Palier du mois">{fcfa(s.tier.bonusFcfa)} en plus si {s.tier.threshold} filleuls font leur 1re course dans le mois.</Rule>

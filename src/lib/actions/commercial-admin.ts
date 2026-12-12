@@ -7,8 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import type { ActionResult } from "@/lib/actions/logistic";
 import { findUserByEmail, getCommercialForAdmin } from "@/lib/commercial/admin-data";
 import { computeEarnings } from "@/lib/commercial/rules";
-import { fcfa } from "@/lib/commercial/format";
-import type { PayoutMethod } from "@/lib/commercial/types";
+import { COMMERCIAL_KIND_LABELS, fcfa } from "@/lib/commercial/format";
+import type { CommercialKind, PayoutMethod } from "@/lib/commercial/types";
 
 /**
  * Actions de l'admin « Commerciaux ». Elles appellent les fonctions
@@ -32,15 +32,25 @@ function done(error: { message: string } | null, message?: string, extra: string
   return { ok: true, message };
 }
 
-/** Déclare commercial le compte qui a cet e-mail (compte de l'app ou du site). */
-export async function addCommercial(email: string, name: string): Promise<ActionResult> {
+const KINDS: CommercialKind[] = ["field", "remote"];
+
+/** Déclare commercial (terrain ou télétravail) le compte qui a cet e-mail. */
+export async function addCommercial(email: string, name: string, kind: CommercialKind): Promise<ActionResult> {
+  if (!KINDS.includes(kind)) return { ok: false, error: "Choisissez terrain ou télétravail." };
   const clean = email.trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) return { ok: false, error: "Adresse e-mail invalide." };
   const user = await findUserByEmail(clean);
   if (!user) return { ok: false, error: "Aucun compte avec cet e-mail. La personne doit d'abord créer son compte dans l'app." };
   const display = name.trim() || user.name?.trim() || clean.split("@")[0];
-  const { data, error } = await rpc("logistic_admin_set_commercial", { p_user: user.id, p_name: display, p_active: true });
-  return done(error, `${display} est commercial. Son code : ${data as string}`);
+  const { data, error } = await rpc("logistic_admin_set_commercial", { p_user: user.id, p_name: display, p_active: true, p_kind: kind });
+  return done(error, `${display} est commercial (${COMMERCIAL_KIND_LABELS[kind].toLowerCase()}). Son code : ${data as string}`);
+}
+
+/** Change le type d'un commercial (refusé par la base après un premier versement). */
+export async function setCommercialKind(id: string, name: string, active: boolean, kind: CommercialKind): Promise<ActionResult> {
+  if (!KINDS.includes(kind)) return { ok: false, error: "Type inconnu." };
+  const { error } = await rpc("logistic_admin_set_commercial", { p_user: id, p_name: name, p_active: active, p_kind: kind });
+  return done(error, `Commercial passé en ${COMMERCIAL_KIND_LABELS[kind].toLowerCase()}.`, [`${ROOT}/${id}`]);
 }
 
 export async function setCommercialActive(id: string, name: string, active: boolean): Promise<ActionResult> {
@@ -93,19 +103,26 @@ export async function recordCommercialPayout(
 }
 
 export type RulesInput = Record<
-  | "vendor_rate" | "vendor_months" | "vendor_bonus"
-  | "courier_rate" | "courier_months" | "courier_bonus"
-  | "gp_rate" | "gp_months" | "gp_bonus"
+  | "vendor_rate" | "vendor_months" | "vendor_bonus" | "vendor_activation_courses"
+  | "courier_rate" | "courier_months" | "courier_bonus" | "courier_activation_courses"
+  | "gp_rate" | "gp_months" | "gp_bonus" | "gp_activation_courses"
   | "client_rate" | "client_months" | "client_bonus"
   | "review_bonus" | "tier_threshold" | "tier_bonus",
   number
 >;
 
-/** Nouvelle version des règles : vaut pour les filleuls inscrits à partir de maintenant. */
-export async function saveCommercialRules(values: RulesInput): Promise<ActionResult> {
+/** Nouvelle version des règles d'un type : vaut pour les filleuls inscrits à partir de maintenant. */
+export async function saveCommercialRules(kind: CommercialKind, values: RulesInput): Promise<ActionResult> {
+  if (!KINDS.includes(kind)) return { ok: false, error: "Type inconnu." };
   for (const [k, v] of Object.entries(values)) {
     if (!Number.isFinite(v) || v < 0) return { ok: false, error: `Valeur invalide : ${k}` };
+    if (k.endsWith("_activation_courses") && (!Number.isInteger(v) || v < 1 || v > 20))
+      return { ok: false, error: "Courses pour la prime : de 1 à 20." };
   }
-  const { error } = await rpc("logistic_admin_save_commercial_rules", { p: values });
-  return done(error, "Règles enregistrées : elles valent pour les nouveaux filleuls.", [`${ROOT}/regles`]);
+  const { error } = await rpc("logistic_admin_save_commercial_rules", { p: { ...values, kind } });
+  return done(
+    error,
+    `Règles ${COMMERCIAL_KIND_LABELS[kind].toLowerCase()} enregistrées : elles valent pour les nouveaux filleuls.`,
+    [`${ROOT}/regles`],
+  );
 }

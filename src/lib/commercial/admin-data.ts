@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { logisticAdminDb as db, logisticRows as rows } from "@/lib/logistic/data";
 import { withDefaults } from "./data.ts";
-import type { CommercialSource, RuleSet } from "./types.ts";
+import type { CommercialKind, CommercialSource, RuleSet } from "./types.ts";
 
 /**
  * Lectures de l'admin « Commerciaux » (migration 20261209000001 du projet
@@ -33,6 +33,8 @@ export type CommercialListRow = {
   /** Filleuls dont la période de commission finit dans 14 jours / est finie. */
   ending_soon: number;
   ended: number;
+  /** Absent avant la migration 20261212000001 = télétravail. */
+  kind?: CommercialKind;
   email?: string | null;
 };
 
@@ -130,12 +132,13 @@ export async function findUserByEmail(email: string): Promise<{ id: string; name
   return row ? { id: row.user_id, name: row.name } : null;
 }
 
-/** Versions des règles (la dernière = en vigueur) et commission de Jalofa. */
-export async function getCommercialRules(): Promise<{ versions: RuleSet[]; jalofaPercent: number } | null> {
+/** Versions des règles de chaque type (la dernière = en vigueur) et commission de Jalofa. */
+export async function getCommercialRules(): Promise<{ byKind: Record<CommercialKind, RuleSet[]>; jalofaPercent: number } | null> {
   const { data, error } = await rpc("logistic_admin_commercial_rules");
   if (error || !data) {
     if (error) console.error("[commercial] règles", error.message);
     return null;
   }
-  return data as { versions: RuleSet[]; jalofaPercent: number };
+  const d = data as { versions: RuleSet[]; byKind?: Record<CommercialKind, RuleSet[]>; jalofaPercent: number };
+  return { byKind: d.byKind ?? { remote: d.versions, field: [] }, jalofaPercent: d.jalofaPercent };
 }

@@ -121,7 +121,7 @@ function ReferralCard({ r, reviews, isDemo, reviewBonusFcfa }: { r: ReferralRow;
       <dl className="mt-3 grid grid-cols-3 gap-2 rounded-2xl bg-[#f4f1eb] px-2 py-2.5 text-center">
         <Stat k="Courses" v={String(r.transactionCount)} />
         <Stat k="Commissions" v={fcfa(r.commissionsFcfa)} hint={r.commissionsPendingFcfa > 0 ? `+${fcfa(r.commissionsPendingFcfa)}` : undefined} />
-        <Stat k="Prime" v={bonusValue(r.bonus)} hint={bonusHint(r.bonus)} />
+        <Stat k="Prime" v={bonusValue(r.bonus, reviewBonusFcfa)} hint={bonusHint(r.bonus)} />
       </dl>
 
       <div className="mt-3 flex items-center gap-2">
@@ -152,14 +152,15 @@ function Stat({ k, v, hint }: { k: string; v: string; hint?: string }) {
   );
 }
 
-function bonusValue(b: BonusState): string {
-  if (b.kind === "review") return b.status === "verified" ? fcfa(100) : "—";
+function bonusValue(b: BonusState, reviewBonusFcfa: number): string {
+  if (b.kind === "review") return b.status === "verified" ? fcfa(reviewBonusFcfa) : "—";
   return b.kind === "unlocked" ? fcfa(b.amountFcfa) : "—";
 }
 
 function bonusHint(b: BonusState): string | undefined {
   if (b.kind === "review") return b.status === "submitted" ? "avis à vérifier" : b.status === "rejected" ? "avis refusé" : b.status ? "avis vérifié" : "pas d'avis";
-  if (b.kind === "pending") return `${fcfa(b.amountFcfa)} en attente`;
-  if (b.kind === "locked") return `${fcfa(b.amountFcfa)} à gagner`;
+  const progress = b.kind !== "unlocked" && b.needed > 1 ? ` · ${b.delivered}/${b.needed} livrées` : "";
+  if (b.kind === "pending") return `${fcfa(b.amountFcfa)} en attente${progress}`;
+  if (b.kind === "locked") return `${fcfa(b.amountFcfa)} à gagner${progress}`;
   return "débloquée";
 }

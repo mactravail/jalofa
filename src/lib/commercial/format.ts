@@ -1,4 +1,4 @@
-import type { PayoutMethod, ReferralProfile } from "./types.ts";
+import type { CommercialKind, PayoutMethod, ReferralProfile } from "./types.ts";
 
 const number = new Intl.NumberFormat("fr-FR");
 
@@ -19,6 +19,11 @@ export const PROFILE_LABELS: Record<ReferralProfile, string> = {
   courier: "Livreur / Tiak-tiak",
   gp: "GP / Voyageur",
   client: "Client / Ami",
+};
+
+export const COMMERCIAL_KIND_LABELS: Record<CommercialKind, string> = {
+  field: "Terrain",
+  remote: "Télétravail",
 };
 
 export const PAYOUT_METHOD_LABELS: Record<PayoutMethod, string> = {
