@@ -125,12 +125,11 @@ export default async function MoovPage() {
         "Descrivi il tuo oggetto con una foto, il tragitto e la data. I corrieri della zona ti propongono il loro prezzo, tu scegli.",
         "Describe your item with a photo, the route and the date. Couriers in the area offer their price, you choose.",
       ),
-      soon: true,
     },
     {
       // 14/12/2026 (propriétaire : « on peut aussi utiliser l'app pour un déménagement ») :
       // c'est l'annonce de colis (10 objets, une photo chacun, jusqu'à armoire / canapé / frigo,
-      // en ville ou entre deux villes). Donc « Bientôt », comme l'annonce.
+      // en ville ou entre deux villes). Sans « Bientôt » (propriétaire, 14/12/2026).
       id: "demenagement",
       icon: Boxes,
       title: t("Déménagement", "Trasloco", "Moving"),
@@ -139,7 +138,6 @@ export default async function MoovPage() {
         "Un monolocale, qualche mobile, degli scatoloni: pubblica un annuncio con una foto di ogni oggetto. Corrieri con un veicolo adatto ti propongono il loro prezzo, in città o da una città all'altra.",
         "A studio, a few pieces of furniture, some boxes: post a listing with a photo of each item. Couriers with a suitable vehicle offer their price, in town or between cities.",
       ),
-      soon: true,
     },
   ];
 
