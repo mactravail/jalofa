@@ -36,7 +36,8 @@ export function MainChrome({
   // L'accueil et l'inscription « porter des colis » ont leur propre en-tête et
   // pas la barre d'onglets des boutiques : l'en-tête suffit à naviguer.
   // L'accueil n'a pas de pied de page (demande du propriétaire, 28/11/2026).
-  if (pathname === "/" || pathname === "/moov/porter-des-colis") {
+  // Toutes les pages Jalofa Moov aussi (14/12/2026 : rien de Couture dans Moov).
+  if (pathname === "/" || pathname === "/moov" || pathname?.startsWith("/moov/")) {
     return (
       <>
         {header}

@@ -125,8 +125,9 @@ export default async function MoovPage() {
   // publics, objets. Seules des fonctions qui existent ; l'annonce de colis (§0.53)
   // n'est pas encore dans l'app publiée : marquée « Bientôt ».
   const soon = t("Bientôt dans l'app", "Presto nell'app", "Coming soon to the app");
-  const services: { title: string; text: string; soon?: boolean }[] = [
+  const services: { id: string; title: string; text: string; soon?: boolean }[] = [
     {
+      id: "en-ville",
       title: t("Livraison en ville", "Consegna in città", "Delivery in town"),
       text: t(
         "Un livreur à moto, en voiture ou à vélo récupère votre colis et le livre dans la ville. Il répond en 30 minutes.",
@@ -135,6 +136,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "entre-pays",
       title: t("Entre villes et pays", "Tra città e paesi", "Between cities and countries"),
       text: t(
         "Un voyageur ou un GP qui fait déjà le trajet porte votre colis : Paris ↔ Dakar, Milan → Rome, Dakar → Thiès. Prix au kilo.",
@@ -143,6 +145,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "deux-etapes",
       title: t("Jusqu'à la porte, en deux étapes", "Fino alla porta, in due tappe", "To the door, in two legs"),
       text: t(
         "Paris → Mbour : un voyageur jusqu'à Thiès, puis un livreur local jusqu'à la porte. Un seul paiement, un seul code.",
@@ -151,6 +154,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "annonce",
       title: t("Annonce de colis", "Annuncio di pacco", "Parcel listing"),
       text: t(
         "Décrivez votre objet avec une photo, le trajet et la date. Les livreurs de la zone vous proposent leur prix, vous choisissez. Même pour un meuble ou un vélo.",
@@ -163,6 +167,7 @@ export default async function MoovPage() {
 
   const senders = [
     {
+      id: "particuliers",
       who: t("Particuliers", "Privati", "Individuals"),
       what: t(
         "Un cadeau pour la famille, un objet vendu en ligne, des papiers, un petit meuble.",
@@ -171,6 +176,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "diaspora",
       who: t("Diaspora", "Diaspora", "Diaspora"),
       what: t(
         "Depuis Paris ou Milan, envoyez au pays. Ou recevez de Dakar ce qui vous manque.",
@@ -179,6 +185,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "boutiques",
       who: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers"),
       what: t(
         "Livrez vos clients sans avoir de livreur à vous. Ouvrez un compte Entreprise dans l'app.",
@@ -187,6 +194,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "e-commerce",
       who: t("E-commerce et vendeurs en ligne", "E-commerce e venditori online", "E-commerce and online sellers"),
       what: t(
         "Vous vendez sur votre site, Instagram ou WhatsApp : chaque commande trouve un livreur, en ville ou vers un autre pays.",
@@ -195,6 +203,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "ateliers",
       who: t("Ateliers et artisans", "Laboratori e artigiani", "Workshops and makers"),
       what: t(
         "Tailleurs, créateurs, traiteurs : la commande est prête, un livreur l'apporte au client.",
@@ -206,6 +215,7 @@ export default async function MoovPage() {
 
   const carriers = [
     {
+      id: "voyageurs",
       who: t("Voyageurs et GP", "Viaggiatori e GP", "Travellers and GPs"),
       what: t(
         "Vous partez avec de la place dans la valise : publiez votre trajet et votre prix au kilo.",
@@ -214,6 +224,7 @@ export default async function MoovPage() {
       ),
     },
     {
+      id: "chauffeurs",
       who: t("Chauffeurs et livreurs à moto", "Autisti e corrieri in moto", "Drivers and motorbike couriers"),
       what: t(
         "Vous roulez déjà en ville ou entre deux villes : gagnez de l'argent sur chaque course.",
@@ -339,7 +350,7 @@ export default async function MoovPage() {
           </div>
           <ol>
             {services.map((s, i) => (
-              <li key={s.title} className="grid grid-cols-[2.5rem_1fr] border-t border-[#f3eee4]/10 py-6">
+              <li key={s.title} id={s.id} className="scroll-mt-24 grid grid-cols-[2.5rem_1fr] border-t border-[#f3eee4]/10 py-6">
                 <span className="text-[13px] tabular-nums text-[#ff7d00]">{String(i + 1).padStart(2, "0")}</span>
                 <div>
                   <h3 className="text-lg font-semibold">
@@ -446,7 +457,7 @@ export default async function MoovPage() {
       </section>
 
       {/* ───────── Ce qui vous protège ───────── */}
-      <section className="border-t border-[#f3eee4]/15">
+      <section id="securite" className="scroll-mt-20 border-t border-[#f3eee4]/15">
         <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
           <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
             {t("Ce qui vous protège", "Cosa ti protegge", "What protects you")}
@@ -529,7 +540,7 @@ function AudienceList({
   children,
 }: {
   label: string;
-  items: { who: string; what: string }[];
+  items: { id: string; who: string; what: string }[];
   children?: React.ReactNode;
 }) {
   return (
@@ -537,7 +548,7 @@ function AudienceList({
       <p className="text-[13px] text-[#ff7d00]">{label}</p>
       <ul className="mt-5">
         {items.map((item) => (
-          <li key={item.who} className="border-t border-[#f3eee4]/10 py-5">
+          <li key={item.who} id={item.id} className="scroll-mt-24 border-t border-[#f3eee4]/10 py-5">
             <h3 className="text-lg font-semibold">{item.who}</h3>
             <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-[#f3eee4]/75">{item.what}</p>
           </li>

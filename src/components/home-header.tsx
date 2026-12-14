@@ -13,6 +13,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/components/i18n/locale-provider";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { HomeNav } from "@/components/moov-home/home-nav";
+import { MoovNav } from "@/components/moov-home/moov-nav";
 
 const TEXT_LINK =
   "text-sm tracking-[0.1em] whitespace-nowrap uppercase transition-opacity hover:opacity-70";
@@ -137,8 +138,11 @@ export function HeaderForRoute({
   isCommercial?: boolean;
 }) {
   const pathname = usePathname();
-  if (pathname === "/" || pathname === "/moov/porter-des-colis")
-    return <HomeNav isAuthenticated={isAuthenticated} userMenu={userMenu} isHome={pathname === "/"} isCommercial={isCommercial} />;
+  if (pathname === "/")
+    return <HomeNav isAuthenticated={isAuthenticated} userMenu={userMenu} isHome isCommercial={isCommercial} />;
+  // Pages Jalofa Moov : leur propre menu, sans rien de Couture (14/12/2026).
+  if (pathname === "/moov" || pathname?.startsWith("/moov/"))
+    return <MoovNav isAuthenticated={isAuthenticated} userMenu={userMenu} />;
   return (
     <Header isAuthenticated={isAuthenticated} userMenu={userMenu} overVideo={pathname === "/boutiques"} isCommercial={isCommercial} />
   );

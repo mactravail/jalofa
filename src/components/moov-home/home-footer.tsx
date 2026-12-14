@@ -18,17 +18,19 @@ export async function HomeFooter() {
     {
       title: "Jalofa Moov",
       links: [
-        { href: "/moov", label: t("À propos de JALOFA", "Chi è JALOFA", "About JALOFA") },
+        { href: "/moov", label: t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?", "What is Jalofa Moov?") },
         { href: "/moov#services", label: t("Nos services", "I nostri servizi", "Our services") },
-        { href: "/moov#pour-qui", label: t("Boutiques et e-commerce", "Negozi ed e-commerce", "Shops and e-commerce") },
-        { href: "/moov/porter-des-colis", label: t("Proposer un trajet", "Offri un tragitto", "Offer a trip") },
+        { href: "/moov#objets", label: t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send") },
+        { href: "/moov/porter-des-colis", label: t("Porter des colis", "Porta pacchi", "Carry parcels") },
       ],
     },
     {
-      title: "JALOFA Couture",
+      title: t("Pour qui ?", "Per chi?", "Who it's for"),
       links: [
-        { href: "/boutiques", label: t("Couture sur mesure", "Sartoria su misura", "Made-to-measure tailoring") },
-        { href: "/inscription?role=pro", label: t("Devenir partenaire", "Diventa partner", "Become a partner") },
+        { href: "/moov#particuliers", label: t("Particuliers", "Privati", "Individuals") },
+        { href: "/moov#boutiques", label: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers") },
+        { href: "/moov#e-commerce", label: t("E-commerce", "E-commerce", "E-commerce") },
+        { href: "/moov#voyageurs", label: t("Voyageurs et GP", "Viaggiatori e GP", "Travellers and GPs") },
       ],
     },
     {
@@ -45,7 +47,7 @@ export async function HomeFooter() {
     <footer className="mt-auto border-t border-[#f3eee4]/10 bg-[#000000] text-[#f3eee4]">
       <div className="mx-auto grid max-w-6xl gap-12 px-5 pt-16 pb-12 md:grid-cols-[1.2fr_2fr]">
         <div>
-          <Link href="/" aria-label={t("JALOFA — accueil", "JALOFA — home", "JALOFA — home")}>
+          <Link href="/moov" aria-label="Jalofa Moov">
             <Image
               src="/brand/jalofa-logo-sable.png"
               alt={APP_NAME}
@@ -78,9 +80,6 @@ export async function HomeFooter() {
             © {new Date().getFullYear()} {APP_NAME}. {t("Tous droits réservés.", "Tutti i diritti riservati.", "All rights reserved.")}
           </p>
           <nav className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-            <Link href="/conditions" className="hover:text-[#f3eee4]">
-              {t("Conditions des boutiques", "Condizioni dei negozi", "Shop terms")}
-            </Link>
             <Link href="/mentions-legales" className="hover:text-[#f3eee4]">
               {t("Mentions légales", "Note legali", "Legal notice")}
             </Link>
