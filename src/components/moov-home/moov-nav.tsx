@@ -67,6 +67,7 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
         { href: "/moov#boutiques", label: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers") },
         { href: "/moov#e-commerce", label: t("E-commerce et vendeurs en ligne", "E-commerce e venditori online", "E-commerce and online sellers") },
         { href: "/moov#ateliers", label: t("Ateliers et artisans", "Laboratori e artigiani", "Workshops and makers") },
+        { href: "/moov/entreprises", label: t("Entreprises : nous écrire", "Aziende: scrivici", "Business: contact us") },
       ],
     },
     {

@@ -6,6 +6,7 @@ import {
   Bike,
   FileText,
   Gift,
+  Inbox,
   Landmark,
   Megaphone,
   Plane,
@@ -100,6 +101,7 @@ export type AdminNavId =
   | "logisticReviews"
   | "logisticReferral"
   | "logisticCommercials"
+  | "logisticBusinessRequests"
   | "logisticAnnouncements"
   | "logisticTexts"
   | "logisticStats"
@@ -332,6 +334,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { id: "logisticReviews", href: `${LOGISTIC_ROOT}/avis`, label: "Avis", icon: Star },
       { id: "logisticReferral", href: `${LOGISTIC_ROOT}/parrainage`, label: "Parrainage", icon: Gift },
       { id: "logisticCommercials", href: `${LOGISTIC_ROOT}/commerciaux`, label: "Commerciaux", icon: Briefcase },
+      { id: "logisticBusinessRequests", href: `${LOGISTIC_ROOT}/demandes-pros`, label: "Demandes pros", icon: Inbox },
       { id: "logisticZones", href: `${LOGISTIC_ROOT}/zones`, label: "Villes et zones", icon: MapPinned },
     ],
   },

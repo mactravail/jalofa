@@ -515,10 +515,14 @@ export default async function MoovPage() {
                   )}
                 </p>
               </div>
-              <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-8 inline-flex items-center gap-2 text-[15px] font-semibold underline underline-offset-4">
+              {/* 14/12/2026 : formulaire (la demande arrive par e-mail à Jalofa) au lieu d'un lien mailto. */}
+              <Link
+                href="/moov/entreprises"
+                className="mt-8 inline-flex w-fit items-center gap-2 rounded-full bg-[#000000] px-5 py-2.5 text-[15px] font-semibold text-[#f3eee4] transition-opacity hover:opacity-85"
+              >
                 {t("Nous écrire", "Scrivici", "Write to us")}
                 <ArrowRight className="size-4" />
-              </a>
+              </Link>
             </article>
           </div>
 
