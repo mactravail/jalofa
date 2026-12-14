@@ -18,14 +18,14 @@ export async function HomeFooter() {
     {
       title: "Jalofa Moov",
       links: [
-        { href: "/moov", label: t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?", "What is Jalofa Moov?") },
+        { href: "/moov", label: t("À propos", "Chi siamo", "About") },
         { href: "/moov#services", label: t("Nos services", "I nostri servizi", "Our services") },
         { href: "/moov#objets", label: t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send") },
         { href: "/moov/porter-des-colis", label: t("Porter des colis", "Porta pacchi", "Carry parcels") },
       ],
     },
     {
-      title: t("Pour qui ?", "Per chi?", "Who it's for"),
+      title: t("Pour qui ?", "Per chi?", "Who it's for"),
       links: [
         { href: "/moov#particuliers", label: t("Particuliers", "Privati", "Individuals") },
         { href: "/moov#boutiques", label: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers") },

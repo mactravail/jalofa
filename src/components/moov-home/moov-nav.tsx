@@ -59,7 +59,7 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
       ],
     },
     {
-      label: t("Pour qui ?", "Per chi?", "Who it's for"),
+      label: t("Pour qui ?", "Per chi?", "Who it's for"),
       links: [
         { href: "/moov#particuliers", label: t("Particuliers", "Privati", "Individuals") },
         { href: "/moov#diaspora", label: t("Diaspora", "Diaspora", "Diaspora") },

@@ -1,5 +1,31 @@
 import type { Metadata } from "next";
 
+import {
+  ArrowRight,
+  BadgeCheck,
+  Bike,
+  Briefcase,
+  Building2,
+  Car,
+  Check,
+  Globe,
+  HandCoins,
+  KeyRound,
+  Lock,
+  Luggage,
+  Mail,
+  Megaphone,
+  Package,
+  Plane,
+  Route,
+  Scissors,
+  ShoppingBag,
+  Sofa,
+  Store,
+  User,
+  type LucideIcon,
+} from "lucide-react";
+
 import Link from "@/components/i18n/link";
 import { getLocale } from "@/lib/i18n/server";
 import { pickText } from "@/lib/i18n/pick";
@@ -35,99 +61,33 @@ export default async function MoovPage() {
   const t = pickText(locale);
   const config = await getMoovConfig();
 
-  // 08/12/2026 (propriétaire : « explique c'est quoi Jalofa Moov et comment elle
-  // fonctionne ») : présentation, étapes complètes, ce qui protège le client.
+  // 14/12/2026 (propriétaire : « le hero va bien mais le reste n'est que du texte ;
+  // rends-le plus professionnel et facile à lire ») : cartes, icônes au trait,
+  // vraies captures de l'app (store/app_store_src/raw, réduites dans public/moov/hero/)
+  // et photos de la marque. Trois couleurs : noir, crème, orange.
+  // Contenu (même jour) : services, publics (particuliers, boutiques, e-commerce…),
+  // objets. Seules des fonctions qui existent ; l'annonce de colis (§0.53) n'est pas
+  // encore dans l'app publiée : marquée « Bientôt ».
+  const lang = locale === "it" ? "it" : locale === "en" ? "en" : "fr";
+  const soon = t("Bientôt", "Presto", "Soon");
+
   const intro = [
     t(
       "Jalofa Moov met en relation ceux qui ont un colis à envoyer et ceux qui font déjà le trajet : un livreur dans votre ville, ou un voyageur qui a de la place dans sa valise, par exemple de Paris à Dakar ou de Milan à Rome.",
       "Jalofa Moov mette in contatto chi ha un pacco da spedire e chi fa già il tragitto: un corriere nella tua città, o un viaggiatore con spazio in valigia, per esempio da Parigi a Dakar o da Milano a Roma.",
       "Jalofa Moov connects people who have a parcel to send with people who are already making the trip: a courier in your city, or a traveller with room in their suitcase, for example from Paris to Dakar or from Milan to Rome.",
     ),
-    t(
-      "Chaque voyageur fixe son prix au kilo. Vous comparez, vous choisissez, vous payez dans l'app, il livre.",
-      "Ogni viaggiatore decide il suo prezzo al chilo. Confronti, scegli, paghi nell'app, lui consegna.",
-      "Each traveller sets their own price per kilo. You compare, you choose, you pay in the app, they deliver.",
-    ),
+  ];
+  const introPoints = [
+    t("Chaque livreur fixe son prix, sans frais ajoutés", "Ogni corriere decide il suo prezzo, senza costi aggiunti", "Each courier sets their price, no added fees"),
+    t("Rien à payer avant son accord", "Non paghi nulla prima del suo sì", "Nothing to pay until they accept"),
+    t("Wave, Orange Money, carte, Apple Pay, Google Pay", "Carta, Apple Pay, Google Pay, Wave, Orange Money", "Card, Apple Pay, Google Pay, Wave, Orange Money"),
   ];
 
-  const columns = [
-    {
-      label: t("Envoyer", "Spedire", "Send"),
-      title: t("Envoyez vos colis", "Spedisci i tuoi pacchi", "Send your parcels"),
-      steps: [
-        t("Indiquez le poids, la taille, le départ et l'arrivée.", "Indica peso, dimensione, partenza e arrivo.", "Enter the weight, the size, the departure and the arrival."),
-        t("Comparez les voyageurs disponibles et leurs prix.", "Confronta i viaggiatori disponibili e i loro prezzi.", "Compare the available travellers and their prices."),
-        t("Choisissez-en un : il accepte ou refuse votre demande.", "Scegline uno: accetta o rifiuta la tua richiesta.", "Choose one: they accept or decline your request."),
-        t(
-          "Payez dans l'app après son accord : Wave, Orange Money ou carte.",
-          "Paga nell'app dopo il suo sì: carta, Apple Pay o Google Pay.",
-          "Pay in the app once they accept: card, Apple Pay, Google Pay, Wave or Orange Money.",
-        ),
-        t(
-          "Le colis est remis au destinataire contre votre code de livraison.",
-          "Il pacco viene consegnato al destinatario con il tuo codice di consegna.",
-          "The parcel is handed to the recipient in exchange for your delivery code.",
-        ),
-      ],
-    },
-    {
-      label: t("Porter", "Portare", "Carry"),
-      title: t("Portez un colis", "Porta un pacco", "Carry a parcel"),
-      steps: [
-        t(
-          "Inscrivez-vous avec votre pièce d'identité ; Jalofa valide votre compte.",
-          "Iscriviti con il tuo documento d'identità; Jalofa convalida il tuo account.",
-          "Sign up with your ID; Jalofa approves your account.",
-        ),
-        t("Publiez votre trajet, vos kilos libres et votre prix au kilo.", "Pubblica il tragitto, i chili liberi e il prezzo al chilo.", "Post your route, your free kilos and your price per kilo."),
-        t("Acceptez les demandes qui vous conviennent.", "Accetta le richieste che ti vanno bene.", "Accept the requests that suit you."),
-        t(
-          "Récupérez le colis et livrez-le contre le code du destinataire.",
-          "Ritira il pacco e consegnalo con il codice del destinatario.",
-          "Pick up the parcel and deliver it in exchange for the recipient's code.",
-        ),
-        t(
-          "Recevez votre argent après la livraison, moins 10 % de commission Jalofa.",
-          "Ricevi i tuoi soldi dopo la consegna, meno il 10 % di commissione Jalofa.",
-          "Get your money after delivery, minus a 10% Jalofa commission.",
-        ),
-      ],
-      cta: { href: "/moov/porter-des-colis", text: t("Porter un colis", "Porta un pacco", "Carry a parcel") },
-      note: t("18 ans ou plus · pièce d'identité · smartphone", "18+ anni · documento d'identità · smartphone", "18 or over · ID · smartphone"),
-    },
-  ];
-
-  const safety = [
-    t(
-      "Rien à payer tant que le voyageur n'a pas accepté.",
-      "Non paghi nulla finché il viaggiatore non ha accettato.",
-      "Nothing to pay until the traveller has accepted.",
-    ),
-    t(
-      "Votre argent reste bloqué par Jalofa jusqu'à la livraison.",
-      "I tuoi soldi restano bloccati da Jalofa fino alla consegna.",
-      "Jalofa holds your money until delivery.",
-    ),
-    t(
-      "Chaque voyageur est vérifié sur pièce d'identité.",
-      "Ogni viaggiatore è verificato con un documento d'identità.",
-      "Every traveller is checked against an ID document.",
-    ),
-    t(
-      "Un code à 4 chiffres prouve que le bon destinataire a reçu le colis.",
-      "Un codice di 4 cifre prova che il pacco è arrivato al destinatario giusto.",
-      "A 4-digit code proves the right recipient received the parcel.",
-    ),
-  ];
-
-  // 14/12/2026 (propriétaire : « complète le site avec tous nos services, pour qui ;
-  // on travaille avec des e-commerces, des boutiques, des particuliers ») : services,
-  // publics, objets. Seules des fonctions qui existent ; l'annonce de colis (§0.53)
-  // n'est pas encore dans l'app publiée : marquée « Bientôt ».
-  const soon = t("Bientôt dans l'app", "Presto nell'app", "Coming soon to the app");
-  const services: { id: string; title: string; text: string; soon?: boolean }[] = [
+  const services: { id: string; icon: LucideIcon; title: string; text: string; soon?: boolean }[] = [
     {
       id: "en-ville",
+      icon: Bike,
       title: t("Livraison en ville", "Consegna in città", "Delivery in town"),
       text: t(
         "Un livreur à moto, en voiture ou à vélo récupère votre colis et le livre dans la ville. Il répond en 30 minutes.",
@@ -137,6 +97,7 @@ export default async function MoovPage() {
     },
     {
       id: "entre-pays",
+      icon: Plane,
       title: t("Entre villes et pays", "Tra città e paesi", "Between cities and countries"),
       text: t(
         "Un voyageur ou un GP qui fait déjà le trajet porte votre colis : Paris ↔ Dakar, Milan → Rome, Dakar → Thiès. Prix au kilo.",
@@ -146,6 +107,7 @@ export default async function MoovPage() {
     },
     {
       id: "deux-etapes",
+      icon: Route,
       title: t("Jusqu'à la porte, en deux étapes", "Fino alla porta, in due tappe", "To the door, in two legs"),
       text: t(
         "Paris → Mbour : un voyageur jusqu'à Thiès, puis un livreur local jusqu'à la porte. Un seul paiement, un seul code.",
@@ -155,19 +117,52 @@ export default async function MoovPage() {
     },
     {
       id: "annonce",
+      icon: Megaphone,
       title: t("Annonce de colis", "Annuncio di pacco", "Parcel listing"),
       text: t(
-        "Décrivez votre objet avec une photo, le trajet et la date. Les livreurs de la zone vous proposent leur prix, vous choisissez. Même pour un meuble ou un vélo.",
-        "Descrivi il tuo oggetto con una foto, il tragitto e la data. I corrieri della zona ti propongono il loro prezzo, tu scegli. Anche per un mobile o una bici.",
-        "Describe your item with a photo, the route and the date. Couriers in the area offer their price, you choose. Even for furniture or a bike.",
+        "Décrivez votre objet avec une photo, le trajet et la date. Les livreurs de la zone vous proposent leur prix, vous choisissez.",
+        "Descrivi il tuo oggetto con una foto, il tragitto e la data. I corrieri della zona ti propongono il loro prezzo, tu scegli.",
+        "Describe your item with a photo, the route and the date. Couriers in the area offer their price, you choose.",
       ),
       soon: true,
     },
   ];
 
-  const senders = [
+  const sendSteps = [
+    t("Indiquez le poids, la taille, le départ et l'arrivée.", "Indica peso, dimensione, partenza e arrivo.", "Enter the weight, the size, the departure and the arrival."),
+    t("Comparez les voyageurs disponibles et leurs prix.", "Confronta i viaggiatori disponibili e i loro prezzi.", "Compare the available travellers and their prices."),
+    t("Choisissez-en un : il accepte ou refuse votre demande.", "Scegline uno: accetta o rifiuta la tua richiesta.", "Choose one: they accept or decline your request."),
+    t("Payez dans l'app après son accord.", "Paga nell'app dopo il suo sì.", "Pay in the app once they accept."),
+    t(
+      "Le colis est remis au destinataire contre votre code de livraison.",
+      "Il pacco viene consegnato al destinatario con il tuo codice di consegna.",
+      "The parcel is handed to the recipient in exchange for your delivery code.",
+    ),
+  ];
+  const carrySteps = [
+    t(
+      "Inscrivez-vous avec votre pièce d'identité ; Jalofa valide votre compte.",
+      "Iscriviti con il tuo documento d'identità; Jalofa convalida il tuo account.",
+      "Sign up with your ID; Jalofa approves your account.",
+    ),
+    t("Publiez votre trajet, vos kilos libres et votre prix au kilo.", "Pubblica il tragitto, i chili liberi e il prezzo al chilo.", "Post your route, your free kilos and your price per kilo."),
+    t("Acceptez les demandes qui vous conviennent.", "Accetta le richieste che ti vanno bene.", "Accept the requests that suit you."),
+    t(
+      "Récupérez le colis et livrez-le contre le code du destinataire.",
+      "Ritira il pacco e consegnalo con il codice del destinatario.",
+      "Pick up the parcel and deliver it in exchange for the recipient's code.",
+    ),
+    t(
+      "Recevez votre argent après la livraison, moins 10 % de commission Jalofa.",
+      "Ricevi i tuoi soldi dopo la consegna, meno il 10 % di commissione Jalofa.",
+      "Get your money after delivery, minus a 10% Jalofa commission.",
+    ),
+  ];
+
+  const senders: { id: string; icon: LucideIcon; who: string; what: string }[] = [
     {
       id: "particuliers",
+      icon: User,
       who: t("Particuliers", "Privati", "Individuals"),
       what: t(
         "Un cadeau pour la famille, un objet vendu en ligne, des papiers, un petit meuble.",
@@ -177,6 +172,7 @@ export default async function MoovPage() {
     },
     {
       id: "diaspora",
+      icon: Globe,
       who: t("Diaspora", "Diaspora", "Diaspora"),
       what: t(
         "Depuis Paris ou Milan, envoyez au pays. Ou recevez de Dakar ce qui vous manque.",
@@ -186,6 +182,7 @@ export default async function MoovPage() {
     },
     {
       id: "boutiques",
+      icon: Store,
       who: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers"),
       what: t(
         "Livrez vos clients sans avoir de livreur à vous. Ouvrez un compte Entreprise dans l'app.",
@@ -195,6 +192,7 @@ export default async function MoovPage() {
     },
     {
       id: "e-commerce",
+      icon: ShoppingBag,
       who: t("E-commerce et vendeurs en ligne", "E-commerce e venditori online", "E-commerce and online sellers"),
       what: t(
         "Vous vendez sur votre site, Instagram ou WhatsApp : chaque commande trouve un livreur, en ville ou vers un autre pays.",
@@ -204,6 +202,7 @@ export default async function MoovPage() {
     },
     {
       id: "ateliers",
+      icon: Scissors,
       who: t("Ateliers et artisans", "Laboratori e artigiani", "Workshops and makers"),
       what: t(
         "Tailleurs, créateurs, traiteurs : la commande est prête, un livreur l'apporte au client.",
@@ -213,9 +212,10 @@ export default async function MoovPage() {
     },
   ];
 
-  const carriers = [
+  const carriers: { id: string; icon: LucideIcon; who: string; what: string }[] = [
     {
       id: "voyageurs",
+      icon: Luggage,
       who: t("Voyageurs et GP", "Viaggiatori e GP", "Travellers and GPs"),
       what: t(
         "Vous partez avec de la place dans la valise : publiez votre trajet et votre prix au kilo.",
@@ -225,6 +225,7 @@ export default async function MoovPage() {
     },
     {
       id: "chauffeurs",
+      icon: Car,
       who: t("Chauffeurs et livreurs à moto", "Autisti e corrieri in moto", "Drivers and motorbike couriers"),
       what: t(
         "Vous roulez déjà en ville ou entre deux villes : gagnez de l'argent sur chaque course.",
@@ -234,18 +235,57 @@ export default async function MoovPage() {
     },
   ];
 
-  const sizes = [
-    { name: t("Petit", "Piccolo", "Small"), example: t("Enveloppe, papiers, bijoux", "Busta, documenti, gioielli", "Envelope, documents, jewellery") },
-    { name: t("Moyen", "Medio", "Medium"), example: t("Boîte à chaussures, vêtements", "Scatola da scarpe, vestiti", "Shoebox, clothes") },
-    { name: t("Grand", "Grande", "Large"), example: t("Valise cabine, carton", "Valigia da cabina, scatolone", "Cabin bag, box") },
-    { name: t("Très grand", "Molto grande", "Extra large"), example: t("Grande valise", "Valigia grande", "Large suitcase") },
+  const sizes: { icon: LucideIcon; name: string; example: string; soon?: boolean }[] = [
+    { icon: Mail, name: t("Petit", "Piccolo", "Small"), example: t("Enveloppe, papiers, bijoux", "Busta, documenti, gioielli", "Envelope, documents, jewellery") },
+    { icon: Package, name: t("Moyen", "Medio", "Medium"), example: t("Boîte à chaussures, vêtements", "Scatola da scarpe, vestiti", "Shoebox, clothes") },
+    { icon: Briefcase, name: t("Grand", "Grande", "Large"), example: t("Valise cabine, carton", "Valigia da cabina, scatolone", "Cabin bag, box") },
+    { icon: Luggage, name: t("Très grand", "Molto grande", "Extra large"), example: t("Grande valise", "Valigia grande", "Large suitcase") },
     {
+      icon: Sofa,
       name: t("Encombrant", "Ingombrante", "Bulky"),
-      example: t("Chaise, vélo, armoire, canapé, frigo", "Sedia, bici, armadio, divano, frigo", "Chair, bike, wardrobe, sofa, fridge"),
+      example: t("Vélo, armoire, canapé, frigo", "Bici, armadio, divano, frigo", "Bike, wardrobe, sofa, fridge"),
       soon: true,
     },
   ];
 
+  const safety: { icon: LucideIcon; title: string; text: string }[] = [
+    {
+      icon: HandCoins,
+      title: t("Payé après son accord", "Paghi dopo il suo sì", "Pay once they accept"),
+      text: t(
+        "Rien à payer tant que le livreur n'a pas accepté.",
+        "Non paghi nulla finché il corriere non ha accettato.",
+        "Nothing to pay until the courier has accepted.",
+      ),
+    },
+    {
+      icon: Lock,
+      title: t("Argent bloqué", "Soldi bloccati", "Money on hold"),
+      text: t(
+        "Votre argent reste bloqué par Jalofa jusqu'à la livraison.",
+        "I tuoi soldi restano bloccati da Jalofa fino alla consegna.",
+        "Jalofa holds your money until delivery.",
+      ),
+    },
+    {
+      icon: BadgeCheck,
+      title: t("Livreurs vérifiés", "Corrieri verificati", "Verified couriers"),
+      text: t(
+        "Chaque livreur est vérifié sur pièce d'identité.",
+        "Ogni corriere è verificato con un documento d'identità.",
+        "Every courier is checked against an ID document.",
+      ),
+    },
+    {
+      icon: KeyRound,
+      title: t("Code de livraison", "Codice di consegna", "Delivery code"),
+      text: t(
+        "Un code à 4 chiffres prouve que le bon destinataire a reçu le colis.",
+        "Un codice di 4 cifre prova che il pacco è arrivato al destinatario giusto.",
+        "A 4-digit code proves the right recipient received the parcel.",
+      ),
+    },
+  ];
   const legal: MoovPageSlug[] = ["conditions", "termes-livreur", "confidentialite", "objets-interdits", "faq"];
 
   return (
@@ -320,201 +360,268 @@ export default async function MoovPage() {
       </section>
 
       {/* ───────── Qu'est-ce que Jalofa Moov ? ───────── */}
-      <section className="border-t border-[#f3eee4]/15">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            {t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?", "What is Jalofa Moov?")}
-          </h2>
-          <div className="space-y-5 text-lg leading-relaxed text-[#f3eee4]/75">
-            {intro.map((p) => (
-              <p key={p}>{p}</p>
+      <section className="mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 sm:py-28 lg:grid-cols-2 lg:gap-20">
+        <div className="relative overflow-hidden rounded-3xl border border-[#f3eee4]/10">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/moov/monde.webp" alt="" className="aspect-[16/10] w-full object-cover" />
+        </div>
+        <div>
+          <Eyebrow>Jalofa Moov</Eyebrow>
+          <h2 className={H2}>{t("Qu'est-ce que Jalofa Moov ?", "Cos'è Jalofa Moov?", "What is Jalofa Moov?")}</h2>
+          {intro.map((p) => (
+            <p key={p} className="mt-6 text-lg leading-relaxed text-[#f3eee4]/75">
+              {p}
+            </p>
+          ))}
+          <ul className="mt-8 space-y-3">
+            {introPoints.map((p) => (
+              <li key={p} className="flex items-start gap-3 text-[15px] text-[#f3eee4]/90">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#ff7d00] text-[#000000]">
+                  <Check className="size-3" strokeWidth={3} />
+                </span>
+                {p}
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </section>
 
       {/* ───────── Nos services ───────── */}
-      <section id="services" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <div>
-            <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-              {t("Nos services", "I nostri servizi", "Our services")}
-            </h2>
-            <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-[#f3eee4]/60">
-              {t(
-                "Chaque livreur fixe son prix. Vous voyez le total avant de choisir, sans frais ajoutés.",
-                "Ogni corriere decide il suo prezzo. Vedi il totale prima di scegliere, senza costi aggiunti.",
-                "Each courier sets their price. You see the total before choosing, with no added fees.",
-              )}
-            </p>
-          </div>
-          <ol>
-            {services.map((s, i) => (
-              <li key={s.title} id={s.id} className="scroll-mt-24 grid grid-cols-[2.5rem_1fr] border-t border-[#f3eee4]/10 py-6">
-                <span className="text-[13px] tabular-nums text-[#ff7d00]">{String(i + 1).padStart(2, "0")}</span>
-                <div>
-                  <h3 className="text-lg font-semibold">
-                    {s.title}
-                    {s.soon && <span className="ml-3 align-middle text-[12px] font-normal text-[#f3eee4]/50">{soon}</span>}
-                  </h3>
-                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#f3eee4]/75">{s.text}</p>
+      <section id="services" className="scroll-mt-20 bg-[#0e0e0e]">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <SectionHead
+            eyebrow={t("Nos services", "I nostri servizi", "Our services")}
+            title={t("Un service pour chaque envoi", "Un servizio per ogni spedizione", "A service for every parcel")}
+            lead={t(
+              "En ville ou à l'autre bout du monde, vous voyez le prix total avant de choisir.",
+              "In città o dall'altra parte del mondo, vedi il prezzo totale prima di scegliere.",
+              "In town or across the world, you see the total price before choosing.",
+            )}
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {services.map((s) => (
+              <article key={s.id} id={s.id} className={`${CARD} scroll-mt-24 flex flex-col`}>
+                <div className="flex items-center justify-between">
+                  <IconTile icon={s.icon} />
+                  {s.soon && <SoonPill>{soon}</SoonPill>}
                 </div>
-              </li>
+                <h3 className="mt-6 text-xl font-semibold">{s.title}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#f3eee4]/70">{s.text}</p>
+              </article>
             ))}
-          </ol>
+          </div>
+        </div>
+      </section>
+
+      {/* ───────── Comment ça marche ───────── */}
+      <section id="comment" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <SectionHead
+            eyebrow={t("Comment ça marche", "Come funziona", "How it works")}
+            title={t("Simple, du début à la fin", "Semplice, dall'inizio alla fine", "Simple from start to finish")}
+          />
+
+          <div className="mt-16 grid items-center gap-12 lg:grid-cols-[1.2fr_1fr] lg:gap-20">
+            <div>
+              <h3 className="text-2xl font-semibold sm:text-3xl">{t("Envoyer un colis", "Spedire un pacco", "Send a parcel")}</h3>
+              <Steps steps={sendSteps} />
+            </div>
+            <PhoneShot src={`/moov/hero/suivi-${lang}.webp`} />
+          </div>
+
+          <div id="porter" className="mt-24 grid scroll-mt-24 items-center gap-12 lg:grid-cols-[1fr_1.2fr] lg:gap-20">
+            <PhoneShot src={`/moov/hero/demandes-${lang}.webp`} className="lg:order-first" />
+            <div className="order-first lg:order-none">
+              <h3 className="text-2xl font-semibold sm:text-3xl">{t("Porter un colis", "Portare un pacco", "Carry a parcel")}</h3>
+              <Steps steps={carrySteps} />
+              <div className="mt-10 flex flex-wrap items-center gap-5">
+                <Link href="/moov/porter-des-colis" className={BTN}>
+                  {t("Porter des colis", "Porta pacchi", "Carry parcels")}
+                  <ArrowRight className="size-4" />
+                </Link>
+                <span className="text-[13px] text-[#f3eee4]/50">
+                  {t("18 ans ou plus · pièce d'identité · smartphone", "18+ anni · documento d'identità · smartphone", "18 or over · ID · smartphone")}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ───────── Pour qui ? ───────── */}
-      <section id="pour-qui" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
-          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            {t("Pour qui ?", "Per chi?", "Who is it for?")}
-          </h2>
-          <div className="mt-14 grid gap-14 md:grid-cols-[1.4fr_1fr] md:gap-16">
-            <AudienceList label={t("Ils envoient", "Spediscono", "They send")} items={senders} />
-            <AudienceList label={t("Ils portent", "Portano", "They carry")} items={carriers}>
-              <Link
-                href="/moov/porter-des-colis"
-                className="mt-8 inline-block text-[15px] font-medium underline decoration-[#ff7d00] decoration-2 underline-offset-[6px]"
-              >
-                {t("Porter un colis", "Porta un pacco", "Carry a parcel")}
-              </Link>
-            </AudienceList>
-          </div>
-          <p className="mt-16 max-w-2xl border-t border-[#f3eee4]/10 pt-6 text-[0.9375rem] leading-relaxed text-[#f3eee4]/70">
-            {t(
-              "Vous êtes une entreprise avec beaucoup d'envois ? Écrivez-nous : ",
-              "Sei un'azienda con molte spedizioni? Scrivici: ",
-              "A business with many parcels to send? Write to us: ",
+      <section id="pour-qui" className="scroll-mt-20 bg-[#0e0e0e]">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <SectionHead
+            eyebrow={t("Pour qui ?", "Per chi?", "Who it's for")}
+            title={t("Pour tous ceux qui envoient", "Per tutti quelli che spediscono", "For everyone who sends")}
+            lead={t(
+              "Particuliers, boutiques, vendeurs en ligne : un seul compte, en ville ou à l'étranger.",
+              "Privati, negozi, venditori online: un solo account, in città o all'estero.",
+              "Individuals, shops, online sellers: one account, in town or abroad.",
             )}
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#f3eee4] underline decoration-[#ff7d00] underline-offset-4">
-              {SUPPORT_EMAIL}
-            </a>
-          </p>
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {senders.map((a) => (
+              <article key={a.id} id={a.id} className={`${CARD} scroll-mt-24`}>
+                <IconTile icon={a.icon} />
+                <h3 className="mt-6 text-xl font-semibold">{a.who}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#f3eee4]/70">{a.what}</p>
+              </article>
+            ))}
+            <article className="flex flex-col justify-between rounded-2xl bg-[#ff7d00] p-7 text-[#000000]">
+              <div>
+                <Building2 className="size-7" strokeWidth={1.6} />
+                <h3 className="mt-6 text-xl font-semibold">
+                  {t("Beaucoup d'envois ?", "Tante spedizioni?", "Lots of parcels?")}
+                </h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-[#000000]/75">
+                  {t(
+                    "Entreprise, boutique ou e-commerce : parlons de vos besoins.",
+                    "Azienda, negozio o e-commerce: parliamo delle tue esigenze.",
+                    "Business, shop or e-commerce: let's talk about your needs.",
+                  )}
+                </p>
+              </div>
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="mt-8 inline-flex items-center gap-2 text-[15px] font-semibold underline underline-offset-4">
+                {t("Nous écrire", "Scrivici", "Write to us")}
+                <ArrowRight className="size-4" />
+              </a>
+            </article>
+          </div>
+
+          {/* Ils portent : bandeau photo */}
+          <div className="relative mt-20 overflow-hidden rounded-3xl border border-[#f3eee4]/10">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/moov/valise.webp" alt="" className="absolute inset-0 size-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-r from-[#000000] via-[#000000]/85 to-[#000000]/30" />
+            <div className="relative grid gap-10 p-8 sm:p-12 lg:grid-cols-[1fr_1.1fr] lg:p-16">
+              <div>
+                <Eyebrow>{t("Ils portent", "Portano", "They carry")}</Eyebrow>
+                <h3 className="mt-3 text-3xl font-extrabold leading-tight tracking-[-0.02em] sm:text-4xl">
+                  {t("Vous partez ? Rentabilisez votre trajet.", "Parti? Fai fruttare il tuo viaggio.", "Travelling? Make your trip pay.")}
+                </h3>
+                <Link href="/moov/porter-des-colis" className={`${BTN} mt-8`}>
+                  {t("Porter des colis", "Porta pacchi", "Carry parcels")}
+                  <ArrowRight className="size-4" />
+                </Link>
+              </div>
+              <ul className="grid gap-4 self-end">
+                {carriers.map((c) => (
+                  <li key={c.id} id={c.id} className="flex scroll-mt-24 gap-4 rounded-2xl border border-[#f3eee4]/10 bg-[#000000]/60 p-5 backdrop-blur">
+                    <IconTile icon={c.icon} />
+                    <div>
+                      <h4 className="text-lg font-semibold">{c.who}</h4>
+                      <p className="mt-1 text-[15px] leading-relaxed text-[#f3eee4]/70">{c.what}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ───────── Ce que vous pouvez envoyer ───────── */}
-      <section id="objets" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <div>
-            <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-              {t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send")}
-            </h2>
-            <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-[#f3eee4]/60">
-              {t("De l'enveloppe au canapé. Une photo de l'objet est demandée.", "Dalla busta al divano. Serve una foto dell'oggetto.", "From an envelope to a sofa. A photo of the item is required.")}{" "}
-              <Link href="/moov/objets-interdits" className="text-[#f3eee4]/85 underline decoration-[#ff7d00] underline-offset-4">
-                {t("Objets interdits", "Oggetti vietati", "Prohibited items")}
-              </Link>
-            </p>
-          </div>
-          <ul>
-            {sizes.map((z) => (
-              <li key={z.name} className="flex items-baseline justify-between gap-6 border-t border-[#f3eee4]/10 py-3.5">
-                <span className="text-[0.9375rem] font-medium">
-                  {z.name}
-                  {z.soon && <span className="ml-3 text-[12px] font-normal text-[#f3eee4]/50">{soon}</span>}
-                </span>
-                <span className="text-right text-[0.9375rem] text-[#f3eee4]/70">{z.example}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ───────── Envoyer / Porter ───────── */}
-      <section id="comment" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto grid max-w-6xl md:grid-cols-2">
-          {columns.map((col, c) => (
-            <div
-              key={col.label}
-              className={`px-6 py-20 sm:py-24 ${c === 1 ? "border-t border-[#f3eee4]/15 md:border-t-0 md:border-l md:pl-16" : "md:pr-16"}`}
-            >
-              <p className="text-[13px] text-[#ff7d00]">{t("Comment ça marche", "Come funziona", "How it works")}</p>
-              <h2 className="mt-3 text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">{col.title}</h2>
-              <ul className="mt-12">
-                {col.steps.map((step) => (
-                  <li key={step} className="border-t border-[#f3eee4]/10 py-3.5 text-[0.9375rem] leading-snug text-[#f3eee4]/85">
-                    {step}
-                  </li>
-                ))}
-              </ul>
-              {col.cta && (
-                <div className="mt-10">
-                  <Link
-                    href={col.cta.href}
-                    className="text-[15px] font-medium underline decoration-[#ff7d00] decoration-2 underline-offset-[6px]"
-                  >
-                    {col.cta.text}
-                  </Link>
-                  <p className="mt-4 text-[13px] text-[#f3eee4]/50">{col.note}</p>
+      <section id="objets" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <SectionHead
+            eyebrow={t("Tailles", "Dimensioni", "Sizes")}
+            title={t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send")}
+            lead={t(
+              "De l'enveloppe au canapé. Une photo de l'objet est demandée.",
+              "Dalla busta al divano. Serve una foto dell'oggetto.",
+              "From an envelope to a sofa. A photo of the item is required.",
+            )}
+          />
+          <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+            {sizes.map((z, i) => (
+              <div key={z.name} className={`${CARD} flex flex-col items-center text-center`}>
+                <div className="flex h-16 items-end">
+                  <z.icon className="text-[#ff7d00]" style={{ width: 22 + i * 7, height: 22 + i * 7 }} strokeWidth={1.4} />
                 </div>
-              )}
-            </div>
-          ))}
+                <h3 className="mt-5 text-lg font-semibold">{z.name}</h3>
+                <p className="mt-1.5 text-[14px] leading-snug text-[#f3eee4]/65">{z.example}</p>
+                {z.soon && <SoonPill className="mt-3">{soon}</SoonPill>}
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-[14px] text-[#f3eee4]/60">
+            <Link href="/moov/objets-interdits" className="inline-flex items-center gap-1.5 text-[#f3eee4]/85 underline decoration-[#ff7d00] underline-offset-4">
+              {t("Voir les objets interdits", "Vedi gli oggetti vietati", "See prohibited items")}
+              <ArrowRight className="size-3.5" />
+            </Link>
+          </p>
         </div>
       </section>
 
       {/* ───────── Ce qui vous protège ───────── */}
-      <section id="securite" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
-          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            {t("Ce qui vous protège", "Cosa ti protegge", "What protects you")}
-          </h2>
-          <ul>
-            {safety.map((line) => (
-              <li key={line} className="border-t border-[#f3eee4]/10 py-3.5 text-[0.9375rem] leading-snug text-[#f3eee4]/85">
-                {line}
-              </li>
+      <section id="securite" className="scroll-mt-20 bg-[#0e0e0e]">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <SectionHead
+            eyebrow={t("Sécurité", "Sicurezza", "Safety")}
+            title={t("Ce qui vous protège", "Cosa ti protegge", "What protects you")}
+          />
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {safety.map((s) => (
+              <article key={s.title} className={CARD}>
+                <IconTile icon={s.icon} />
+                <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-[#f3eee4]/70">{s.text}</p>
+              </article>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* ───────── Télécharger l'app (appel à l'action avant le pied de page) ───────── */}
-      {/* 08/12/2026 : deux boutons, Google Play et App Store. Google Play = LOGISTIC_PLAY_STORE_URL
-          si posée, sinon la fiche Play de com.jalofa.logistic. App Store = ios_store_url de l'admin
-          (ou LOGISTIC_APP_STORE_URL) ; vide → « Bientôt sur l'App Store », sans lien. */}
-      <section id="telecharger" className="scroll-mt-20 border-t border-[#f3eee4]/15">
-        <div className="mx-auto flex max-w-6xl flex-col gap-10 px-6 py-24 sm:py-32 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-6xl">
-              {t("Tout se passe dans l'app", "Tutto succede nell'app", "It all happens in the app")}
-            </h2>
-            <p className="mt-6 max-w-md text-lg text-[#f3eee4]/70">
-              {config.appStoreUrl
-                ? t(
-                    "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Sur Android et iPhone.",
-                    "Scarica Jalofa Moov per spedire o portare un pacco. Su Android e iPhone.",
-                    "Download Jalofa Moov to send or carry a parcel. On Android and iPhone.",
-                  )
-                : t(
-                    "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Disponible sur Android, bientôt sur iPhone.",
-                    "Scarica Jalofa Moov per spedire o portare un pacco. Disponibile su Android, presto su iPhone.",
-                    "Download Jalofa Moov to send or carry a parcel. Available on Android, soon on iPhone.",
-                  )}
-            </p>
-          </div>
-          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <StoreButton
-              href={config.storeUrl ?? "https://play.google.com/store/apps/details?id=com.jalofa.logistic"}
-              icon={<GooglePlayIcon />}
-              small={t("Disponible sur", "Disponibile su", "Get it on")}
-              name="Google Play"
-            />
-            <StoreButton
-              href={config.appStoreUrl}
-              icon={<AppleIcon />}
-              small={config.appStoreUrl ? t("Télécharger dans", "Scarica su", "Download on the") : t("Bientôt sur", "Presto su", "Coming soon on")}
-              name="App Store"
-            />
           </div>
         </div>
       </section>
 
+      {/* ───────── Télécharger l'app ───────── */}
+      {/* Google Play = LOGISTIC_PLAY_STORE_URL si posée, sinon la fiche de com.jalofa.logistic.
+          App Store = ios_store_url de l'admin ; vide → « Bientôt sur l'App Store », sans lien. */}
+      <section id="telecharger" className="scroll-mt-20">
+        <div className="mx-auto max-w-7xl px-6 py-20 sm:py-28">
+          <div className="relative isolate overflow-hidden rounded-3xl border border-[#f3eee4]/10 bg-[#1b1b1b] px-8 pt-12 sm:px-14 lg:grid lg:grid-cols-[1.3fr_1fr] lg:gap-10 lg:pt-0">
+            <div aria-hidden className="absolute -right-24 -top-24 -z-10 size-96 rounded-full bg-[#ff7d00]/20 blur-3xl" />
+            <div className="lg:py-16">
+              <h2 className={H2}>{t("Tout se passe dans l'app", "Tutto succede nell'app", "It all happens in the app")}</h2>
+              <p className="mt-5 max-w-md text-lg text-[#f3eee4]/70">
+                {config.appStoreUrl
+                  ? t(
+                      "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Sur Android et iPhone.",
+                      "Scarica Jalofa Moov per spedire o portare un pacco. Su Android e iPhone.",
+                      "Download Jalofa Moov to send or carry a parcel. On Android and iPhone.",
+                    )
+                  : t(
+                      "Téléchargez Jalofa Moov pour envoyer ou porter un colis. Disponible sur Android, bientôt sur iPhone.",
+                      "Scarica Jalofa Moov per spedire o portare un pacco. Disponibile su Android, presto su iPhone.",
+                      "Download Jalofa Moov to send or carry a parcel. Available on Android, soon on iPhone.",
+                    )}
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <StoreButton
+                  href={config.storeUrl ?? "https://play.google.com/store/apps/details?id=com.jalofa.logistic"}
+                  icon={<GooglePlayIcon />}
+                  small={t("Disponible sur", "Disponibile su", "Get it on")}
+                  name="Google Play"
+                />
+                <StoreButton
+                  href={config.appStoreUrl}
+                  icon={<AppleIcon />}
+                  small={config.appStoreUrl ? t("Télécharger dans", "Scarica su", "Download on the") : t("Bientôt sur", "Presto su", "Coming soon on")}
+                  name="App Store"
+                />
+              </div>
+            </div>
+            {/* Téléphone coupé par le bas du cadre. */}
+            <div className="mx-auto mt-12 h-72 w-60 overflow-hidden sm:h-80 lg:mt-12 lg:h-auto lg:max-h-[26rem]">
+              <div className="rounded-t-[2rem] border border-b-0 border-[#f3eee4]/15 bg-[#000000] p-1.5 pb-0">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={`/moov/hero/accueil-${lang}.webp`} alt="" className="block w-full rounded-t-[1.6rem]" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       {/* ───────── Règles et contact ───────── */}
-      <section className="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-14 text-[13px] text-[#f3eee4]/60 md:flex-row md:items-center md:justify-between">
+      <section className="mx-auto flex max-w-7xl flex-col gap-6 border-t border-[#f3eee4]/10 px-6 py-10 text-[13px] text-[#f3eee4]/60 md:flex-row md:items-center md:justify-between">
         <ul className="flex flex-wrap gap-x-6 gap-y-2">
           {legal.map((slug) => (
             <li key={slug}>
@@ -533,28 +640,71 @@ export default async function MoovPage() {
   );
 }
 
-/** Liste « Pour qui ? » : petit libellé orange, puis une ligne par public. */
-function AudienceList({
-  label,
-  items,
-  children,
-}: {
-  label: string;
-  items: { id: string; who: string; what: string }[];
-  children?: React.ReactNode;
-}) {
+
+/* ───────── Éléments de mise en page des sections ───────── */
+
+const H2 = "mt-3 text-4xl font-extrabold leading-[1.1] tracking-[-0.02em] sm:text-5xl";
+const CARD =
+  "rounded-2xl border border-[#f3eee4]/10 bg-[#1b1b1b] p-7 transition-colors hover:border-[#ff7d00]/50";
+const BTN =
+  "inline-flex items-center gap-2 rounded-full bg-[#e2dcce] px-6 py-3 text-[15px] font-semibold text-[#000000] transition-opacity hover:opacity-85";
+
+function Eyebrow({ children }: { children: React.ReactNode }) {
+  return <p className="text-[14px] font-medium text-[#ff7d00]">{children}</p>;
+}
+
+function SectionHead({ eyebrow, title, lead }: { eyebrow: string; title: string; lead?: string }) {
   return (
-    <div>
-      <p className="text-[13px] text-[#ff7d00]">{label}</p>
-      <ul className="mt-5">
-        {items.map((item) => (
-          <li key={item.who} id={item.id} className="scroll-mt-24 border-t border-[#f3eee4]/10 py-5">
-            <h3 className="text-lg font-semibold">{item.who}</h3>
-            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-[#f3eee4]/75">{item.what}</p>
-          </li>
-        ))}
-      </ul>
+    <div className="max-w-2xl">
+      <Eyebrow>{eyebrow}</Eyebrow>
+      <h2 className={H2}>{title}</h2>
+      {lead && <p className="mt-5 text-lg leading-relaxed text-[#f3eee4]/70">{lead}</p>}
+    </div>
+  );
+}
+
+function IconTile({ icon: Icon }: { icon: LucideIcon }) {
+  return (
+    <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-[#ff7d00]/12 text-[#ff7d00]">
+      <Icon className="size-6" strokeWidth={1.6} />
+    </span>
+  );
+}
+
+function SoonPill({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <span className={`rounded-full border border-[#ff7d00]/50 px-2.5 py-0.5 text-[12px] text-[#ff7d00] ${className}`}>
       {children}
+    </span>
+  );
+}
+
+/** Étapes numérotées, reliées par un filet vertical. */
+function Steps({ steps }: { steps: string[] }) {
+  return (
+    <ol className="mt-8">
+      {steps.map((step, i) => (
+        <li key={step} className="relative flex gap-5 pb-7 last:pb-0">
+          {i < steps.length - 1 && <span aria-hidden className="absolute left-[17px] top-10 bottom-1 w-px bg-[#f3eee4]/15" />}
+          <span className="grid size-9 shrink-0 place-items-center rounded-full border border-[#ff7d00] text-[14px] font-semibold text-[#ff7d00]">
+            {i + 1}
+          </span>
+          <p className="pt-1.5 text-[16px] leading-relaxed text-[#f3eee4]/85">{step}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** Vraie capture de l'app dans un cadre de téléphone, avec une lueur orange derrière. */
+function PhoneShot({ src, className = "" }: { src: string; className?: string }) {
+  return (
+    <div aria-hidden className={`relative mx-auto w-full max-w-[17rem] ${className}`}>
+      <div className="absolute inset-x-0 top-1/4 -z-10 mx-auto size-72 rounded-full bg-[#ff7d00]/15 blur-3xl" />
+      <div className="rounded-[2.2rem] border border-[#f3eee4]/15 bg-[#000000] p-2 shadow-2xl shadow-black/70">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" className="block w-full rounded-[1.8rem]" />
+      </div>
     </div>
   );
 }
