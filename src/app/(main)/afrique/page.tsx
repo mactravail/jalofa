@@ -339,7 +339,9 @@ async function FilterPanel({
         </p>
         {active > 0 && (
           <Link
-            href={pageHref(query, { dispo: [], boutique: [], prix: [] })}
+            rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { dispo: [], boutique: [], prix: [] })}
             scroll={false}
             className="text-xs text-white/60 underline underline-offset-4 hover:text-white"
           >
@@ -367,7 +369,9 @@ async function FilterPanel({
               return (
                 <li key={option.value}>
                   <Link
-                    href={pageHref(query, {
+                    rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, {
                       [group.facet]: toggled(query[group.facet], option.value),
                     })}
                     scroll={false}
@@ -598,6 +602,8 @@ export default async function AfriquePage({
             return (
               <Link
                 key={item.value}
+                rel="nofollow"
+                prefetch={false}
                 href={pageHref(query, {
                   voir: item.value,
                   dispo: [],
@@ -654,7 +660,9 @@ export default async function AfriquePage({
                   {SORTS.map((s) => (
                     <li key={s.value}>
                       <Link
-                        href={pageHref(query, { tri: s.value })}
+                        rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { tri: s.value })}
                         scroll={false}
                         aria-current={s.value === sort ? "true" : undefined}
                         className={cn(
@@ -704,7 +712,9 @@ export default async function AfriquePage({
                   {t("Aucun produit ne correspond.")}
                 </p>
                 <Link
-                  href={pageHref(query, { dispo: [], boutique: [], prix: [] })}
+                  rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { dispo: [], boutique: [], prix: [] })}
                   scroll={false}
                   className="mt-3 inline-block text-sm text-white/70 underline underline-offset-4 hover:text-white"
                 >
@@ -721,7 +731,9 @@ export default async function AfriquePage({
               >
                 {current > 1 && (
                   <Link
-                    href={pageHref(query, { page: current - 1 })}
+                    rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { page: current - 1 })}
                     aria-label={t("Page précédente")}
                     className="grid size-9 place-items-center rounded-full hover:bg-white/10"
                   >
@@ -731,7 +743,9 @@ export default async function AfriquePage({
                 {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
                   <Link
                     key={n}
-                    href={pageHref(query, { page: n })}
+                    rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { page: n })}
                     aria-current={n === current ? "page" : undefined}
                     className={cn(
                       "grid size-9 place-items-center rounded-full text-sm",
@@ -745,7 +759,9 @@ export default async function AfriquePage({
                 ))}
                 {current < pages && (
                   <Link
-                    href={pageHref(query, { page: current + 1 })}
+                    rel="nofollow"
+                prefetch={false}
+                href={pageHref(query, { page: current + 1 })}
                     aria-label={t("Page suivante")}
                     className="grid size-9 place-items-center rounded-full hover:bg-white/10"
                   >
