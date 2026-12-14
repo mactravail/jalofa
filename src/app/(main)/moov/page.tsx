@@ -21,9 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: "Jalofa Moov",
     description: t(
-      "Envoyez un colis avec quelqu'un qui part déjà. Ou portez un colis et gagnez de l'argent.",
-      "Spedisci un pacco con chi parte già. Oppure porta un pacco e guadagna.",
-      "Send a parcel with someone who is already leaving. Or carry a parcel and earn money.",
+      "Livraison en ville et entre pays pour particuliers, boutiques et e-commerce, avec des livreurs et voyageurs qui font déjà le trajet. Ou portez un colis et gagnez de l'argent.",
+      "Consegne in città e tra paesi per privati, negozi ed e-commerce, con corrieri e viaggiatori che fanno già il tragitto. Oppure porta un pacco e guadagna.",
+      "Delivery in town and between countries for individuals, shops and e-commerce, with couriers and travellers already making the trip. Or carry a parcel and earn money.",
     ),
   };
 }
@@ -120,6 +120,121 @@ export default async function MoovPage() {
     ),
   ];
 
+  // 14/12/2026 (propriétaire : « complète le site avec tous nos services, pour qui ;
+  // on travaille avec des e-commerces, des boutiques, des particuliers ») : services,
+  // publics, objets. Seules des fonctions qui existent ; l'annonce de colis (§0.53)
+  // n'est pas encore dans l'app publiée : marquée « Bientôt ».
+  const soon = t("Bientôt dans l'app", "Presto nell'app", "Coming soon to the app");
+  const services: { title: string; text: string; soon?: boolean }[] = [
+    {
+      title: t("Livraison en ville", "Consegna in città", "Delivery in town"),
+      text: t(
+        "Un livreur à moto, en voiture ou à vélo récupère votre colis et le livre dans la ville. Il répond en 30 minutes.",
+        "Un corriere in moto, in auto o in bici ritira il tuo pacco e lo consegna in città. Risponde entro 30 minuti.",
+        "A courier by motorbike, car or bike picks up your parcel and delivers it across town. They reply within 30 minutes.",
+      ),
+    },
+    {
+      title: t("Entre villes et pays", "Tra città e paesi", "Between cities and countries"),
+      text: t(
+        "Un voyageur ou un GP qui fait déjà le trajet porte votre colis : Paris ↔ Dakar, Milan → Rome, Dakar → Thiès. Prix au kilo.",
+        "Un viaggiatore o un GP che fa già il tragitto porta il tuo pacco: Parigi ↔ Dakar, Milano → Roma, Dakar → Thiès. Prezzo al chilo.",
+        "A traveller or GP already making the trip carries your parcel: Paris ↔ Dakar, Milan → Rome, Dakar → Thiès. Price per kilo.",
+      ),
+    },
+    {
+      title: t("Jusqu'à la porte, en deux étapes", "Fino alla porta, in due tappe", "To the door, in two legs"),
+      text: t(
+        "Paris → Mbour : un voyageur jusqu'à Thiès, puis un livreur local jusqu'à la porte. Un seul paiement, un seul code.",
+        "Parigi → Mbour: un viaggiatore fino a Thiès, poi un corriere locale fino alla porta. Un solo pagamento, un solo codice.",
+        "Paris → Mbour: a traveller to Thiès, then a local courier to the door. One payment, one code.",
+      ),
+    },
+    {
+      title: t("Annonce de colis", "Annuncio di pacco", "Parcel listing"),
+      text: t(
+        "Décrivez votre objet avec une photo, le trajet et la date. Les livreurs de la zone vous proposent leur prix, vous choisissez. Même pour un meuble ou un vélo.",
+        "Descrivi il tuo oggetto con una foto, il tragitto e la data. I corrieri della zona ti propongono il loro prezzo, tu scegli. Anche per un mobile o una bici.",
+        "Describe your item with a photo, the route and the date. Couriers in the area offer their price, you choose. Even for furniture or a bike.",
+      ),
+      soon: true,
+    },
+  ];
+
+  const senders = [
+    {
+      who: t("Particuliers", "Privati", "Individuals"),
+      what: t(
+        "Un cadeau pour la famille, un objet vendu en ligne, des papiers, un petit meuble.",
+        "Un regalo per la famiglia, un oggetto venduto online, dei documenti, un piccolo mobile.",
+        "A gift for family, an item sold online, documents, a small piece of furniture.",
+      ),
+    },
+    {
+      who: t("Diaspora", "Diaspora", "Diaspora"),
+      what: t(
+        "Depuis Paris ou Milan, envoyez au pays. Ou recevez de Dakar ce qui vous manque.",
+        "Da Parigi o Milano, spedisci a casa. Oppure ricevi da Dakar quello che ti manca.",
+        "From Paris or Milan, send home. Or get what you miss sent from Dakar.",
+      ),
+    },
+    {
+      who: t("Boutiques et commerces", "Negozi e commercianti", "Shops and retailers"),
+      what: t(
+        "Livrez vos clients sans avoir de livreur à vous. Ouvrez un compte Entreprise dans l'app.",
+        "Consegna ai tuoi clienti senza avere un corriere tuo. Apri un account Azienda nell'app.",
+        "Deliver to your customers without your own courier. Open a Business account in the app.",
+      ),
+    },
+    {
+      who: t("E-commerce et vendeurs en ligne", "E-commerce e venditori online", "E-commerce and online sellers"),
+      what: t(
+        "Vous vendez sur votre site, Instagram ou WhatsApp : chaque commande trouve un livreur, en ville ou vers un autre pays.",
+        "Vendi sul tuo sito, su Instagram o WhatsApp: ogni ordine trova un corriere, in città o verso un altro paese.",
+        "You sell on your website, Instagram or WhatsApp: every order finds a courier, in town or to another country.",
+      ),
+    },
+    {
+      who: t("Ateliers et artisans", "Laboratori e artigiani", "Workshops and makers"),
+      what: t(
+        "Tailleurs, créateurs, traiteurs : la commande est prête, un livreur l'apporte au client.",
+        "Sarti, creatori, catering: l'ordine è pronto, un corriere lo porta al cliente.",
+        "Tailors, designers, caterers: the order is ready, a courier takes it to the customer.",
+      ),
+    },
+  ];
+
+  const carriers = [
+    {
+      who: t("Voyageurs et GP", "Viaggiatori e GP", "Travellers and GPs"),
+      what: t(
+        "Vous partez avec de la place dans la valise : publiez votre trajet et votre prix au kilo.",
+        "Parti con spazio in valigia: pubblica il tuo tragitto e il tuo prezzo al chilo.",
+        "You're leaving with room in your suitcase: post your route and your price per kilo.",
+      ),
+    },
+    {
+      who: t("Chauffeurs et livreurs à moto", "Autisti e corrieri in moto", "Drivers and motorbike couriers"),
+      what: t(
+        "Vous roulez déjà en ville ou entre deux villes : gagnez de l'argent sur chaque course.",
+        "Guidi già in città o tra due città: guadagna su ogni consegna.",
+        "You already drive in town or between cities: earn money on every job.",
+      ),
+    },
+  ];
+
+  const sizes = [
+    { name: t("Petit", "Piccolo", "Small"), example: t("Enveloppe, papiers, bijoux", "Busta, documenti, gioielli", "Envelope, documents, jewellery") },
+    { name: t("Moyen", "Medio", "Medium"), example: t("Boîte à chaussures, vêtements", "Scatola da scarpe, vestiti", "Shoebox, clothes") },
+    { name: t("Grand", "Grande", "Large"), example: t("Valise cabine, carton", "Valigia da cabina, scatolone", "Cabin bag, box") },
+    { name: t("Très grand", "Molto grande", "Extra large"), example: t("Grande valise", "Valigia grande", "Large suitcase") },
+    {
+      name: t("Encombrant", "Ingombrante", "Bulky"),
+      example: t("Chaise, vélo, armoire, canapé, frigo", "Sedia, bici, armadio, divano, frigo", "Chair, bike, wardrobe, sofa, fridge"),
+      soon: true,
+    },
+  ];
+
   const legal: MoovPageSlug[] = ["conditions", "termes-livreur", "confidentialite", "objets-interdits", "faq"];
 
   return (
@@ -146,9 +261,9 @@ export default async function MoovPage() {
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[#f3eee4]/75 sm:text-lg">
               {t(
-                "Déplacement local ou international. Envoyez vos colis à moindre coût, ou rentabilisez vos trajets en portant des colis.",
-                "Spostamento locale o internazionale. Spedisci i tuoi pacchi spendendo poco, oppure guadagna dai tuoi viaggi portando pacchi.",
-                "Local or international trips. Send your parcels for less, or make your trips pay by carrying parcels.",
+                "Particuliers, boutiques, e-commerce : envoyez vos colis en ville ou à l'étranger, à moindre coût. Ou rentabilisez vos trajets en portant des colis.",
+                "Privati, negozi, e-commerce: spedisci i tuoi pacchi in città o all'estero, spendendo poco. Oppure guadagna dai tuoi viaggi portando pacchi.",
+                "Individuals, shops, e-commerce: send your parcels in town or abroad, for less. Or make your trips pay by carrying parcels.",
               )}
             </p>
 
@@ -204,6 +319,96 @@ export default async function MoovPage() {
               <p key={p}>{p}</p>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ───────── Nos services ───────── */}
+      <section id="services" className="scroll-mt-20 border-t border-[#f3eee4]/15">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <div>
+            <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+              {t("Nos services", "I nostri servizi", "Our services")}
+            </h2>
+            <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-[#f3eee4]/60">
+              {t(
+                "Chaque livreur fixe son prix. Vous voyez le total avant de choisir, sans frais ajoutés.",
+                "Ogni corriere decide il suo prezzo. Vedi il totale prima di scegliere, senza costi aggiunti.",
+                "Each courier sets their price. You see the total before choosing, with no added fees.",
+              )}
+            </p>
+          </div>
+          <ol>
+            {services.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[2.5rem_1fr] border-t border-[#f3eee4]/10 py-6">
+                <span className="text-[13px] tabular-nums text-[#ff7d00]">{String(i + 1).padStart(2, "0")}</span>
+                <div>
+                  <h3 className="text-lg font-semibold">
+                    {s.title}
+                    {s.soon && <span className="ml-3 align-middle text-[12px] font-normal text-[#f3eee4]/50">{soon}</span>}
+                  </h3>
+                  <p className="mt-2 text-[0.9375rem] leading-relaxed text-[#f3eee4]/75">{s.text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* ───────── Pour qui ? ───────── */}
+      <section id="pour-qui" className="scroll-mt-20 border-t border-[#f3eee4]/15">
+        <div className="mx-auto max-w-6xl px-6 py-20 sm:py-24">
+          <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+            {t("Pour qui ?", "Per chi?", "Who is it for?")}
+          </h2>
+          <div className="mt-14 grid gap-14 md:grid-cols-[1.4fr_1fr] md:gap-16">
+            <AudienceList label={t("Ils envoient", "Spediscono", "They send")} items={senders} />
+            <AudienceList label={t("Ils portent", "Portano", "They carry")} items={carriers}>
+              <Link
+                href="/moov/porter-des-colis"
+                className="mt-8 inline-block text-[15px] font-medium underline decoration-[#ff7d00] decoration-2 underline-offset-[6px]"
+              >
+                {t("Porter un colis", "Porta un pacco", "Carry a parcel")}
+              </Link>
+            </AudienceList>
+          </div>
+          <p className="mt-16 max-w-2xl border-t border-[#f3eee4]/10 pt-6 text-[0.9375rem] leading-relaxed text-[#f3eee4]/70">
+            {t(
+              "Vous êtes une entreprise avec beaucoup d'envois ? Écrivez-nous : ",
+              "Sei un'azienda con molte spedizioni? Scrivici: ",
+              "A business with many parcels to send? Write to us: ",
+            )}
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#f3eee4] underline decoration-[#ff7d00] underline-offset-4">
+              {SUPPORT_EMAIL}
+            </a>
+          </p>
+        </div>
+      </section>
+
+      {/* ───────── Ce que vous pouvez envoyer ───────── */}
+      <section id="objets" className="scroll-mt-20 border-t border-[#f3eee4]/15">
+        <div className="mx-auto grid max-w-6xl gap-10 px-6 py-20 sm:py-24 md:grid-cols-[1fr_1.4fr] md:gap-16">
+          <div>
+            <h2 className="text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+              {t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send")}
+            </h2>
+            <p className="mt-6 max-w-sm text-[0.9375rem] leading-relaxed text-[#f3eee4]/60">
+              {t("De l'enveloppe au canapé. Une photo de l'objet est demandée.", "Dalla busta al divano. Serve una foto dell'oggetto.", "From an envelope to a sofa. A photo of the item is required.")}{" "}
+              <Link href="/moov/objets-interdits" className="text-[#f3eee4]/85 underline decoration-[#ff7d00] underline-offset-4">
+                {t("Objets interdits", "Oggetti vietati", "Prohibited items")}
+              </Link>
+            </p>
+          </div>
+          <ul>
+            {sizes.map((z) => (
+              <li key={z.name} className="flex items-baseline justify-between gap-6 border-t border-[#f3eee4]/10 py-3.5">
+                <span className="text-[0.9375rem] font-medium">
+                  {z.name}
+                  {z.soon && <span className="ml-3 text-[12px] font-normal text-[#f3eee4]/50">{soon}</span>}
+                </span>
+                <span className="text-right text-[0.9375rem] text-[#f3eee4]/70">{z.example}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </section>
 
@@ -313,6 +518,32 @@ export default async function MoovPage() {
           {SUPPORT_EMAIL}
         </a>
       </section>
+    </div>
+  );
+}
+
+/** Liste « Pour qui ? » : petit libellé orange, puis une ligne par public. */
+function AudienceList({
+  label,
+  items,
+  children,
+}: {
+  label: string;
+  items: { who: string; what: string }[];
+  children?: React.ReactNode;
+}) {
+  return (
+    <div>
+      <p className="text-[13px] text-[#ff7d00]">{label}</p>
+      <ul className="mt-5">
+        {items.map((item) => (
+          <li key={item.who} className="border-t border-[#f3eee4]/10 py-5">
+            <h3 className="text-lg font-semibold">{item.who}</h3>
+            <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-[#f3eee4]/75">{item.what}</p>
+          </li>
+        ))}
+      </ul>
+      {children}
     </div>
   );
 }

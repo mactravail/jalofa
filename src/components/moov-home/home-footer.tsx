@@ -19,7 +19,8 @@ export async function HomeFooter() {
       title: "Jalofa Moov",
       links: [
         { href: "/moov", label: t("À propos de JALOFA", "Chi è JALOFA", "About JALOFA") },
-        { href: "/moov", label: t("Envoyer un colis", "Spedisci un pacco", "Send a parcel") },
+        { href: "/moov#services", label: t("Nos services", "I nostri servizi", "Our services") },
+        { href: "/moov#pour-qui", label: t("Boutiques et e-commerce", "Negozi ed e-commerce", "Shops and e-commerce") },
         { href: "/moov/porter-des-colis", label: t("Proposer un trajet", "Offri un tragitto", "Offer a trip") },
       ],
     },
