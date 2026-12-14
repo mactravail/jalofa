@@ -67,10 +67,8 @@ export default async function MoovPage() {
   // vraies captures de l'app (store/app_store_src/raw, réduites dans public/moov/hero/)
   // et photos de la marque. Trois couleurs : noir, crème, orange.
   // Contenu (même jour) : services, publics (particuliers, boutiques, e-commerce…),
-  // objets. Seules des fonctions qui existent ; l'annonce de colis (§0.53) n'est pas
-  // encore dans l'app publiée : marquée « Bientôt ».
+  // objets. Plus de pastille « Bientôt » (propriétaire, 14/12/2026).
   const lang = locale === "it" ? "it" : locale === "en" ? "en" : "fr";
-  const soon = t("Bientôt", "Presto", "Soon");
 
   const intro = [
     t(
@@ -85,7 +83,7 @@ export default async function MoovPage() {
     t("Wave, Orange Money, carte, Apple Pay, Google Pay", "Carta, Apple Pay, Google Pay, Wave, Orange Money", "Card, Apple Pay, Google Pay, Wave, Orange Money"),
   ];
 
-  const services: { id: string; icon: LucideIcon; title: string; text: string; soon?: boolean }[] = [
+  const services: { id: string; icon: LucideIcon; title: string; text: string }[] = [
     {
       id: "en-ville",
       icon: Bike,
@@ -248,7 +246,7 @@ export default async function MoovPage() {
     },
   ];
 
-  const sizes: { icon: LucideIcon; name: string; example: string; soon?: boolean }[] = [
+  const sizes: { icon: LucideIcon; name: string; example: string }[] = [
     { icon: Mail, name: t("Petit", "Piccolo", "Small"), example: t("Enveloppe, papiers, bijoux", "Busta, documenti, gioielli", "Envelope, documents, jewellery") },
     { icon: Package, name: t("Moyen", "Medio", "Medium"), example: t("Boîte à chaussures, vêtements", "Scatola da scarpe, vestiti", "Shoebox, clothes") },
     { icon: Briefcase, name: t("Grand", "Grande", "Large"), example: t("Valise cabine, carton", "Valigia da cabina, scatolone", "Cabin bag, box") },
@@ -257,7 +255,6 @@ export default async function MoovPage() {
       icon: Sofa,
       name: t("Encombrant", "Ingombrante", "Bulky"),
       example: t("Vélo, armoire, canapé, frigo", "Bici, armadio, divano, frigo", "Bike, wardrobe, sofa, fridge"),
-      soon: true,
     },
   ];
 
@@ -418,10 +415,7 @@ export default async function MoovPage() {
                 id={s.id}
                 className={`${CARD} scroll-mt-24 flex flex-col ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === services.length - 1 ? "sm:col-span-2 lg:col-span-3" : ""}`}
               >
-                <div className="flex items-center justify-between">
-                  <IconTile icon={s.icon} />
-                  {s.soon && <SoonPill>{soon}</SoonPill>}
-                </div>
+                <IconTile icon={s.icon} />
                 <h3 className="mt-6 text-xl font-semibold">{s.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-[#f3eee4]/70">{s.text}</p>
               </article>
@@ -558,7 +552,6 @@ export default async function MoovPage() {
                 </div>
                 <h3 className="mt-5 text-lg font-semibold">{z.name}</h3>
                 <p className="mt-1.5 text-[14px] leading-snug text-[#f3eee4]/65">{z.example}</p>
-                {z.soon && <SoonPill className="mt-3">{soon}</SoonPill>}
               </div>
             ))}
           </div>
@@ -688,13 +681,6 @@ function IconTile({ icon: Icon }: { icon: LucideIcon }) {
   );
 }
 
-function SoonPill({ children, className = "" }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span className={`rounded-full border border-[#ff7d00]/50 px-2.5 py-0.5 text-[12px] text-[#ff7d00] ${className}`}>
-      {children}
-    </span>
-  );
-}
 
 /** Étapes numérotées, reliées par un filet vertical. */
 function Steps({ steps }: { steps: string[] }) {
