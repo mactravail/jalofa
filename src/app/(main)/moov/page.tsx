@@ -83,7 +83,7 @@ export default async function MoovPage() {
     t("Wave, Orange Money, carte, Apple Pay, Google Pay", "Carta, Apple Pay, Google Pay, Wave, Orange Money", "Card, Apple Pay, Google Pay, Wave, Orange Money"),
   ];
 
-  const services: { id: string; icon: LucideIcon; title: string; text: string }[] = [
+  const services: { id: string; icon: LucideIcon; title: string; text: string; details?: string[] }[] = [
     {
       id: "en-ville",
       icon: Bike,
@@ -132,10 +132,22 @@ export default async function MoovPage() {
       icon: Boxes,
       title: t("Déménagement", "Trasloco", "Moving"),
       text: t(
-        "Un studio, quelques meubles, des cartons : publiez une annonce avec une photo de chaque objet. Des livreurs avec un véhicule adapté vous proposent leur prix, en ville ou d'une ville à l'autre.",
-        "Un monolocale, qualche mobile, degli scatoloni: pubblica un annuncio con una foto di ogni oggetto. Corrieri con un veicolo adatto ti propongono il loro prezzo, in città o da una città all'altra.",
-        "A studio, a few pieces of furniture, some boxes: post a listing with a photo of each item. Couriers with a suitable vehicle offer their price, in town or between cities.",
+        "Un studio, quelques meubles, des cartons : publiez une annonce. Des livreurs avec un véhicule adapté vous proposent leur prix, en ville ou d'une ville à l'autre. Dans l'annonce, précisez :",
+        "Un monolocale, qualche mobile, degli scatoloni: pubblica un annuncio. Corrieri con un veicolo adatto ti propongono il loro prezzo, in città o da una città all'altra. Nell'annuncio indica:",
+        "A studio, a few pieces of furniture, some boxes: post a listing. Couriers with a suitable vehicle offer their price, in town or between cities. In the listing, say:",
       ),
+      // Les champs réels de l'annonce (§0.53) ; étage et ascenseur s'écrivent dans la description.
+      details: [
+        t(
+          "Ce qu'il faut déplacer, avec une photo de chaque objet (ex. « canapé 3 places, 2e étage sans ascenseur »)",
+          "Cosa c'è da spostare, con una foto di ogni oggetto (es. «divano 3 posti, 2° piano senza ascensore»)",
+          "What needs moving, with a photo of each item (e.g. \"3-seater sofa, 2nd floor, no lift\")",
+        ),
+        t("La taille et le poids approximatif", "Le dimensioni e il peso indicativo", "The size and approximate weight"),
+        t("L'adresse de départ et l'adresse d'arrivée", "L'indirizzo di partenza e quello di arrivo", "The pick-up and drop-off addresses"),
+        t("Le jour souhaité", "Il giorno che preferisci", "The day you want"),
+        t("Votre prix, si vous le souhaitez", "Il tuo prezzo, se vuoi", "Your price, if you wish"),
+      ],
     },
   ];
 
@@ -418,6 +430,16 @@ export default async function MoovPage() {
                 <IconTile icon={s.icon} />
                 <h3 className="mt-6 text-xl font-semibold">{s.title}</h3>
                 <p className="mt-3 text-[15px] leading-relaxed text-[#f3eee4]/70">{s.text}</p>
+                {s.details && (
+                  <ul className="mt-4 space-y-2">
+                    {s.details.map((d) => (
+                      <li key={d} className="flex items-start gap-2.5 text-[14px] leading-snug text-[#f3eee4]/85">
+                        <Check className="mt-0.5 size-4 shrink-0 text-[#ff7d00]" strokeWidth={2.5} />
+                        {d}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </article>
             ))}
           </div>
