@@ -54,6 +54,7 @@ export const en: Record<string, string> = {
   "Conditions générales": "Terms and conditions",
   "Confidentialité": "Privacy",
   "Mentions légales": "Legal notice",
+  "Cookies": "Cookies",
 
   // Panier et rappel de tenue (ouverts depuis l'en-tête)
   "Mon panier": "My cart",

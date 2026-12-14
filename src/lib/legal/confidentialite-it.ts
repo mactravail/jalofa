@@ -101,7 +101,7 @@ export const CONFIDENTIALITE_SECTIONS_IT: LegalClause[] = [
   },
   {
     title: "14. Cookie",
-    body: `${APP_NAME} utilizza cookie tecnici indispensabili al funzionamento del sito (sessione, carrello, preferenze). Nessun cookie pubblicitario di terze parti viene installato senza il tuo consenso. Puoi configurare il tuo browser per limitare i cookie, con il rischio di ridurre alcune funzionalità.`,
+    body: `${APP_NAME} utilizza cookie tecnici indispensabili al funzionamento del sito (sessione, carrello, lingua). Solo con il tuo consenso conta anche le visite (pagine viste, sito di provenienza, tipo di dispositivo, paese, tempo passato) con un identificativo casuale, senza pubblicità né condivisione. Nessun cookie pubblicitario né strumento di altre aziende. Il dettaglio, e la tua scelta modificabile in qualsiasi momento, sono nella pagina Cookie (jalofa.com/it/cookies).`,
   },
   {
     title: "15. Recensioni, foto e contenuti pubblici",

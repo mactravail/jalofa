@@ -83,6 +83,9 @@ export async function HomeFooter() {
             <Link href="/mentions-legales" className="hover:text-[#f3eee4]">
               {t("Mentions légales", "Note legali", "Legal notice")}
             </Link>
+            <Link href="/cookies" className="hover:text-[#f3eee4]">
+              {t("Cookies", "Cookie", "Cookies")}
+            </Link>
             <LanguageSwitcher />
           </nav>
         </div>

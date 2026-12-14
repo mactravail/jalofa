@@ -117,7 +117,7 @@ const SECTIONS: LegalClause[] = [
   },
   {
     title: "14. Cookies",
-    body: `${APP_NAME} utilise des cookies techniques indispensables au fonctionnement du site (session, panier, préférences). Aucun cookie publicitaire tiers n'est déposé sans votre consentement. Vous pouvez configurer votre navigateur pour limiter les cookies, au risque de dégrader certaines fonctionnalités.`,
+    body: `${APP_NAME} utilise des cookies techniques indispensables au fonctionnement du site (session, panier, langue). Avec votre accord seulement, il compte aussi les visites (pages vues, site d'origine, type d'appareil, pays, temps passé) grâce à un identifiant tiré au hasard, sans publicité ni partage. Aucun cookie publicitaire ni outil d'une autre entreprise. Le détail, et votre choix modifiable à tout moment, sont sur la page Cookies (jalofa.com/cookies).`,
   },
   {
     title: "15. Avis, photos et contenus publics",

@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
 import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 
+import { CookieBanner } from "@/components/cookie-banner";
 import { PageTracker } from "@/components/page-tracker";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -126,6 +127,7 @@ export default async function RootLayout({
             <Suspense>
               <PageTracker />
             </Suspense>
+            <CookieBanner />
           </LocaleProvider>
         </ThemeProvider>
       </body>

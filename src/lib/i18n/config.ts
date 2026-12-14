@@ -9,13 +9,13 @@ export type Locale = (typeof LOCALES)[number];
 
 /**
  * L'anglais (/en, 08/12/2026) ne couvre que Jalofa Moov : l'accueil et les
- * pages /moov. Partout ailleurs (boutiques, compte, admin…), une page demandée
+ * pages /moov, plus la page /cookies (commune à tout le site). Partout ailleurs (boutiques, compte, admin…), une page demandée
  * en anglais est servie en français, sans préfixe.
  */
 export function localeSupportsPath(locale: Locale, path: string): boolean {
   if (locale !== "en") return true;
   const p = path.split(/[?#]/)[0] || "/";
-  return p === "/" || p === "/moov" || p.startsWith("/moov/");
+  return p === "/" || p === "/moov" || p.startsWith("/moov/") || p === "/cookies";
 }
 
 export const DEFAULT_LOCALE: Locale = "fr";

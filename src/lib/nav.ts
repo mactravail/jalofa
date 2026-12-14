@@ -47,4 +47,5 @@ export const FOOTER_LEGAL_LINKS: NavLink[] = [
   { href: "/conditions", label: "Conditions générales" },
   { href: "/confidentialite", label: "Confidentialité" },
   { href: "/mentions-legales", label: "Mentions légales" },
+  { href: "/cookies", label: "Cookies" },
 ];

@@ -1,7 +1,9 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+
+import { readConsent, subscribeConsent } from "@/lib/consent";
 
 /**
  * Compte les visites du site pour l'admin (« Statistiques »).
@@ -12,7 +14,8 @@ import { useEffect } from "react";
  *
  * Rien de personnel : un identifiant aléatoire dans le navigateur, pas de
  * cookie, pas de nom. L'admin et les pros (dès qu'ils ouvrent leur espace) ne sont
- * pas comptés.
+ * pas comptés. Seulement si le visiteur a accepté (bandeau cookies, /cookies) :
+ * sans choix ou après un refus, rien n'est enregistré ni envoyé.
  */
 
 const VISITOR_KEY = "jalofa-vid";
@@ -51,9 +54,14 @@ export function PageTracker() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const category = searchParams.get("category");
+  const allowed = useSyncExternalStore(
+    subscribeConsent,
+    () => readConsent() === "all",
+    () => false,
+  );
 
   useEffect(() => {
-    if (!pathname) return;
+    if (!pathname || !allowed) return;
 
     let ids: { vid: string; sid: string };
     try {
@@ -106,7 +114,7 @@ export function PageTracker() {
       document.removeEventListener("visibilitychange", onVisibility);
       send({ t: "leave", id, ms: total() });
     };
-  }, [pathname, category]);
+  }, [pathname, category, allowed]);
 
   return null;
 }

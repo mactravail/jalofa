@@ -35,6 +35,7 @@ export const it: Record<string, string> = {
   "Conditions générales": "Condizioni generali",
   "Confidentialité": "Privacy",
   "Mentions légales": "Note legali",
+  "Cookies": "Cookie",
   "Navigation principale": "Navigazione principale",
   "Accueil": "Home",
   "Modèles": "Modelli",
