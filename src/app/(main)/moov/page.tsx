@@ -6,6 +6,7 @@ import {
   Bike,
   Briefcase,
   Building2,
+  Boxes,
   Car,
   Check,
   Globe,
@@ -126,6 +127,20 @@ export default async function MoovPage() {
       ),
       soon: true,
     },
+    {
+      // 14/12/2026 (propriétaire : « on peut aussi utiliser l'app pour un déménagement ») :
+      // c'est l'annonce de colis (10 objets, une photo chacun, jusqu'à armoire / canapé / frigo,
+      // en ville ou entre deux villes). Donc « Bientôt », comme l'annonce.
+      id: "demenagement",
+      icon: Boxes,
+      title: t("Déménagement", "Trasloco", "Moving"),
+      text: t(
+        "Un studio, quelques meubles, des cartons : publiez une annonce avec une photo de chaque objet. Des livreurs avec un véhicule adapté vous proposent leur prix, en ville ou d'une ville à l'autre.",
+        "Un monolocale, qualche mobile, degli scatoloni: pubblica un annuncio con una foto di ogni oggetto. Corrieri con un veicolo adatto ti propongono il loro prezzo, in città o da una città all'altra.",
+        "A studio, a few pieces of furniture, some boxes: post a listing with a photo of each item. Couriers with a suitable vehicle offer their price, in town or between cities.",
+      ),
+      soon: true,
+    },
   ];
 
   const sendSteps = [
@@ -165,9 +180,9 @@ export default async function MoovPage() {
       icon: User,
       who: t("Particuliers", "Privati", "Individuals"),
       what: t(
-        "Un cadeau pour la famille, un objet vendu en ligne, des papiers, un petit meuble.",
-        "Un regalo per la famiglia, un oggetto venduto online, dei documenti, un piccolo mobile.",
-        "A gift for family, an item sold online, documents, a small piece of furniture.",
+        "Un cadeau pour la famille, un objet vendu en ligne, des papiers, un petit déménagement.",
+        "Un regalo per la famiglia, un oggetto venduto online, dei documenti, un piccolo trasloco.",
+        "A gift for family, an item sold online, documents, a small move.",
       ),
     },
     {
@@ -398,9 +413,13 @@ export default async function MoovPage() {
               "In town or across the world, you see the total price before choosing.",
             )}
           />
-          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {services.map((s) => (
-              <article key={s.id} id={s.id} className={`${CARD} scroll-mt-24 flex flex-col`}>
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+            {services.map((s, i) => (
+              <article
+                key={s.id}
+                id={s.id}
+                className={`${CARD} scroll-mt-24 flex flex-col ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${i === services.length - 1 ? "sm:col-span-2 lg:col-span-3" : ""}`}
+              >
                 <div className="flex items-center justify-between">
                   <IconTile icon={s.icon} />
                   {s.soon && <SoonPill>{soon}</SoonPill>}

@@ -55,6 +55,7 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
         { href: "/moov#entre-pays", label: t("Entre villes et pays", "Tra città e paesi", "Between cities and countries") },
         { href: "/moov#deux-etapes", label: t("Jusqu'à la porte, en deux étapes", "Fino alla porta, in due tappe", "To the door, in two legs") },
         { href: "/moov#annonce", label: t("Annonce de colis", "Annuncio di pacco", "Parcel listing") },
+        { href: "/moov#demenagement", label: t("Déménagement", "Trasloco", "Moving") },
         { href: "/moov#objets", label: t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send") },
       ],
     },
