@@ -4,6 +4,7 @@ import Link from "@/components/i18n/link";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { APP_NAME } from "@/lib/constants";
 import { pickText } from "@/lib/i18n/pick";
+import { PICKUP_POINTS_OPEN } from "@/lib/logistic/pickup-points";
 import { getLocale } from "@/lib/i18n/server";
 
 /**
@@ -22,6 +23,9 @@ export async function HomeFooter() {
         { href: "/moov#services", label: t("Nos services", "I nostri servizi", "Our services") },
         { href: "/moov#objets", label: t("Ce que vous pouvez envoyer", "Cosa puoi spedire", "What you can send") },
         { href: "/moov/porter-des-colis", label: t("Porter des colis", "Porta pacchi", "Carry parcels") },
+        ...(PICKUP_POINTS_OPEN
+          ? [{ href: "/moov/point-de-recuperation", label: t("Devenir point de récupération", "Diventa punto di ritiro", "Become a pickup point") }]
+          : []),
       ],
     },
     {
@@ -36,7 +40,8 @@ export async function HomeFooter() {
     {
       title: t("Aide", "Aiuto", "Help"),
       links: [
-        { href: "/moov/faq", label: t("Aide et support", "Aiuto e supporto", "Help and support") },
+        { href: "/moov/aide", label: t("Centre d'aide", "Centro assistenza", "Help centre") },
+        { href: "/moov/faq", label: t("Questions fréquentes", "Domande frequenti", "FAQ") },
         { href: "/moov/conditions", label: t("Conditions d'utilisation", "Condizioni d'uso", "Terms of use") },
         { href: "/moov/confidentialite", label: t("Confidentialité", "Privacy", "Privacy") },
       ],

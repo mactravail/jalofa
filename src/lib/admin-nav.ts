@@ -36,6 +36,7 @@ import {
   ShieldCheck,
   Sparkles,
   Star,
+  Store,
   ThumbsUp,
   Undo2,
   UserCog,
@@ -43,6 +44,7 @@ import {
 } from "lucide-react";
 
 import type { Tone } from "@/components/admin/tones";
+import { PICKUP_POINTS_OPEN } from "@/lib/logistic/pickup-points";
 
 /**
  * Le menu de l'espace d'administration — la vigie de la place de marché. Comme
@@ -102,6 +104,7 @@ export type AdminNavId =
   | "logisticReferral"
   | "logisticCommercials"
   | "logisticBusinessRequests"
+  | "logisticPickupPoints"
   | "logisticAnnouncements"
   | "logisticTexts"
   | "logisticStats"
@@ -335,6 +338,9 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { id: "logisticReferral", href: `${LOGISTIC_ROOT}/parrainage`, label: "Parrainage", icon: Gift },
       { id: "logisticCommercials", href: `${LOGISTIC_ROOT}/commerciaux`, label: "Commerciaux", icon: Briefcase },
       { id: "logisticBusinessRequests", href: `${LOGISTIC_ROOT}/demandes-pros`, label: "Demandes pros", icon: Inbox },
+      ...(PICKUP_POINTS_OPEN
+        ? [{ id: "logisticPickupPoints" as const, href: `${LOGISTIC_ROOT}/points-de-recuperation`, label: "Points de récupération", icon: Store }]
+        : []),
       { id: "logisticZones", href: `${LOGISTIC_ROOT}/zones`, label: "Villes et zones", icon: MapPinned },
     ],
   },

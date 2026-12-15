@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 
 import { getFabrics, getModels, getTailors } from "@/lib/data";
 import { modelHref } from "@/lib/model-href";
+import { PICKUP_POINTS_OPEN } from "@/lib/logistic/pickup-points";
 
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://jalofa.com").replace(/\/+$/, "");
 
@@ -19,6 +20,8 @@ const STATIC_PAGES: { path: string; priority: number }[] = [
   { path: "/inspiration", priority: 0.6 },
   { path: "/faq", priority: 0.5 },
   { path: "/moov", priority: 0.8 },
+  { path: "/moov/aide", priority: 0.6 },
+  ...(PICKUP_POINTS_OPEN ? [{ path: "/moov/point-de-recuperation", priority: 0.6 }] : []),
   { path: "/moov/faq", priority: 0.4 },
   { path: "/moov/conditions", priority: 0.2 },
   { path: "/moov/termes-livreur", priority: 0.2 },

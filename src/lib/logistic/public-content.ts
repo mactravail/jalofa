@@ -85,6 +85,12 @@ export type MoovConfig = {
   serviceFeePercent: number;
   /** Jours entre la livraison et le versement au livreur (Réglages). */
   payoutDelayDays: number;
+  /** Délais de réponse du livreur : en ville (minutes), voyage et voyage en Europe (heures). */
+  responseLocalMinutes: number;
+  responseTripHours: number;
+  responseTripEuropeHours: number;
+  /** « Inviter un ami » ouvert (Réglages). */
+  referralEnabled: boolean;
   storeUrl: string | null;
   /** Fiche App Store (iPhone) : `ios_store_url` de l'admin, ou LOGISTIC_APP_STORE_URL. */
   appStoreUrl: string | null;
@@ -125,6 +131,10 @@ export async function getMoovConfig(): Promise<MoovConfig> {
     commissionPercent: 10,
     serviceFeePercent: 0,
     payoutDelayDays: 3,
+    responseLocalMinutes: 30,
+    responseTripHours: 24,
+    responseTripEuropeHours: 3,
+    referralEnabled: true,
     storeUrl: null,
     appStoreUrl: null,
     supportEmail: null,
@@ -147,6 +157,10 @@ export async function getMoovConfig(): Promise<MoovConfig> {
       commissionPercent: num(c.commission_percent, fallback.commissionPercent),
       serviceFeePercent: num(c.service_fee_percent, fallback.serviceFeePercent),
       payoutDelayDays: num(c.payout_delay_days, fallback.payoutDelayDays),
+      responseLocalMinutes: num(c.response_local_minutes, fallback.responseLocalMinutes),
+      responseTripHours: num(c.response_trip_hours, fallback.responseTripHours),
+      responseTripEuropeHours: num(c.response_trip_europe_hours, fallback.responseTripEuropeHours),
+      referralEnabled: c.referral_enabled !== false,
       // Bouton « Télécharger » seulement quand LOGISTIC_PLAY_STORE_URL est posée
       // dans Vercel (fiche Play Store publique) : le `store_url` de l'admin a une
       // valeur par défaut qui mènerait à une page introuvable avant la sortie.

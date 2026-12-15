@@ -2,22 +2,26 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ChevronDown } from "lucide-react";
 
 import Link from "@/components/i18n/link";
 import { LanguageSwitcher } from "@/components/i18n/language-switcher";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { pickText } from "@/lib/i18n/pick";
+import { PICKUP_POINTS_OPEN } from "@/lib/logistic/pickup-points";
 import { APP_NAME } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 type NavLink = { href: string; label: string };
-type NavItem = { label: string; href?: string; links?: NavLink[] };
+/** `top` : petit mot au-dessus, `main` : grand mot en majuscules (barre d'ordinateur). */
+type NavItem = { label: string; top: string; main: string; href?: string; links?: NavLink[] };
 
 /**
  * En-tête des pages Jalofa Moov (/moov et ses pages), 14/12/2026 (propriétaire :
  * menu « nos services, pour qui… » comme les sites de livraison entre
  * particuliers ; « dans Jalofa Moov on ne doit pas voir Jalofa Couture »).
+ * 15/12/2026 (propriétaire, modèle Fabrique Milano) : entrées sur deux lignes
+ * séparées par un trait vertical, photo sombre derrière la moitié gauche, bouton
+ * « Se connecter » orange et trois traits à droite, aussi sur ordinateur.
  * Aucun lien vers la partie Couture. Ordinateur : menus déroulants au survol ou
  * au clic. Téléphone : menu plein écran, groupes dépliés.
  */
@@ -47,9 +51,16 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
   }, []);
 
   const items: NavItem[] = [
-    { label: t("Envoyer un colis", "Spedisci un pacco", "Send a parcel"), href: "/moov#comment" },
+    {
+      label: t("Envoyer un colis", "Spedisci un pacco", "Send a parcel"),
+      top: t("Envoyer", "Spedisci", "Send"),
+      main: t("Un colis", "Un pacco", "A parcel"),
+      href: "/moov#comment",
+    },
     {
       label: t("Nos services", "Servizi", "Services"),
+      top: t("Nos", "I nostri", "Our"),
+      main: t("Services", "Servizi", "Services"),
       links: [
         { href: "/moov#en-ville", label: t("Livraison en ville", "Consegna in città", "Delivery in town") },
         { href: "/moov#entre-pays", label: t("Entre villes et pays", "Tra città e paesi", "Between cities and countries") },
@@ -61,6 +72,8 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
     },
     {
       label: t("Pour qui ?", "Per chi?", "Who it's for"),
+      top: t("Pour", "Per", "Who"),
+      main: t("Qui ?", "Chi?", "It's for"),
       links: [
         { href: "/moov#particuliers", label: t("Particuliers", "Privati", "Individuals") },
         { href: "/moov#diaspora", label: t("Diaspora", "Diaspora", "Diaspora") },
@@ -72,16 +85,24 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
     },
     {
       label: t("Porter des colis", "Porta pacchi", "Carry parcels"),
+      top: t("Porter", "Porta", "Carry"),
+      main: t("Des colis", "Pacchi", "Parcels"),
       links: [
         { href: "/moov/porter-des-colis", label: t("S'inscrire pour porter des colis", "Iscriviti per portare pacchi", "Sign up to carry parcels") },
         { href: "/moov#voyageurs", label: t("Voyageurs et GP", "Viaggiatori e GP", "Travellers and GPs") },
         { href: "/moov#chauffeurs", label: t("Chauffeurs et livreurs à moto", "Autisti e corrieri in moto", "Drivers and motorbike couriers") },
+        ...(PICKUP_POINTS_OPEN
+          ? [{ href: "/moov/point-de-recuperation", label: t("Devenir point de récupération", "Diventa punto di ritiro", "Become a pickup point") }]
+          : []),
         { href: "/moov/termes-livreur", label: t("Termes livreur", "Termini corriere", "Courier terms") },
       ],
     },
     {
       label: t("Aide", "Aiuto", "Help"),
+      top: t("Besoin", "Hai bisogno", "Need"),
+      main: t("D'aide ?", "D'aiuto?", "Help?"),
       links: [
+        { href: "/moov/aide", label: t("Centre d'aide", "Centro assistenza", "Help centre") },
         { href: "/moov/faq", label: t("Questions fréquentes", "Domande frequenti", "FAQ") },
         { href: "/moov#securite", label: t("Ce qui vous protège", "Cosa ti protegge", "What protects you") },
         { href: "/moov/objets-interdits", label: t("Objets interdits", "Oggetti vietati", "Prohibited items") },
@@ -97,9 +118,15 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
 
   return (
     <header className="sticky top-0 z-40 bg-[#000000] text-[#f3eee4]">
-      <div ref={navRef} className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-6 px-5 md:h-[4.5rem] md:px-7">
+      {/* Photo sombre à gauche, fondue dans le noir : décor seulement. */}
+      <div aria-hidden className="absolute inset-y-0 left-0 w-full overflow-hidden lg:w-[68%]">
+        <Image src="/moov/hero-delivery.jpg" alt="" fill sizes="70vw" className="object-cover object-[center_45%]" />
+        <div className="absolute inset-0 bg-[#000000]/60" />
+        <div className="absolute inset-0 bg-gradient-to-r from-transparent via-transparent to-[#000000]" />
+      </div>
+      <div ref={navRef} className="relative flex h-16 items-center gap-6 px-5 md:h-20 md:px-8 lg:h-24 xl:gap-12 xl:px-12">
         {/* Logo : JALOFA + Moov, renvoie à /moov (pas à l'accueil Couture). */}
-        <Link href="/moov" aria-label="Jalofa Moov" onClick={close} className="flex shrink-0 items-baseline gap-2">
+        <Link href="/moov" aria-label="Jalofa Moov" onClick={close} className="flex shrink-0 flex-col items-center gap-1 md:gap-1.5">
           <Image
             src="/brand/jalofa-logo-sable.png"
             alt={APP_NAME}
@@ -108,14 +135,21 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
             priority
             className="h-5 w-auto select-none md:h-6"
           />
-          <span className="text-lg font-semibold leading-none text-[#ff7d00] md:text-xl">Moov</span>
+          <span className="text-[15px] font-semibold leading-none text-[#ff7d00] md:text-[17px]">Moov</span>
         </Link>
 
         {/* Ordinateur */}
         <nav aria-label={t("Navigation Jalofa Moov", "Navigazione Jalofa Moov", "Jalofa Moov navigation")} className="hidden lg:block">
-          <ul className="flex items-center gap-1">
-            {items.map((item) =>
-              item.links ? (
+          <ul className="flex items-center gap-4 xl:gap-7">
+            {items.map((item) => {
+              const text = (
+                <>
+                  <span className="block text-[11px] leading-tight font-normal text-[#f3eee4]/80 xl:text-[12px]">{item.top}</span>
+                  <span className="block text-[16px] leading-tight font-bold whitespace-nowrap uppercase xl:text-[21px]">{item.main}</span>
+                </>
+              );
+              const box = "block border-l border-[#f3eee4]/80 py-0.5 pl-2.5 text-left transition-colors hover:text-[#ff7d00]";
+              return item.links ? (
                 <li
                   key={item.label}
                   className="relative"
@@ -126,13 +160,12 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
                     type="button"
                     aria-expanded={openMenu === item.label}
                     onClick={() => setOpenMenu((v) => (v === item.label ? null : item.label))}
-                    className="flex items-center gap-1 rounded-lg px-3 py-2 text-[15px] transition-colors hover:text-[#ff7d00]"
+                    className={cn(box, openMenu === item.label && "text-[#ff7d00]")}
                   >
-                    {item.label}
-                    <ChevronDown aria-hidden className={cn("size-4 transition-transform", openMenu === item.label && "rotate-180")} />
+                    {text}
                   </button>
                   {openMenu === item.label && (
-                    <div className="absolute left-0 top-full pt-2">
+                    <div className="absolute top-full left-0 pt-3">
                       <ul className="min-w-64 rounded-xl border border-[#f3eee4]/10 bg-[#141414] p-2 shadow-2xl shadow-black/60">
                         {item.links.map((l) => (
                           <li key={l.href}>
@@ -151,64 +184,62 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
                 </li>
               ) : (
                 <li key={item.label}>
-                  <Link href={item.href!} onClick={close} className="block rounded-lg px-3 py-2 text-[15px] transition-colors hover:text-[#ff7d00]">
-                    {item.label}
+                  <Link href={item.href!} onClick={close} className={box}>
+                    {text}
                   </Link>
                 </li>
-              ),
-            )}
+              );
+            })}
           </ul>
         </nav>
 
-        <div className="flex items-center gap-3 md:gap-5">
+        <div className="ml-auto flex items-center gap-3 md:gap-5">
           <LanguageSwitcher className="hidden text-[#f3eee4] sm:flex" />
           {isAuthenticated ? (
             userMenu
           ) : (
-            <Link href="/connexion" className="hidden text-[15px] transition-opacity hover:opacity-70 sm:inline">
+            <Link href="/connexion" className="hidden rounded-md bg-[#ff7d00] px-4 py-2 text-[14px] font-semibold tracking-[0.04em] whitespace-nowrap text-[#000000] uppercase transition-opacity hover:opacity-85 sm:inline-block">
               {t("Se connecter", "Accedi", "Sign in")}
             </Link>
           )}
-          <Link
-            href="/moov#telecharger"
-            onClick={close}
-            className="hidden rounded-full bg-[#e2dcce] px-4 py-2 text-[14px] font-medium text-[#000000] transition-opacity hover:opacity-85 md:inline-block"
-          >
-            {t("Télécharger l'app", "Scarica l'app", "Get the app")}
-          </Link>
+          <span aria-hidden className="hidden h-14 w-px bg-[#f3eee4]/20 lg:block" />
           <button
             type="button"
-            onClick={() => setMobileOpen((v) => !v)}
+            onClick={() => {
+              setOpenMenu(null);
+              setMobileOpen((v) => !v);
+            }}
             aria-expanded={mobileOpen}
             aria-controls="moov-menu"
             aria-label={t("Menu", "Menu", "Menu")}
-            className="-mr-2 grid size-10 place-items-center lg:hidden"
+            className="-mr-2 grid size-10 place-items-center"
           >
-            <span aria-hidden className="flex w-6 flex-col gap-[7px]">
-              <span className={cn("h-px w-full bg-current transition-transform", mobileOpen && "translate-y-[4px] rotate-45")} />
-              <span className={cn("h-px w-full bg-current transition-transform", mobileOpen && "-translate-y-[4px] -rotate-45")} />
+            <span aria-hidden className="flex w-6 flex-col gap-[5px]">
+              <span className={cn("h-0.5 w-full bg-current transition-transform", mobileOpen && "translate-y-[7px] rotate-45")} />
+              <span className={cn("h-0.5 w-full bg-current transition-opacity", mobileOpen && "opacity-0")} />
+              <span className={cn("h-0.5 w-full bg-current transition-transform", mobileOpen && "-translate-y-[7px] -rotate-45")} />
             </span>
           </button>
         </div>
       </div>
 
-      {/* Téléphone et tablette */}
+      {/* Menu complet (trois traits) : liste sur téléphone, colonnes sur ordinateur. */}
       {mobileOpen && (
         <nav
           id="moov-menu"
           aria-label={t("Navigation Jalofa Moov", "Navigazione Jalofa Moov", "Jalofa Moov navigation")}
-          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#f3eee4]/10 px-5 pt-2 pb-8 lg:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[#f3eee4]/10 bg-[#000000] px-5 pt-2 pb-8 md:max-h-[calc(100dvh-5rem)] md:px-8 lg:max-h-[calc(100dvh-6rem)] lg:pt-8 xl:px-12"
         >
-          <ul>
+          <ul className="lg:grid lg:grid-cols-5 lg:gap-8">
             {items.map((item) => (
-              <li key={item.label} className="border-b border-[#f3eee4]/10 py-4">
+              <li key={item.label} className="border-b border-[#f3eee4]/10 py-4 lg:border-b-0 lg:py-0">
                 {item.links ? (
                   <>
                     <p className="text-[13px] text-[#ff7d00]">{item.label}</p>
                     <ul className="mt-2">
                       {item.links.map((l) => (
                         <li key={l.href}>
-                          <Link href={l.href} onClick={close} className="block py-2 text-[17px] transition-colors hover:text-[#ff7d00]">
+                          <Link href={l.href} onClick={close} className="block py-2 text-[17px] lg:text-[15px] transition-colors hover:text-[#ff7d00]">
                             {l.label}
                           </Link>
                         </li>
@@ -223,7 +254,7 @@ export function MoovNav({ isAuthenticated, userMenu }: { isAuthenticated: boolea
               </li>
             ))}
           </ul>
-          <div className="mt-6 flex flex-col gap-3">
+          <div className="mt-6 flex flex-col gap-3 lg:hidden">
             <Link
               href="/moov#telecharger"
               onClick={close}

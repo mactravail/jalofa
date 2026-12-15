@@ -31,6 +31,7 @@ import Link from "@/components/i18n/link";
 import { getLocale } from "@/lib/i18n/server";
 import { pickText } from "@/lib/i18n/pick";
 import { getMoovConfig, moovPageTitle, type MoovPageSlug } from "@/lib/logistic/public-content";
+import { PICKUP_POINTS_OPEN } from "@/lib/logistic/pickup-points";
 
 // Page de l'app mobile Jalofa Moov. Les textes légaux sous /moov/… sont lus en
 // direct dans la base de l'app (src/lib/logistic/public-content.ts).
@@ -235,7 +236,7 @@ export default async function MoovPage() {
     },
   ];
 
-  const carriers: { id: string; icon: LucideIcon; who: string; what: string }[] = [
+  const carriers: { id: string; icon: LucideIcon; who: string; what: string; link?: { href: string; label: string } }[] = [
     {
       id: "voyageurs",
       icon: Luggage,
@@ -255,6 +256,17 @@ export default async function MoovPage() {
         "Guidi già in città o tra due città: guadagna su ogni consegna.",
         "You already drive in town or between cities: earn money on every job.",
       ),
+    },
+    {
+      id: "points",
+      icon: Store,
+      who: t("Points de récupération", "Punti di ritiro", "Pickup points"),
+      what: t(
+        "Maison, boutique ou lieu de travail : gardez les colis du quartier et gagnez sur chaque colis remis.",
+        "Casa, negozio o luogo di lavoro: custodisci i pacchi del quartiere e guadagna su ogni pacco consegnato.",
+        "Home, shop or workplace: keep your neighbourhood's parcels and earn on each one handed over.",
+      ),
+      link: { href: "/moov/point-de-recuperation", label: t("Proposer mon lieu", "Proponi il tuo luogo", "Offer my place") },
     },
   ];
 
@@ -543,12 +555,18 @@ export default async function MoovPage() {
                 </Link>
               </div>
               <ul className="grid gap-4 self-end">
-                {carriers.map((c) => (
+                {carriers.filter((c) => c.id !== "points" || PICKUP_POINTS_OPEN).map((c) => (
                   <li key={c.id} id={c.id} className="flex scroll-mt-24 gap-4 rounded-2xl border border-[#f3eee4]/10 bg-[#000000]/60 p-5 backdrop-blur">
                     <IconTile icon={c.icon} />
                     <div>
                       <h4 className="text-lg font-semibold">{c.who}</h4>
                       <p className="mt-1 text-[15px] leading-relaxed text-[#f3eee4]/70">{c.what}</p>
+                      {c.link && (
+                        <Link href={c.link.href} className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-semibold text-[#ff7d00] hover:underline">
+                          {c.link.label}
+                          <ArrowRight aria-hidden className="size-4" />
+                        </Link>
+                      )}
                     </div>
                   </li>
                 ))}

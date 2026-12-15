@@ -96,7 +96,7 @@ const LABELS: Record<string, string> = {
   pause_message_fr: "Message de pause (FR)",
   pause_message_it: "Message de pause (IT)",
   courier_signups_open: "Inscriptions livreurs ouvertes",
-  sender_id_required: "Pièce d'identité exigée pour envoyer",
+  sender_id_required: "Pièce d'identité obligatoire entre deux pays",
 };
 
 function show(v: unknown) {
