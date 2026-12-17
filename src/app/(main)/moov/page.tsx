@@ -368,19 +368,6 @@ export default async function MoovPage() {
                 outline
               />
             </div>
-
-            <ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[#f3eee4]/80">
-              {[
-                t("Inscription gratuite", "Iscrizione gratuita", "Free sign-up"),
-                t("Code de livraison", "Codice di consegna", "Delivery code"),
-                t("Voyageurs vérifiés", "Viaggiatori verificati", "Verified travellers"),
-              ].map((item) => (
-                <li key={item} className="flex items-center gap-2">
-                  <span aria-hidden className="text-[#ff7d00]">✓</span>
-                  {item}
-                </li>
-              ))}
-            </ul>
           </div>
 
           <HeroVisual
