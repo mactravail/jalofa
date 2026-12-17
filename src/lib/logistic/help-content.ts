@@ -101,8 +101,8 @@ export function moovHelp(locale: Locale, config: MoovConfig): HelpGroup[] {
             t("Appuyez sur le gros bouton de l'accueil, « Demander une livraison ».", "Tocca il grande pulsante della home, «Richiedi una consegna».", "Tap the big button on the home screen, “Request a delivery”."),
             t("Décrivez l'objet et ajoutez une photo de chaque paquet (10 au plus).", "Descrivi l'oggetto e aggiungi una foto di ogni pacco (massimo 10).", "Describe the item and add a photo of each package (10 at most)."),
             t("Indiquez la taille, le poids, les adresses et la date souhaitée.", "Indica dimensioni, peso, indirizzi e data desiderata.", "Enter the size, weight, addresses and preferred date."),
-            t("Proposez votre prix si vous le souhaitez, puis publiez.", "Se vuoi, proponi il tuo prezzo, poi pubblica.", "Offer your own price if you wish, then post."),
-            t("Les livreurs de la zone vous font une offre. Vous en choisissez une et vous payez.", "I corrieri della zona ti fanno un'offerta. Ne scegli una e paghi.", "Couriers in the area make you an offer. You choose one and pay."),
+            t("Choisissez « Les livreurs proposent leur prix » ou « Je fixe mon prix », puis publiez.", "Scegli «I corrieri propongono il loro prezzo» o «Fisso il mio prezzo», poi pubblica.", "Choose “Couriers offer their price” or “I set my price”, then post."),
+            t("Les livreurs de la zone vous font une offre (ou acceptent votre prix). Vous en choisissez une et vous payez.", "I corrieri della zona ti fanno un'offerta (o accettano il tuo prezzo). Ne scegli una e paghi.", "Couriers in the area make you an offer (or accept your price). You choose one and pay."),
           ],
         },
         {
@@ -175,16 +175,16 @@ export function moovHelp(locale: Locale, config: MoovConfig): HelpGroup[] {
         },
         {
           q: t("Que faut-il pour envoyer dans un autre pays ?", "Cosa serve per spedire in un altro paese?", "What do I need to send to another country?"),
-          list: [
-            t("Votre carte d'identité ou votre passeport, en photo", "La foto della tua carta d'identità o del passaporto", "A photo of your ID card or passport"),
-            t("Un selfie où vous tenez la pièce", "Un selfie in cui tieni il documento", "A selfie of you holding it"),
-            t("Votre numéro de téléphone confirmé", "Il tuo numero di telefono confermato", "Your confirmed phone number"),
-          ],
           a: [
             t(
-              "C'est obligatoire, pour protéger le livreur qui passe la frontière avec votre colis. Vous le faites une seule fois, dans Profil → Ma pièce d'identité.",
-              "È obbligatorio, per proteggere il corriere che passa la frontiera con il tuo pacco. Lo fai una sola volta, in Profilo → Il mio documento.",
-              "This is required, to protect the courier who crosses the border with your parcel. You only do it once, in Profile → My ID.",
+              "Rien de plus qu'un envoi en ville : le poids, la taille, le trajet et une photo de l'objet. Aucune pièce d'identité n'est demandée pour envoyer.",
+              "Niente di più che per una spedizione in città: peso, dimensioni, tragitto e una foto dell'oggetto. Per spedire non serve nessun documento d'identità.",
+              "Nothing more than for a shipment in town: weight, size, route and a photo of the item. No ID is needed to send a parcel.",
+            ),
+            t(
+              "Entre deux pays, seuls les GP validés par Jalofa (avion, fret aérien, bateau, conteneur…) peuvent porter votre colis : l'app ne vous montre qu'eux.",
+              "Tra due paesi, solo i GP approvati da Jalofa (aereo, cargo aereo, nave, container…) possono portare il tuo pacco: l'app ti mostra solo loro.",
+              "Between two countries, only GPs approved by Jalofa (plane, air freight, boat, container…) can carry your parcel: the app only shows you them.",
             ),
           ],
         },
@@ -260,9 +260,9 @@ export function moovHelp(locale: Locale, config: MoovConfig): HelpGroup[] {
           q: t("Comment le prix est-il fixé ?", "Come si decide il prezzo?", "How is the price set?"),
           a: [
             t(
-              "Chaque livreur fixe son prix au kilo, parfois avec un prix minimum par course. L'app calcule le total pour votre poids et vous le montre avant de choisir. Pour une annonce, chaque livreur vous propose un prix pour tout.",
-              "Ogni corriere decide il suo prezzo al chilo, a volte con un prezzo minimo per consegna. L'app calcola il totale per il tuo peso e te lo mostra prima di scegliere. Per un annuncio, ogni corriere ti propone un prezzo complessivo.",
-              "Each courier sets their price per kilo, sometimes with a minimum price per job. The app works out the total for your weight and shows it before you choose. For a listing, each courier offers you one overall price.",
+              "Chaque livreur fixe son prix au kilo, parfois avec un prix minimum par course. L'app calcule le total pour votre poids et vous le montre avant de choisir. Pour une annonce, chaque livreur vous propose un prix pour tout, ou bien vous fixez votre prix et les livreurs l'acceptent.",
+              "Ogni corriere decide il suo prezzo al chilo, a volte con un prezzo minimo per consegna. L'app calcola il totale per il tuo peso e te lo mostra prima di scegliere. Per un annuncio, ogni corriere ti propone un prezzo complessivo, oppure fissi tu il prezzo e i corrieri lo accettano.",
+              "Each courier sets their price per kilo, sometimes with a minimum price per job. The app works out the total for your weight and shows it before you choose. For a listing, each courier offers you one overall price, or you set your price and couriers accept it.",
             ),
             config.serviceFeePercent > 0
               ? t(
@@ -429,9 +429,9 @@ export function moovHelp(locale: Locale, config: MoovConfig): HelpGroup[] {
           q: t("Comment répondre à une annonce ?", "Come rispondo a un annuncio?", "How do I answer a listing?"),
           a: [
             t(
-              "Ouvrez « Annonces de colis » : regardez les photos, la taille et le trajet. Acceptez le prix du client ou proposez le vôtre. S'il vous choisit et paie, la course est à vous.",
-              "Apri «Annunci di pacchi»: guarda le foto, le dimensioni e il tragitto. Accetta il prezzo del cliente o proponi il tuo. Se ti sceglie e paga, la consegna è tua.",
-              "Open “Parcel listings”: look at the photos, the size and the route. Accept the customer's price or offer your own. If they choose you and pay, the job is yours.",
+              "Ouvrez « Annonces de colis » : regardez les photos, la taille et le trajet. Proposez votre prix ; si le client a fixé le sien, vous pouvez seulement l'accepter. S'il vous choisit et paie, la course est à vous.",
+              "Apri «Annunci di pacchi»: guarda le foto, le dimensioni e il tragitto. Proponi il tuo prezzo; se il cliente ha fissato il suo, puoi solo accettarlo. Se ti sceglie e paga, la consegna è tua.",
+              "Open “Parcel listings”: look at the photos, the size and the route. Offer your price; if the customer has set theirs, you can only accept it. If they choose you and pay, the job is yours.",
             ),
           ],
         },
@@ -512,23 +512,12 @@ export function moovHelp(locale: Locale, config: MoovConfig): HelpGroup[] {
               "Sì. Nessun corriere riceve consegne prima che Jalofa abbia controllato il suo documento d'identità.",
               "Yes. No courier receives a job before Jalofa has checked their ID.",
             ),
-          ],
-        },
-        {
-          q: t("Pourquoi me demande-t-on ma pièce d'identité pour envoyer ?", "Perché mi chiedono un documento per spedire?", "Why am I asked for ID to send a parcel?"),
-          a: [
             t(
-              "Pour protéger les livreurs. Pour un envoi entre deux pays, elle est obligatoire. Dans un même pays, elle est facultative, mais sans elle les livreurs voient que vous n'êtes pas vérifié et peuvent refuser.",
-              "Per proteggere i corrieri. Per una spedizione tra due paesi è obbligatorio. Nello stesso paese è facoltativo, ma senza documento i corrieri vedono che non sei verificato e possono rifiutare.",
-              "To protect couriers. For a shipment between two countries, it is required. Within the same country it is optional, but without it couriers see that you are not verified and may decline.",
-            ),
-            t(
-              "Seule l'équipe Jalofa voit les photos de votre pièce, jamais le livreur.",
-              "Solo il team Jalofa vede le foto del tuo documento, mai il corriere.",
-              "Only the Jalofa team sees the photos of your ID, never the courier.",
+              "Pour porter des colis d'un pays à un autre, il faut en plus être validé « GP international » par Jalofa.",
+              "Per portare pacchi da un paese all'altro bisogna inoltre essere approvati come « GP internazionale » da Jalofa.",
+              "To carry parcels from one country to another, a courier must also be approved as an \"international GP\" by Jalofa.",
             ),
           ],
-          link: { href: "/moov/confidentialite", label: t("Confidentialité", "Privacy", "Privacy") },
         },
         {
           q: t("Comment éviter les arnaques ?", "Come evito le truffe?", "How do I avoid scams?"),

@@ -156,6 +156,9 @@ export type CourierRow = {
   documents_received_at: string | null;
   /** Certifié par Jalofa (20261124000006) : badge visible des clients. */
   certified_at?: string | null;
+  /** GP validé pour porter des colis entre deux pays (20261217000001) :
+   *  sans cela, ni voyage ni annonce entre deux pays. */
+  international_gp?: boolean;
   /** Zone de paiement (20261124000002) : Afrique = FCFA, Europe / International = euros. */
   payment_zone?: "africa" | "europe" | "international" | null;
   /** Compte Stripe Connect (20261127000001) : Stripe lui verse les euros le lundi. */

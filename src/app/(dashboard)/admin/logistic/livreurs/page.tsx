@@ -21,7 +21,12 @@ import {
 
 import { AdminPage } from "@/components/admin/admin-page";
 import { CourierActions } from "@/components/admin/logistic/actions";
-import { CertifiedBadge, CourierStatusBadge, OnlineDot } from "@/components/admin/logistic/badges";
+import {
+  CertifiedBadge,
+  CourierStatusBadge,
+  InternationalGpBadge,
+  OnlineDot,
+} from "@/components/admin/logistic/badges";
 import { EmptyState, FilterTabs, PersonAvatar, Pill, StatTile } from "@/components/admin/logistic/parts";
 import { TONES, type Tone } from "@/components/admin/tones";
 import { formatPrice, formatTimeAgo } from "@/lib/constants";
@@ -37,7 +42,7 @@ import { cn } from "@/lib/utils";
  * turquoise = en ligne, bleu = certifié.
  */
 
-const FILTERS = ["pending", "approved", "en_ligne", "certifies", "suspended", "rejected"] as const;
+const FILTERS = ["pending", "approved", "en_ligne", "certifies", "gp_international", "suspended", "rejected"] as const;
 type Filter = (typeof FILTERS)[number];
 
 const STATUS_TONE: Record<CourierStatus, Tone> = {
@@ -63,6 +68,8 @@ const ZONE: Record<"africa" | "europe" | "international", { label: string; tone:
 
 const isOnline = (c: CourierRow) => c.status === "approved" && c.is_available;
 const isCertified = (c: CourierRow) => c.status === "approved" && !!c.certified_at;
+/** GP validé pour l'international (20261217000001). */
+const isInternationalGp = (c: CourierRow) => c.status === "approved" && !!c.international_gp;
 const hasIdCard = (c: CourierRow) => !!(c.id_card_front_path && c.id_card_back_path);
 const canBePaid = (c: CourierRow) => !!(c.payout_number || c.payout_iban);
 
@@ -82,6 +89,7 @@ export default async function LogisticCouriersPage({
     approved: (c) => c.status === "approved",
     en_ligne: isOnline,
     certifies: isCertified,
+    gp_international: isInternationalGp,
     suspended: (c) => c.status === "suspended",
     rejected: (c) => c.status === "rejected",
   };
@@ -131,6 +139,7 @@ export default async function LogisticCouriersPage({
           { value: "approved", label: "Validés", count: count("approved") },
           { value: "en_ligne", label: "En ligne", count: count("en_ligne") },
           { value: "certifies", label: "Certifiés", count: count("certifies") },
+          { value: "gp_international", label: "GP international", count: count("gp_international") },
           { value: "suspended", label: "Suspendus", count: count("suspended") },
           { value: "rejected", label: "Refusés", count: count("rejected") },
         ]}
@@ -165,6 +174,7 @@ export default async function LogisticCouriersPage({
                     <span className="truncate group-hover:underline">{c.full_name}</span>
                     <CourierStatusBadge status={c.status} />
                     {isCertified(c) && <CertifiedBadge />}
+                    {isInternationalGp(c) && <InternationalGpBadge />}
                     {c.status === "approved" && <OnlineDot online={c.is_available} />}
                   </p>
                   <p className="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">

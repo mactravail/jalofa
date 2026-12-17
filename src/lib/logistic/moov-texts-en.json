@@ -3,17 +3,22 @@
     {
       "title_fr": "Comment envoyer un colis ?",
       "title": "How do I send a parcel?",
-      "body": "Tap the big button on the home screen. Enter the weight, the departure and the arrival, then “Find couriers”."
+      "body": "Two ways. Tap the big “Request a delivery” button and post a listing (the item and its photos, size, weight, route, date): couriers answer and you choose. Or pick a traveller in “Upcoming departures”: give the weight and size, add a photo of the item and send your request. With an older version of the app, the big button opens the search: enter the weight, the departure and the arrival."
     },
     {
       "title_fr": "Comment sont fixés les prix ?",
       "title": "How are prices set?",
-      "body": "Each courier sets their price per kilo. The app shows the total for your weight: you choose the courier that suits you."
+      "body": "Each courier sets their price per kilo: the app shows the total for your weight and you choose. For a listing, choose “Couriers offer their price” (you compare their offers) or “I set my price” (only couriers who accept it answer you). You pay the displayed price, with no extra fees."
+    },
+    {
+      "title_fr": "Où puis-je envoyer ?",
+      "title": "Where can I send to?",
+      "body": "Travellers offer routes in Italy and in Europe (car, train, bus, plane); between two countries, only GPs approved by Jalofa carry parcels. You pay in euros, by card, Apple Pay or Google Pay."
     },
     {
       "title_fr": "Je suis à l’étranger, je peux envoyer ?",
       "title": "I am abroad, can I send?",
-      "body": "Yes. Travellers offer routes such as Paris → Dakar or Dakar → Paris. You can also have parcels delivered within Dakar. Pay by card, Wave or Orange Money."
+      "body": "Yes. Travellers offer routes such as Paris → Dakar or Dakar → Paris; between two countries, only GPs approved by Jalofa carry parcels. You can also have parcels delivered within Dakar. Pay by card, Wave or Orange Money."
     },
     {
       "title_fr": "Mon espace : Afrique ou Europe ?",
@@ -38,7 +43,7 @@
     {
       "title_fr": "Comment indiquer la taille du colis ?",
       "title": "How do I give the size of the parcel?",
-      "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm) or Extra large (large suitcase, up to 80 × 50 × 30 cm). The courier sees it before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
+      "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm), Extra large (large suitcase, up to 80 × 50 × 30 cm) or Other (length × width × height in cm), and add a photo of each package. The courier sees them before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
     },
     {
       "title_fr": "Comment supprimer mon compte ?",
@@ -50,17 +55,22 @@
     {
       "title_fr": "Comment envoyer un colis ?",
       "title": "How do I send a parcel?",
-      "body": "Tap the big button on the home screen. Enter the weight, the departure and the arrival, then “Find couriers”."
+      "body": "Two ways. Tap the big “Request a delivery” button and post a listing (the item and its photos, size, weight, route, date): couriers answer and you choose. Or pick a traveller in “Upcoming departures”: give the weight and size, add a photo of the item and send your request. With an older version of the app, the big button opens the search: enter the weight, the departure and the arrival."
     },
     {
       "title_fr": "Comment sont fixés les prix ?",
       "title": "How are prices set?",
-      "body": "Each courier sets their price per kilo. The app shows the total for your weight: you choose the courier that suits you."
+      "body": "Each courier sets their price per kilo: the app shows the total for your weight and you choose. For a listing, choose “Couriers offer their price” (you compare their offers) or “I set my price” (only couriers who accept it answer you). You pay the displayed price, with no extra fees."
     },
     {
-      "title_fr": "Où puis-je envoyer ?",
-      "title": "Where can I send to?",
-      "body": "Travellers offer routes in Italy and in Europe (car, train, bus, plane). You pay in euros, by card, Apple Pay or Google Pay."
+      "title_fr": "Personne ne fait mon trajet ?",
+      "title": "Nobody makes my trip?",
+      "body": "Post a listing: couriers in the area and those who make this trip are notified, even if they have not published a departure yet. After a search with no results, you can also tap “Notify me when there is one”."
+    },
+    {
+      "title_fr": "Je suis à l’étranger, je peux envoyer ?",
+      "title": "I am abroad, can I send?",
+      "body": "Yes. Travellers offer routes such as Paris → Dakar or Dakar → Paris; between two countries, only GPs approved by Jalofa carry parcels. You can also have parcels delivered within Dakar. Pay by card, Wave or Orange Money."
     },
     {
       "title_fr": "Mon espace : Afrique ou Europe ?",
@@ -85,7 +95,7 @@
     {
       "title_fr": "Comment indiquer la taille du colis ?",
       "title": "How do I give the size of the parcel?",
-      "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm) or Extra large (large suitcase, up to 80 × 50 × 30 cm). The courier sees it before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
+      "body": "In “Your shipment”, choose the size: Small (envelope, 30 × 20 × 5 cm), Medium (shoebox, 35 × 25 × 15 cm), Large (cabin suitcase, 55 × 40 × 20 cm), Extra large (large suitcase, up to 80 × 50 × 30 cm) or Other (length × width × height in cm), and add a photo of each package. The courier sees them before accepting. If the parcel is much bigger than stated, they can cancel the job at handover: you are then refunded. Don’t see this choice? Update the app, or write the size in “What is in the parcel?”."
     },
     {
       "title_fr": "Comment supprimer mon compte ?",
@@ -97,12 +107,27 @@
     {
       "title_fr": "Comment les clients me trouvent ?",
       "title": "How do customers find me?",
-      "body": "Set your price per kilo (Profile → My rate) and go “Online”. Customers looking for a route in your zones see you with your price."
+      "body": "Set your price per kilo (Profile → My rate) and go “Online”: customers looking for a route in your zones see you with your price. Customers’ listings in your zones and on your routes also arrive in “Parcel listings”, on your home screen."
+    },
+    {
+      "title_fr": "Comment répondre à une annonce ?",
+      "title": "How do I answer a listing?",
+      "body": "Open the listing in “Parcel listings”: item, photos, size, weight, route and date (the city or district, not the exact address). Tap “Offer” and give your price; you can change or withdraw it until the customer has chosen. If the customer has set their price, you can only “Accept this price”. If they choose you, the job is accepted: they have 1 hour to pay, then you see the address and the recipient."
     },
     {
       "title_fr": "Je voyage avec de la place dans ma valise ?",
       "title": "I travel with room in my suitcase?",
-      "body": "Profile → Carry parcels: enter the departure, the arrival, the date, the free kilos and your price per kilo."
+      "body": "Trips tab → New trip: enter the route, the means of transport (car, bus, plane, air freight, boat, container…), the date, the free kilos and your price per kilo. Do you often make this trip? Choose “Repeat”: every day, every week or on certain days."
+    },
+    {
+      "title_fr": "Comment marche un voyage régulier ?",
+      "title": "How does a regular trip work?",
+      "body": "Jalofa publishes the departures of the next 14 days for you; each departure is a normal trip, which you can remove on its own. In “Regular trips”, change the kilos, the price or the end date, pause or stop. Without an end date, the app asks you every 60 days if you still make this trip; with no answer within 14 days, it is paused."
+    },
+    {
+      "title_fr": "Et entre deux pays ?",
+      "title": "And between two countries?",
+      "body": "Between two countries, only GPs approved by Jalofa can carry parcels: trips, regular trips and listings. Contact Jalofa from “Contact us” to ask for it. Within a city or the same country, nothing changes."
     },
     {
       "title_fr": "Quand le client paie-t-il ?",
@@ -127,7 +152,7 @@
     {
       "title_fr": "Comment connaître la taille d’un colis ?",
       "title": "How do I know the size of a parcel?",
-      "body": "It is shown on the request, next to the weight: Small (envelope), Medium (shoebox), Large (cabin suitcase) or Extra large (large suitcase), with the measurements. On a request made with an older version of the app, the customer writes it with the parcel’s contents; if it is missing, ask them once the job is paid. If the parcel is much bigger than stated, you can cancel the job before picking it up, giving a reason."
+      "body": "It is shown on the request, next to the weight: Small (envelope), Medium (shoebox), Large (cabin suitcase), Extra large (large suitcase) or Other (with the measurements given by the customer). You also see the photo of each package before accepting. On a request made with an older version of the app, the size is written with the parcel’s contents; if it is missing, ask the customer once the job is paid. If the parcel is much bigger than stated, you can cancel the job before picking it up, giving a reason."
     },
     {
       "title_fr": "Comment supprimer mon compte ?",
@@ -144,7 +169,7 @@
     {
       "title_fr": "Interdits en voyage (avion)",
       "title": "Prohibited when travelling (plane)",
-      "body": "• Lithium batteries and power banks on their own\n• Liquids over 100 ml in cabin baggage\n• Medicines without a prescription in the recipient’s name\n• Fresh food, meat, fish, dairy products\n• Anything the airline or customs refuses"
+      "body": "• Lithium batteries and power banks on their own\n• Liquids over 100 ml in cabin baggage\n• Medicines without a prescription in the recipient’s name\n• Fresh food, meat, fish, dairy products\n• Anything the airline, the carrier (freight, boat, container) or customs refuses"
     },
     {
       "title_fr": "Le livreur peut vérifier",
@@ -161,17 +186,22 @@
     {
       "title_fr": "Le service",
       "title": "The service",
-      "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers, who set their own price per kilo."
+      "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers. Each courier sets their price per kilo, or offers their price on customers’ listings. Between two countries, only GPs approved by Jalofa carry parcels."
     },
     {
       "title_fr": "Votre compte",
       "title": "Your account",
-      "body": "You sign up with accurate information. Before a shipment, Jalofa may ask for your ID (valid ID card or passport: front, back if there is one, and a selfie holding it next to your face) and for you to confirm your phone number, to protect couriers. They are optional, except for a shipment between two countries, where they are required; without them, couriers see that you are not verified and may decline your parcel. If the photos do not identify you, Jalofa rejects them and you add new ones. By adding them, you agree that Jalofa processes this data to verify your identity. You are responsible for the shipments made from your account; Jalofa may suspend an account in case of abuse."
+      "body": "You sign up with accurate information. You are responsible for the shipments made from your account; Jalofa may suspend an account in case of abuse."
     },
     {
       "title_fr": "Les envois",
       "title": "Shipments",
-      "body": "The weight, the contents and the recipient’s details must be accurate. Items prohibited by law or by airlines are not accepted."
+      "body": "The weight, size, contents and the recipient’s details must be accurate, and each package must have its photo. Items prohibited by law or by carriers (airlines, shipping companies, customs) are not accepted. Between two countries, your parcel is only entrusted to a GP approved by Jalofa."
+    },
+    {
+      "title_fr": "Les annonces",
+      "title": "Listings",
+      "body": "You can post a listing (item, photos, size, weight, route, date). The couriers concerned see it without your name, your number or the exact address. Either they offer you their price, or you set yours and they can only accept it. You choose an offer, then pay within the hour, as for a request. A listing with no offer chosen closes the day after the desired date."
     },
     {
       "title_fr": "Le paiement",
@@ -188,17 +218,17 @@
     {
       "title_fr": "Le service",
       "title": "The service",
-      "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers, who set their own price per kilo."
+      "body": "Jalofa Moov connects senders (businesses and individuals, in Senegal or abroad) with independent couriers and travellers. Each courier sets their price per kilo, or offers their price on customers’ listings. Between two countries, only GPs approved by Jalofa carry parcels."
     },
     {
       "title_fr": "Votre compte",
       "title": "Your account",
-      "body": "You sign up with accurate information. Jalofa checks your ID (front and back photos and a selfie with your ID, added in the app or on jalofa.com) before showing you to customers and may suspend an account in case of abuse."
+      "body": "You sign up with accurate information. Jalofa checks your ID (front and back photos and a selfie with your ID, added in the app or on jalofa.com) before showing you to customers and may suspend an account in case of abuse. To carry parcels between two countries, you must also be approved as an international GP by Jalofa: ask Jalofa for it."
     },
     {
       "title_fr": "Vos prix et vos voyages",
       "title": "Your prices and your trips",
-      "body": "You set your price per kilo and publish accurate trips (date, free kilos). You are free to accept or decline each request; an accepted request must be carried through to the end."
+      "body": "You set your price per kilo and publish accurate trips (date, free kilos, means of transport), once or on a regular basis; you remove or pause a trip you no longer make. On a listing, you offer your price, or accept the one set by the customer. You are free to accept or decline each request; an accepted request, or an offer chosen by the customer, must be carried through to the end."
     },
     {
       "title_fr": "Le colis",
@@ -220,12 +250,12 @@
     {
       "title_fr": "Livreur indépendant",
       "title": "Independent courier",
-      "body": "You work for yourself, with your own means of transport. You are not an employee of Jalofa. You follow the highway code, the airlines’ rules and the laws of the countries you travel through."
+      "body": "You work for yourself, with your own means of transport. You are not an employee of Jalofa. You follow the highway code, the rules of carriers (airlines, shipping, freight), customs and the laws of the countries you travel through."
     },
     {
       "title_fr": "Conditions pour porter des colis",
       "title": "Requirements to carry parcels",
-      "body": "To carry parcels with Jalofa, you must be 18 or older and have a valid ID and a smartphone."
+      "body": "To carry parcels with Jalofa, you must be 18 or older and have a valid ID and a smartphone. Between two countries, you must also be approved as an international GP by Jalofa (contact Jalofa to ask for it)."
     },
     {
       "title_fr": "Vérification de votre dossier",
@@ -240,7 +270,7 @@
     {
       "title_fr": "Prix et paiement",
       "title": "Price and payment",
-      "body": "The price is the one you display. All payments go through the app: the customer pays after you accept, and you only start the job once the payment is confirmed in the app. You never ask the customer for extra money. Jalofa pays you your share after delivery ({delai_versement} later; in euros: the following Monday, by bank transfer), minus its commission of {commission} % (payment fees included)."
+      "body": "The price is the one you display, or the one in your offer on a listing. All payments go through the app: the customer pays after you accept, and you only start the job once the payment is confirmed in the app. You never ask the customer for extra money. Jalofa pays you your share after delivery ({delai_versement} later; in euros: the following Monday, by bank transfer), minus its commission of {commission} % (payment fees included)."
     },
     {
       "title_fr": "Comportement",
@@ -257,17 +287,17 @@
     {
       "title_fr": "Ce que nous collectons",
       "title": "What we collect",
-      "body": "Your name, phone and address (payment is handled by a provider, without storing any card number), your recipients’ information (name, phone, address, zone) and, when Jalofa asks for it before a shipment, photos of your ID (front, back if there is one, and a selfie holding it)."
+      "body": "Your name, phone and address (payment is handled by a provider, without storing any card number), the description and photos of your parcels, your listings, and your recipients’ information (name, phone, address, zone)."
     },
     {
       "title_fr": "Pourquoi",
       "title": "Why",
-      "body": "To find a courier, tell them where to pick up and deliver the parcel, and let you track your shipments. Your ID and confirmed number protect couriers: we know who sends each parcel."
+      "body": "To find a courier, tell them where to pick up and deliver the parcel, and let you track your shipments."
     },
     {
       "title_fr": "Qui voit ces informations",
       "title": "Who sees this information",
-      "body": "The recipient’s details are only shown to the courier who accepted the job, to carry out the delivery. You only see your own requests. Photos of your ID stay private: only the Jalofa team sees them, never the courier. The courier only sees whether you have shown your ID and whether Jalofa has verified it."
+      "body": "The courier you send a request to sees the description, photos, size, weight and route of the parcel. A listing is seen by the couriers concerned, without your name, your number or the exact address, which are only given to the chosen courier. The recipient’s details are only shown to the courier who has the job, to carry out the delivery. You only see your own requests."
     },
     {
       "title_fr": "Sécurité",
@@ -284,7 +314,7 @@
     {
       "title_fr": "Ce que nous collectons",
       "title": "What we collect",
-      "body": "Your name, phone, email, means of transport, work zones, prices and trips, as well as the photos of your ID (front, back and a selfie with your ID). These photos stay private, visible only to the Jalofa team, and are only used to verify your identity."
+      "body": "Your name, phone, email, means of transport, work zones, prices, trips and offers on listings, as well as the photos of your ID (front, back and a selfie with your ID). These photos stay private, visible only to the Jalofa team, and are only used to verify your identity."
     },
     {
       "title_fr": "Pourquoi",
@@ -294,12 +324,12 @@
     {
       "title_fr": "Qui voit vos informations",
       "title": "Who sees your information",
-      "body": "Customers see your name and your price; your phone number only for the jobs you have accepted. Your ID is only visible to the Jalofa team."
+      "body": "Customers see your name, your photo, your reviews and your price (or your offer, for their listing); your phone number only for the jobs you have accepted. Other couriers do not see your offers. Your ID is only visible to the Jalofa team."
     },
     {
       "title_fr": "Les données des clients",
       "title": "Customer data",
-      "body": "The recipient’s name, phone and address are shown to you only to carry out the delivery. You must not use them for any other purpose."
+      "body": "The description and photos of parcels are shown to you to decide whether to accept. The recipient’s name, phone and address (and the exact address of a listing) are shown to you only for the job entrusted to you. You must not use them for any other purpose."
     },
     {
       "title_fr": "Sécurité",

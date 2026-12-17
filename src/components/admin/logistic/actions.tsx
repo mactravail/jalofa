@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Loader2, RotateCcw, Wallet } from "lucide-react";
+import { AlertTriangle, BadgeCheck, Ban, Check, CheckCircle2, Globe, Loader2, RotateCcw, Wallet } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -25,6 +25,7 @@ import {
   resolveIncident,
   setCourierCertified,
   setCourierDocuments,
+  setCourierInternationalGp,
   setCourierStatus,
   reviewSenderId,
   setSenderBadge,
@@ -275,6 +276,49 @@ export function CourierCertifyToggle({
     >
       {pending ? <Loader2 className="animate-spin" /> : certified ? <RotateCcw /> : <BadgeCheck />}
       {certified ? "Retirer la certification" : "Certifier"}
+    </Button>
+  );
+}
+
+/**
+ * Fiche livreur : GP international (20261217000001). Seul un GP validé porte
+ * des colis d'un pays à un autre ; retirer le statut retire ses voyages entre
+ * deux pays à venir. Le livreur est prévenu dans les deux cas.
+ */
+export function CourierInternationalGpToggle({
+  id,
+  name,
+  on,
+  approved,
+}: {
+  id: string;
+  name: string;
+  on: boolean;
+  approved: boolean;
+}) {
+  const { pending, run } = useRun();
+  if (!on && !approved) return null;
+  return (
+    <Button
+      size="sm"
+      variant={on ? "ghost" : "outline"}
+      disabled={pending}
+      onClick={() => {
+        if (
+          on &&
+          !window.confirm(
+            `Retirer le statut GP international de ${name} ? Ses voyages entre deux pays à venir ne seront plus proposés aux clients.`,
+          )
+        )
+          return;
+        run(
+          () => setCourierInternationalGp(id, !on),
+          on ? `${name} n'est plus GP international` : `${name} est GP international`,
+        );
+      }}
+    >
+      {pending ? <Loader2 className="animate-spin" /> : on ? <RotateCcw /> : <Globe />}
+      {on ? "Retirer GP international" : "Valider GP international"}
     </Button>
   );
 }

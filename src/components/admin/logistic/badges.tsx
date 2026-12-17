@@ -1,4 +1,4 @@
-import { Award, BadgeCheck } from "lucide-react";
+import { Award, BadgeCheck, Globe } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import type { SenderBadge } from "@/lib/logistic/data";
@@ -94,6 +94,15 @@ export function CertifiedBadge() {
   return (
     <Badge variant="outline" className="gap-1 border-sky-500/30 bg-sky-500/10 text-sky-700 dark:text-sky-400">
       <BadgeCheck className="size-3" /> Certifié
+    </Badge>
+  );
+}
+
+/** GP validé pour l'international (20261217000001). */
+export function InternationalGpBadge() {
+  return (
+    <Badge variant="outline" className="gap-1 border-orange-500/30 bg-orange-500/10 text-orange-700 dark:text-orange-400">
+      <Globe className="size-3" /> GP international
     </Badge>
   );
 }

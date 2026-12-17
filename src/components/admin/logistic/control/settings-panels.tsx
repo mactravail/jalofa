@@ -76,15 +76,6 @@ export function SettingsPanels({ s }: { s: AppSettings }) {
             offLabel: "Fermées",
             hint: "Désactivé : les boutons « Porter des colis » disparaissent de l'app et les nouvelles demandes sont refusées.",
           },
-          {
-            key: "sender_id_required",
-            kind: "toggle",
-            label: "Pièce d'identité obligatoire entre deux pays",
-            onLabel: "Exigée",
-            offLabel: "Pas exigée",
-            hint: "Ailleurs, la pièce est demandée mais facultative : un client sans pièce apparaît « non vérifié » aux livreurs. Activé : pour un envoi ou une annonce entre deux pays, quel que soit le transport, le client doit ajouter sa pièce (recto + selfie) et confirmer son numéro. À activer quand la nouvelle version de l'app est sur Google Play et l'App Store : avec une ancienne version, le client ne peut plus faire ces envois (un message lui dit de mettre l'app à jour).",
-            danger: "Rendre la pièce obligatoire entre deux pays ? Les clients qui ont une ancienne version de l'app ne pourront plus faire ces envois avant de la mettre à jour.",
-          },
         ]}
       />
 

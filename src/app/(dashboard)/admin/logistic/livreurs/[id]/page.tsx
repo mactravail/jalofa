@@ -6,10 +6,16 @@ import { AdminPage } from "@/components/admin/admin-page";
 import {
   CourierActions,
   CourierCertifyToggle,
+  CourierInternationalGpToggle,
   CourierDocumentsToggle,
   PayoutButton,
 } from "@/components/admin/logistic/actions";
-import { CertifiedBadge, CourierStatusBadge, OnlineDot } from "@/components/admin/logistic/badges";
+import {
+  CertifiedBadge,
+  CourierStatusBadge,
+  InternationalGpBadge,
+  OnlineDot,
+} from "@/components/admin/logistic/badges";
 import {
   DeliveryLine,
   EmptyState,
@@ -86,12 +92,19 @@ export default async function LogisticCourierPage({
         )}
         <CourierStatusBadge status={c.status} />
         {c.status === "approved" && c.certified_at && <CertifiedBadge />}
+        {c.status === "approved" && c.international_gp && <InternationalGpBadge />}
         {c.status === "approved" && <OnlineDot online={c.is_available} />}
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <CourierCertifyToggle
             id={c.id}
             name={c.full_name}
             certified={c.certified_at != null}
+            approved={c.status === "approved"}
+          />
+          <CourierInternationalGpToggle
+            id={c.id}
+            name={c.full_name}
+            on={!!c.international_gp}
             approved={c.status === "approved"}
           />
           <CourierActions

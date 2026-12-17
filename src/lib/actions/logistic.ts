@@ -86,6 +86,22 @@ export async function setCourierCertified(
   return done(error, [`${ROOT}/livreurs`, `${ROOT}/livreurs/${courierId}`]);
 }
 
+/**
+ * GP international (20261217000001) : seul un GP validé publie des voyages et
+ * répond aux annonces entre deux pays. Retirer = ses voyages entre deux pays
+ * à venir sont retirés (ils reviennent s'il est de nouveau validé).
+ */
+export async function setCourierInternationalGp(
+  courierId: string,
+  on: boolean,
+): Promise<ActionResult> {
+  const { error } = await rpc("logistic_admin_set_international_gp", {
+    p_courier: courierId,
+    p_on: on,
+  });
+  return done(error, [`${ROOT}/livreurs`, `${ROOT}/livreurs/${courierId}`]);
+}
+
 /** Badge d'un client : bronze, silver, gold, ou null pour le retirer. */
 export async function setSenderBadge(
   senderId: string,
