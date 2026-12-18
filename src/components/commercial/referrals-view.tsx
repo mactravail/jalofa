@@ -20,12 +20,11 @@ const STATUS: { key: StatusFilter; label: string }[] = [
 const PROFILES: (ReferralProfile | "all")[] = ["all", "vendor", "courier", "gp", "client"];
 const digits = (s: string) => s.replace(/\D/g, "");
 
-export function ReferralsView({ rows, filter, onFilter, reviews, isDemo, reviewBonusFcfa }: {
+export function ReferralsView({ rows, filter, onFilter, reviews, reviewBonusFcfa }: {
   rows: ReferralRow[];
   filter: StatusFilter;
   onFilter: (f: StatusFilter) => void;
   reviews: Record<string, ReviewsByStore>;
-  isDemo: boolean;
   reviewBonusFcfa: number;
 }) {
   const [q, setQ] = useState("");
@@ -90,7 +89,7 @@ export function ReferralsView({ rows, filter, onFilter, reviews, isDemo, reviewB
           <Empty>Aucun filleul ne correspond.</Empty>
         ) : (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-2 lg:grid-cols-3">
-            {list.map((r) => <ReferralCard key={r.referral.id} r={r} reviews={reviews[r.referral.id] ?? {}} isDemo={isDemo} reviewBonusFcfa={reviewBonusFcfa} />)}
+            {list.map((r) => <ReferralCard key={r.referral.id} r={r} reviews={reviews[r.referral.id] ?? {}} reviewBonusFcfa={reviewBonusFcfa} />)}
           </div>
         )}
       </div>
@@ -98,7 +97,7 @@ export function ReferralsView({ rows, filter, onFilter, reviews, isDemo, reviewB
   );
 }
 
-function ReferralCard({ r, reviews, isDemo, reviewBonusFcfa }: { r: ReferralRow; reviews: ReviewsByStore; isDemo: boolean; reviewBonusFcfa: number }) {
+function ReferralCard({ r, reviews, reviewBonusFcfa }: { r: ReferralRow; reviews: ReviewsByStore; reviewBonusFcfa: number }) {
   const phone = digits(r.referral.phone);
   const tip = followUpText(r.followUp);
   return (
@@ -137,7 +136,7 @@ function ReferralCard({ r, reviews, isDemo, reviewBonusFcfa }: { r: ReferralRow;
         </a>
       </div>
 
-      <ReviewUpload refereeId={r.referral.id} name={r.referral.name} reviews={reviews} isDemo={isDemo} bonusFcfa={reviewBonusFcfa} />
+      <ReviewUpload refereeId={r.referral.id} name={r.referral.name} reviews={reviews} bonusFcfa={reviewBonusFcfa} />
     </Card>
   );
 }

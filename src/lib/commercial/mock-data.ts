@@ -1,9 +1,9 @@
-// Données FICTIVES de l'espace commercial (démonstration). Noms, numéros et
-// montants inventés. À remplacer par la base : voir ./data.ts.
+// Données FICTIVES pour les TESTS des règles (rules.test.ts) seulement : le
+// site ne les affiche jamais (voir ./data.ts). Noms, numéros et montants inventés.
 // Les numéros de téléphone sont volontairement en « 000 » (aucun vrai numéro).
 
 import { DEFAULT_RULES } from "./rules.ts";
-import type { CommercialReport, CommercialSource, Referral, StoreReview, Transaction } from "./types.ts";
+import type { CommercialSource, Referral, StoreReview, Transaction } from "./types.ts";
 
 /** « Aujourd'hui » des données fictives : fixe, pour des chiffres stables. */
 export const MOCK_NOW = new Date("2026-12-09T12:00:00.000Z");
@@ -127,20 +127,3 @@ export const MOCK_SOURCE: CommercialSource = {
   ],
 };
 
-/** Déclaration fictive du mois dernier, déjà vérifiée par Jalofa. */
-export const MOCK_REPORTS: CommercialReport[] = [
-  {
-    id: "rep-2026-11",
-    month: "2026-11",
-    reviews: 9,
-    clients: 6,
-    note: "Marché HLM et Parcelles",
-    proofCount: 3,
-    status: "verified",
-    submittedAt: at("2026-11-30", 18),
-    checkedAt: at("2026-12-02", 9),
-    reviewsOk: 8,
-    clientsOk: 6,
-    rejectReason: null,
-  },
-];

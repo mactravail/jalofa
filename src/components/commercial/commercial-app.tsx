@@ -36,7 +36,6 @@ export interface CommercialAppProps {
   link: string;
   period: PeriodKey;
   initialTab: Tab;
-  isDemo: boolean;
   summary: DashboardSummary;
   earnings: Earning[];
   rows: ReferralRow[];
@@ -55,17 +54,16 @@ export function CommercialApp(props: CommercialAppProps) {
   const [pending, startTransition] = useTransition();
   const [tab, setTab] = useState<Tab>(props.initialTab);
   const [referralFilter, setReferralFilter] = useState<StatusFilter>("all");
-  const demoParam = props.isDemo ? "&demo=1" : "";
 
   function go(next: Tab, filter?: StatusFilter) {
     setTab(next);
     if (filter) setReferralFilter(filter);
-    window.history.replaceState(null, "", `?periode=${period}&vue=${next}${demoParam}`);
+    window.history.replaceState(null, "", `?periode=${period}&vue=${next}`);
     window.scrollTo({ top: 0 });
   }
 
   function changePeriod(p: PeriodKey) {
-    startTransition(() => router.replace(`?periode=${p}&vue=${tab}${demoParam}`, { scroll: false }));
+    startTransition(() => router.replace(`?periode=${p}&vue=${tab}`, { scroll: false }));
   }
 
   const word = PERIODS.find((p) => p.key === period)!.word;
@@ -128,7 +126,6 @@ export function CommercialApp(props: CommercialAppProps) {
         </div>
       </header>
 
-      {props.isDemo && <p className="mx-auto mt-3 max-w-5xl px-5 text-center text-[11px] text-[#141414]/45 lg:px-8">Données de démonstration</p>}
 
       {/* Onglets : barre du bas sur téléphone, en haut sur ordinateur */}
       <nav aria-label="Sections" className="fixed inset-x-0 bottom-0 z-20 border-t border-[#141414]/10 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:sticky lg:top-0 lg:mt-4 lg:border-0 lg:bg-[#f4f1eb]/95 lg:pb-0">
@@ -172,10 +169,10 @@ export function CommercialApp(props: CommercialAppProps) {
         )}
         {tab === "apercu" && <Overview summary={summary} rows={props.rows} payouts={props.payouts} periodWord={word} onGo={go} />}
         {tab === "gains" && <EarningsView earnings={props.earnings} names={props.names} summary={summary} periodWord={word} />}
-        {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} reviews={props.reviews} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />}
+        {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} reviews={props.reviews} reviewBonusFcfa={props.reviewBonusFcfa} />}
         {tab === "versements" && (
           <div className="mx-auto max-w-2xl space-y-8">
-            <ReportForm reports={props.reports} nowMonth={props.nowMonth} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />
+            <ReportForm reports={props.reports} nowMonth={props.nowMonth} reviewBonusFcfa={props.reviewBonusFcfa} />
             <PayoutsView payouts={props.payouts} balanceFcfa={summary.balanceFcfa} />
           </div>
         )}

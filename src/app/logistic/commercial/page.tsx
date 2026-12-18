@@ -18,7 +18,7 @@ import {
 // commercial suit ses filleuls (inscrits avec son code) et voit ce qu'il a
 // gagné, ce qui attend une validation et ce qui est déjà versé. Les chiffres
 // sont recalculés par src/lib/commercial/rules.ts depuis les données brutes de
-// src/lib/commercial/data.ts (fictives pour l'instant).
+// src/lib/commercial/data.ts (la base, jamais de données fictives).
 
 export const metadata: Metadata = {
   title: "Espace commercial — Jalofa Moov",
@@ -30,7 +30,7 @@ export const viewport: Viewport = { themeColor: "#141414" };
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://jalofa.com").replace(/\/+$/, "");
 const TABS: Tab[] = ["apercu", "gains", "filleuls", "versements"];
 
-type Props = { searchParams: Promise<{ periode?: string | string[]; vue?: string | string[]; demo?: string | string[] }> };
+type Props = { searchParams: Promise<{ periode?: string | string[]; vue?: string | string[] }> };
 
 export default async function CommercialDashboardPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -38,7 +38,7 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
   const vue = Array.isArray(params.vue) ? params.vue[0] : params.vue;
   const initialTab: Tab = TABS.includes(vue as Tab) ? (vue as Tab) : "apercu";
 
-  const load = await loadCommercial(params.demo === "1");
+  const load = await loadCommercial();
   if (load.kind === "denied") {
     return (
       <main lang="fr" className="flex min-h-svh items-center justify-center bg-[#f4f1eb] px-6 text-center text-[#141414]">
@@ -52,7 +52,7 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
       </main>
     );
   }
-  const { source, now, isDemo } = load;
+  const { source, now } = load;
   const range = periodRange(period, now);
   const earnings = computeEarnings(source, now);
   const payouts = payoutRows(source, earnings);
@@ -70,7 +70,6 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
         link={`${SITE_URL}/logistic/parrainage?code=${source.commercial.code}`}
         period={period}
         initialTab={initialTab}
-        isDemo={isDemo}
         summary={summarize(source, earnings, payouts, range, now)}
         earnings={earningsForPeriod(earnings, range)}
         rows={referralRows(source, earnings, now)}

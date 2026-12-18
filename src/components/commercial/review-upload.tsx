@@ -28,11 +28,10 @@ const STATUS_TEXT: Record<ReviewStatus, string> = {
  * et envoie la capture de l'avis laissé par son filleul. Un avis refusé peut
  * être renvoyé ; un avis vérifié ou à vérifier ne change plus.
  */
-export function ReviewUpload({ refereeId, name, reviews, isDemo, bonusFcfa }: {
+export function ReviewUpload({ refereeId, name, reviews, bonusFcfa }: {
   refereeId: string;
   name: string;
   reviews: ReviewsByStore;
-  isDemo: boolean;
   bonusFcfa: number;
 }) {
   const open = STORES.filter((s) => !reviews[s.key] || reviews[s.key]!.status === "rejected");
@@ -46,7 +45,6 @@ export function ReviewUpload({ refereeId, name, reviews, isDemo, bonusFcfa }: {
   const done = STORES.filter((s) => reviews[s.key]);
 
   function send() {
-    if (isDemo) return toast("Données de démonstration : rien n'est envoyé.");
     if (!store) return toast.error("Choisissez le store.");
     if (!file) return toast.error("Ajoutez la capture de l'avis.");
     start(async () => {

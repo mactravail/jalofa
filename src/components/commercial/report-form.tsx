@@ -30,7 +30,7 @@ function previousMonth(key: string): string {
  * d'avis Store obtenus et de clients, avec des captures s'il en a. Jalofa la
  * vérifie avant de verser ; modifiable tant qu'elle n'est pas vérifiée.
  */
-export function ReportForm({ reports, nowMonth, isDemo, reviewBonusFcfa }: { reports: CommercialReport[]; nowMonth: string; isDemo: boolean; reviewBonusFcfa: number }) {
+export function ReportForm({ reports, nowMonth, reviewBonusFcfa }: { reports: CommercialReport[]; nowMonth: string; reviewBonusFcfa: number }) {
   const months = [nowMonth, previousMonth(nowMonth)];
   const byMonth = new Map(reports.map((r) => [r.month, r]));
   const [month, setMonth] = useState(months[0]);
@@ -77,7 +77,7 @@ export function ReportForm({ reports, nowMonth, isDemo, reviewBonusFcfa }: { rep
           </div>
         ) : (
           // key : le formulaire repart des chiffres du mois choisi.
-          <ReportFields key={`${month}-${current?.submittedAt ?? "new"}`} month={month} current={current} isDemo={isDemo} />
+          <ReportFields key={`${month}-${current?.submittedAt ?? "new"}`} month={month} current={current} />
         )}
       </Card>
 
@@ -105,7 +105,7 @@ export function ReportForm({ reports, nowMonth, isDemo, reviewBonusFcfa }: { rep
   );
 }
 
-function ReportFields({ month, current, isDemo }: { month: string; current?: CommercialReport; isDemo: boolean }) {
+function ReportFields({ month, current }: { month: string; current?: CommercialReport }) {
   const [reviews, setReviews] = useState(current ? String(current.reviews) : "");
   const [clients, setClients] = useState(current ? String(current.clients) : "");
   const [note, setNote] = useState(current?.note ?? "");
@@ -122,7 +122,6 @@ function ReportFields({ month, current, isDemo }: { month: string; current?: Com
   }
 
   function send() {
-    if (isDemo) return toast("Données de démonstration : rien n'est envoyé.");
     if (!/^\d+$/.test(reviews) || !/^\d+$/.test(clients)) return toast.error("Indiquez le nombre d'avis et de clients (0 si aucun).");
     if (Number(reviews) === 0 && Number(clients) === 0) return toast.error("Indiquez au moins un avis ou un client.");
     start(async () => {
