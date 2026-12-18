@@ -3,9 +3,9 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Banknote, Check, Copy, House, Link2, LogOut, MessageCircle, Smartphone, Users, Wallet } from "lucide-react";
+import { Banknote, Check, ChevronRight, ClipboardList, Copy, House, Link2, LogOut, MessageCircle, Smartphone, Users, Wallet } from "lucide-react";
 import { signOut } from "@/lib/actions/auth";
-import type { Commercial, DashboardSummary, Earning, PayoutRow, PeriodKey, ReferralRow } from "@/lib/commercial/types";
+import type { Commercial, CommercialReport, DashboardSummary, Earning, PayoutRow, PeriodKey, ReferralRow } from "@/lib/commercial/types";
 import { fcfa } from "@/lib/commercial/format";
 import { cn } from "@/lib/utils";
 import { EarningsView } from "./earnings-view";
@@ -14,6 +14,7 @@ import { PayoutsView } from "./payouts-view";
 import { ReferralsView, type StatusFilter } from "./referrals-view";
 import { Money, initials } from "./ui";
 import type { ReviewsByStore } from "./review-upload";
+import { ReportForm } from "./report-form";
 
 export type Tab = "apercu" | "gains" | "filleuls" | "versements";
 
@@ -43,6 +44,9 @@ export interface CommercialAppProps {
   names: Record<string, string>;
   reviews: Record<string, ReviewsByStore>;
   reviewBonusFcfa: number;
+  reports: CommercialReport[];
+  /** « AAAA-MM » du jour. */
+  nowMonth: string;
 }
 
 export function CommercialApp(props: CommercialAppProps) {
@@ -150,10 +154,31 @@ export function CommercialApp(props: CommercialAppProps) {
       </nav>
 
       <main className={cn("mx-auto max-w-5xl px-4 pt-5 transition-opacity lg:px-8", pending && "opacity-50")}>
+        {tab === "apercu" && !props.reports.some((r) => r.month === props.nowMonth) && (
+          <button
+            type="button"
+            onClick={() => go("versements")}
+            className="mb-5 flex w-full items-center gap-3 rounded-3xl bg-white p-4 text-left ring-1 ring-[#141414]/[0.06] transition-shadow hover:shadow-md"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-[#ff7d00]/12 text-[#b35300]">
+              <ClipboardList className="size-[18px]" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-semibold">Envoyer ma déclaration du mois</span>
+              <span className="block text-xs text-[#141414]/55">Avis obtenus et clients : Jalofa vérifie avant de vous payer.</span>
+            </span>
+            <ChevronRight className="size-4 shrink-0 text-[#141414]/40" aria-hidden />
+          </button>
+        )}
         {tab === "apercu" && <Overview summary={summary} rows={props.rows} payouts={props.payouts} periodWord={word} onGo={go} />}
         {tab === "gains" && <EarningsView earnings={props.earnings} names={props.names} summary={summary} periodWord={word} />}
         {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} reviews={props.reviews} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />}
-        {tab === "versements" && <PayoutsView payouts={props.payouts} balanceFcfa={summary.balanceFcfa} />}
+        {tab === "versements" && (
+          <div className="mx-auto max-w-2xl space-y-8">
+            <ReportForm reports={props.reports} nowMonth={props.nowMonth} isDemo={props.isDemo} />
+            <PayoutsView payouts={props.payouts} balanceFcfa={summary.balanceFcfa} />
+          </div>
+        )}
       </main>
     </div>
   );

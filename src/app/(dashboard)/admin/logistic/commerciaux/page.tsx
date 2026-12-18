@@ -5,7 +5,8 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { EmptyState, SectionHeader } from "@/components/admin/logistic/parts";
 import { AddCommercialForm, CommercialActiveButton } from "@/components/admin/logistic/commercials";
 import { ReviewList } from "@/components/admin/logistic/commercial-reviews";
-import { listCommercials, listReviewsToCheck } from "@/lib/commercial/admin-data";
+import { ReportList } from "@/components/admin/logistic/commercial-reports";
+import { listCommercials, listReports, listReviewsToCheck } from "@/lib/commercial/admin-data";
 import { COMMERCIAL_KIND_LABELS, shortDate } from "@/lib/commercial/format";
 
 // Commerciaux Jalofa Moov (migration 20261209000001 du projet Logistic) :
@@ -13,7 +14,7 @@ import { COMMERCIAL_KIND_LABELS, shortDate } from "@/lib/commercial/format";
 // et le palier du mois. Leur espace : /logistic/commercial.
 
 export default async function CommercialsAdminPage() {
-  const [commercials, reviews] = await Promise.all([listCommercials(), listReviewsToCheck()]);
+  const [commercials, reviews, reports] = await Promise.all([listCommercials(), listReviewsToCheck(), listReports({ toCheckOnly: true })]);
 
   return (
     <AdminPage
@@ -41,6 +42,15 @@ export default async function CommercialsAdminPage() {
             devient son code de commercial ; elle se connecte sur jalofa.com avec le même e-mail et mot de passe.
           </p>
           <AddCommercialForm />
+        </section>
+
+        <section>
+          <SectionHeader title="Déclarations à vérifier" count={reports.length} />
+          <p className="text-muted-foreground mb-3 text-sm">
+            Avis obtenus et clients déclarés par les commerciaux. Vérifiez-les avant de verser : la déclaration ne change
+            pas le montant calculé, elle sert de contrôle.
+          </p>
+          {reports.length === 0 ? <EmptyState>Aucune déclaration à vérifier.</EmptyState> : <ReportList reports={reports} showCommercial />}
         </section>
 
         <section>

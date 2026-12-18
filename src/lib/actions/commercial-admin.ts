@@ -67,6 +67,27 @@ export async function checkCommercialReview(id: string, status: "verified" | "re
   return done(error, status === "verified" ? "Avis vérifié : 100 F ajoutés." : "Avis refusé.");
 }
 
+/** Vérifie une déclaration (chiffres retenus) ou la refuse (motif montré au commercial). */
+export async function checkCommercialReport(
+  id: string,
+  status: "verified" | "rejected",
+  retained?: { reviews: number; clients: number },
+  reason?: string,
+): Promise<ActionResult> {
+  if (status === "verified") {
+    const ok = (n: unknown) => Number.isInteger(n) && (n as number) >= 0 && (n as number) <= 10000;
+    if (!retained || !ok(retained.reviews) || !ok(retained.clients)) return { ok: false, error: "Indiquez les chiffres retenus." };
+  }
+  const { error } = await rpc("logistic_admin_check_commercial_report", {
+    p_report: id,
+    p_status: status,
+    p_reviews_ok: status === "verified" ? retained!.reviews : null,
+    p_clients_ok: status === "verified" ? retained!.clients : null,
+    p_reason: status === "rejected" ? reason ?? null : null,
+  });
+  return done(error, status === "verified" ? "Déclaration vérifiée." : "Déclaration refusée : le commercial voit le motif.");
+}
+
 /**
  * Enregistre un versement. Le MONTANT est recalculé ici avec les règles
  * (rules.ts) : tous les gains validés, pas encore payés, jusqu'à la date d'arrêt.

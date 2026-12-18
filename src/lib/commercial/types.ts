@@ -210,3 +210,27 @@ export interface DashboardSummary {
   rules: RuleSet;
   jalofaPercent: number;
 }
+
+// ---------------------------------------------------------------- déclaration
+
+/**
+ * Déclaration mensuelle du commercial (migration 20261218000001) : nombre
+ * d'avis Store obtenus et de clients. Jalofa la vérifie avant de verser ; elle
+ * ne change aucun montant calculé par rules.ts.
+ */
+export interface CommercialReport {
+  id: string;
+  /** « AAAA-MM ». */
+  month: string;
+  reviews: number;
+  clients: number;
+  note: string | null;
+  proofCount: number;
+  status: ReviewStatus;
+  submittedAt: string;
+  checkedAt: string | null;
+  /** Chiffres retenus par Jalofa (déclaration vérifiée). */
+  reviewsOk: number | null;
+  clientsOk: number | null;
+  rejectReason: string | null;
+}

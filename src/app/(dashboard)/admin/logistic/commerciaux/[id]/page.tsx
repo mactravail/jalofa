@@ -6,7 +6,8 @@ import { AdminPage } from "@/components/admin/admin-page";
 import { EmptyState, SectionHeader } from "@/components/admin/logistic/parts";
 import { CommercialActiveButton, CommercialKindButton, RecordPayoutForm } from "@/components/admin/logistic/commercials";
 import { ReviewList } from "@/components/admin/logistic/commercial-reviews";
-import { getCommercialForAdmin, listCommercials, listReviewsToCheck } from "@/lib/commercial/admin-data";
+import { ReportList } from "@/components/admin/logistic/commercial-reports";
+import { getCommercialForAdmin, listCommercials, listReports, listReviewsToCheck } from "@/lib/commercial/admin-data";
 import { COMMERCIAL_KIND_LABELS, PAYOUT_METHOD_LABELS, PROFILE_LABELS, fcfa, shortDate } from "@/lib/commercial/format";
 import { ENDING_SOON_DAYS, computeEarnings, payoutRows, periodRange, referralRows, summarize } from "@/lib/commercial/rules";
 
@@ -37,7 +38,13 @@ function LimitBadge({ daysLeft, endsAt, after }: { daysLeft: number; endsAt: str
 
 export default async function CommercialAdminDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [data, list, reviews] = await Promise.all([getCommercialForAdmin(id), listCommercials(), listReviewsToCheck(id)]);
+  const [data, list, reviews, reports] = await Promise.all([
+    getCommercialForAdmin(id),
+    listCommercials(),
+    listReviewsToCheck(id),
+    listReports({ commercialId: id }),
+  ]);
+  const reportsToCheck = reports.filter((r) => r.status === "submitted").length;
   if (!data) notFound();
   const { source, now } = data;
   const row = list.find((c) => c.user_id === id);
@@ -93,11 +100,21 @@ export default async function CommercialAdminDetailPage({ params }: { params: Pr
             Payez d&apos;abord le commercial (Wave, Orange Money ou virement), puis enregistrez-le ici. Le montant est
             calculé : tous ses gains validés jusqu&apos;à la date choisie.
           </p>
+          {reportsToCheck > 0 && (
+            <p className="mb-3 rounded-lg border border-orange-500/40 bg-orange-500/10 px-3 py-2 text-sm text-orange-800 dark:text-orange-200">
+              {reportsToCheck} déclaration{reportsToCheck > 1 ? "s" : ""} à vérifier ci-dessous avant de verser.
+            </p>
+          )}
           {all.balanceFcfa > 0 ? (
             <RecordPayoutForm commercialId={id} today={now.toISOString().slice(0, 10)} validated={validated} />
           ) : (
             <EmptyState>Rien à verser pour l&apos;instant.</EmptyState>
           )}
+        </section>
+
+        <section>
+          <SectionHeader title="Déclarations (avis obtenus, clients)" count={reports.length} />
+          {reports.length === 0 ? <EmptyState>Aucune déclaration envoyée.</EmptyState> : <ReportList reports={reports} />}
         </section>
 
         <section>

@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 
 import { CommercialApp, type Tab } from "@/components/commercial/commercial-app";
 import type { ReviewsByStore } from "@/components/commercial/review-upload";
-import { loadCommercial } from "@/lib/commercial/data";
+import { loadCommercial, loadReports } from "@/lib/commercial/data";
 import {
   computeEarnings,
   earningsForPeriod,
@@ -53,6 +53,7 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
     );
   }
   const { source, now, isDemo } = load;
+  const reports = await loadReports(isDemo);
   const range = periodRange(period, now);
   const earnings = computeEarnings(source, now);
   const payouts = payoutRows(source, earnings);
@@ -78,6 +79,8 @@ export default async function CommercialDashboardPage({ searchParams }: Props) {
         names={Object.fromEntries(source.referrals.map((r) => [r.id, r.name]))}
         reviews={reviews}
         reviewBonusFcfa={ruleAt(source.rules, now.toISOString()).reviewBonusFcfa}
+        reports={reports}
+        nowMonth={now.toISOString().slice(0, 7)}
       />
     </div>
   );

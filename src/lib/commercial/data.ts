@@ -4,9 +4,9 @@ import { redirect } from "next/navigation";
 
 import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
-import { MOCK_NOW, MOCK_SOURCE } from "./mock-data.ts";
+import { MOCK_NOW, MOCK_REPORTS, MOCK_SOURCE } from "./mock-data.ts";
 import { defaultRules } from "./rules.ts";
-import type { CommercialSource } from "./types.ts";
+import type { CommercialReport, CommercialSource } from "./types.ts";
 
 /** Avant la migration 20261209000003, la base ne renvoie ni règles ni taux Jalofa ;
  *  avant 20261212000001, ni le type du commercial (= télétravail). */
@@ -65,4 +65,21 @@ export async function loadCommercial(demo: boolean): Promise<CommercialLoad> {
   const raw = data as CommercialSource & { now: string };
   const { now, ...source } = raw;
   return { kind: "ok", source: withDefaults(source), now: new Date(now), isDemo: false };
+}
+
+/**
+ * Déclarations du commercial connecté (12 derniers mois, la plus récente
+ * d'abord). Liste vide si la base ne répond pas : la page reste utilisable.
+ */
+export async function loadReports(demo: boolean): Promise<CommercialReport[]> {
+  if (demo || !isSupabaseConfigured()) return MOCK_REPORTS;
+  const supabase = (await createClient()) as unknown as {
+    rpc: (f: string) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+  };
+  const { data, error } = await supabase.rpc("logistic_commercial_my_reports");
+  if (error) {
+    console.error("[commercial] déclarations", error.message);
+    return [];
+  }
+  return (data as CommercialReport[] | null) ?? [];
 }

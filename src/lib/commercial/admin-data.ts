@@ -142,3 +142,102 @@ export async function getCommercialRules(): Promise<{ byKind: Record<CommercialK
   const d = data as { versions: RuleSet[]; byKind?: Record<CommercialKind, RuleSet[]>; jalofaPercent: number };
   return { byKind: d.byKind ?? { remote: d.versions, field: [] }, jalofaPercent: d.jalofaPercent };
 }
+
+export type ReportForAdmin = {
+  id: string;
+  commercial_id: string;
+  commercial_name: string;
+  /** « AAAA-MM ». */
+  month: string;
+  reviews: number;
+  clients: number;
+  note: string | null;
+  status: "submitted" | "verified" | "rejected";
+  submitted_at: string;
+  checked_at: string | null;
+  reviews_ok: number | null;
+  clients_ok: number | null;
+  reject_reason: string | null;
+  proof_urls: string[];
+  /** Ce que la base compte pour ce mois, pour comparer. */
+  counted: { referees: number; reviewsSent: number; reviewsVerified: number };
+};
+
+/**
+ * Déclarations des commerciaux (migration 20261218000001) : à vérifier
+ * (`status: "submitted"`), ou toutes celles d'un commercial. Chaque
+ * déclaration vient avec ses captures (URL signées 10 min) et ce que la base
+ * compte ce mois-là : filleuls inscrits, avis Store déposés et vérifiés.
+ */
+export async function listReports(opts: { commercialId?: string; toCheckOnly?: boolean }): Promise<ReportForAdmin[]> {
+  const c = await db();
+  if (!c) return [];
+  let q = c
+    .from("logistic_commercial_reports")
+    .select("id, commercial_id, month, reviews_count, clients_count, note, proof_paths, status, submitted_at, checked_at, reviews_ok, clients_ok, reject_reason")
+    .order("submitted_at", { ascending: !!opts.toCheckOnly })
+    .limit(200);
+  if (opts.toCheckOnly) q = q.eq("status", "submitted");
+  if (opts.commercialId) q = q.eq("commercial_id", opts.commercialId);
+  const list = await rows<{
+    id: string;
+    commercial_id: string;
+    month: string;
+    reviews_count: number;
+    clients_count: number;
+    note: string | null;
+    proof_paths: string[] | null;
+    status: ReportForAdmin["status"];
+    submitted_at: string;
+    checked_at: string | null;
+    reviews_ok: number | null;
+    clients_ok: number | null;
+    reject_reason: string | null;
+  }>(q);
+  if (list.length === 0) return [];
+
+  const comIds = [...new Set(list.map((r) => r.commercial_id))];
+  const months = list.map((r) => r.month).sort();
+  const from = `${months[0].slice(0, 7)}-01T00:00:00Z`;
+  const [coms, refs, revs] = await Promise.all([
+    rows<{ user_id: string; display_name: string }>(c.from("logistic_commercials").select("user_id, display_name").in("user_id", comIds)),
+    rows<{ referrer_id: string; created_at: string }>(
+      c.from("logistic_referrals").select("referrer_id, created_at").in("referrer_id", comIds).gte("created_at", from).limit(10000),
+    ),
+    rows<{ commercial_id: string; submitted_at: string; status: string }>(
+      c.from("logistic_commercial_reviews").select("commercial_id, submitted_at, status").in("commercial_id", comIds).gte("submitted_at", from).limit(10000),
+    ),
+  ]);
+  const comName = new Map(coms.map((x) => [x.user_id, x.display_name]));
+
+  return Promise.all(
+    list.map(async (r) => {
+      const month = r.month.slice(0, 7);
+      const inMonth = (iso: string) => iso.slice(0, 7) === month;
+      const mine = revs.filter((v) => v.commercial_id === r.commercial_id && inMonth(v.submitted_at));
+      const paths = r.proof_paths ?? [];
+      const signed = paths.length ? (await c.storage.from("logistic-commercial-proofs").createSignedUrls(paths, 600)).data ?? [] : [];
+      return {
+        id: r.id,
+        commercial_id: r.commercial_id,
+        commercial_name: comName.get(r.commercial_id) ?? "?",
+        month,
+        reviews: r.reviews_count,
+        clients: r.clients_count,
+        note: r.note,
+        status: r.status,
+        submitted_at: r.submitted_at,
+        checked_at: r.checked_at,
+        reviews_ok: r.reviews_ok,
+        clients_ok: r.clients_ok,
+        reject_reason: r.reject_reason,
+        proof_urls: signed.map((s) => s.signedUrl).filter((u): u is string => !!u),
+        counted: {
+          referees: refs.filter((x) => x.referrer_id === r.commercial_id && inMonth(x.created_at)).length,
+          reviewsSent: mine.length,
+          reviewsVerified: mine.filter((v) => v.status === "verified").length,
+        },
+      };
+    }),
+  );
+}
