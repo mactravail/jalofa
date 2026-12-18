@@ -64,7 +64,7 @@ export async function checkCommercialReview(id: string, status: "verified" | "re
     p_status: status,
     p_reason: reason ?? null,
   });
-  return done(error, status === "verified" ? "Avis vérifié : 100 F ajoutés." : "Avis refusé.");
+  return done(error, status === "verified" ? "Avis vérifié." : "Avis refusé.");
 }
 
 /** Vérifie une déclaration (chiffres retenus) ou la refuse (motif montré au commercial). */

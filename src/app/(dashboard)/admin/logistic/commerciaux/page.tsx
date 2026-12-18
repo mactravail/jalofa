@@ -47,8 +47,8 @@ export default async function CommercialsAdminPage() {
         <section>
           <SectionHeader title="Déclarations à vérifier" count={reports.length} />
           <p className="text-muted-foreground mb-3 text-sm">
-            Avis obtenus et clients déclarés par les commerciaux. Vérifiez-les avant de verser : la déclaration ne change
-            pas le montant calculé, elle sert de contrôle.
+            Avis obtenus et clients déclarés par les commerciaux. Chaque avis que vous retenez rapporte le bonus d&apos;avis
+            (moins ceux du mois déjà payés un par un) ; les clients servent de contrôle. Vérifiez avant de verser.
           </p>
           {reports.length === 0 ? <EmptyState>Aucune déclaration à vérifier.</EmptyState> : <ReportList reports={reports} showCommercial />}
         </section>

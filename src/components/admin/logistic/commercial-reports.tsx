@@ -133,7 +133,9 @@ function ReportCheckButtons({ report }: { report: ReportForAdmin }) {
               <DialogHeader>
                 <DialogTitle>Vérifier la déclaration</DialogTitle>
                 <DialogDescription>
-                  Gardez les chiffres que vous avez pu contrôler. Le commercial les voit dans son espace.
+                  Gardez les chiffres que vous avez pu contrôler. Chaque avis retenu est payé au commercial, sauf les{" "}
+                  {report.counted.reviewsVerified} avis de ce mois déjà vérifiés un par un (jamais payés deux fois). Les
+                  clients ne sont pas payés : ils rapportent déjà par leurs courses.
                 </DialogDescription>
               </DialogHeader>
               <div className="grid grid-cols-2 gap-3">

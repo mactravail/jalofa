@@ -175,7 +175,7 @@ export function CommercialApp(props: CommercialAppProps) {
         {tab === "filleuls" && <ReferralsView rows={props.rows} filter={referralFilter} onFilter={setReferralFilter} reviews={props.reviews} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />}
         {tab === "versements" && (
           <div className="mx-auto max-w-2xl space-y-8">
-            <ReportForm reports={props.reports} nowMonth={props.nowMonth} isDemo={props.isDemo} />
+            <ReportForm reports={props.reports} nowMonth={props.nowMonth} isDemo={props.isDemo} reviewBonusFcfa={props.reviewBonusFcfa} />
             <PayoutsView payouts={props.payouts} balanceFcfa={summary.balanceFcfa} />
           </div>
         )}

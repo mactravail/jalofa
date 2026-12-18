@@ -253,25 +253,86 @@ export function computeEarnings(source: CommercialSource, now: Date): Earning[] 
     }
   }
 
-  // Avis sur les stores (100 F par avis vérifié).
+  // Déclarations vérifiées, par mois (« AAAA-MM »).
+  const verifiedReports = new Map(
+    (source.reports ?? []).filter((r) => r.status === "verified" && r.checkedAt).map((r) => [r.month, r]),
+  );
+
+  // Avis sur les stores (100 F par avis vérifié). Un avis vérifié APRÈS la
+  // déclaration vérifiée de son mois est déjà compté dans la déclaration.
   for (const rv of source.reviews) {
     const store = rv.store === "google_play" ? "Google Play" : "App Store";
+    const report = verifiedReports.get(monthKey(rv.submittedAt));
+    const inReport = rv.status === "verified" && !!report && !!rv.checkedAt && Date.parse(rv.checkedAt) > Date.parse(report.checkedAt!);
     earnings.push({
       id: `rev-${rv.id}`,
       kind: "review",
       referralId: rv.referralId,
       label: `Avis ${store} · ${names.get(rv.referralId) ?? "?"}`,
       detail:
-        rv.status === "verified"
+        inReport
+          ? `Déjà compté dans la déclaration de ${monthLabel(report!.month)}`
+          : rv.status === "verified"
           ? "Avis publié et vérifié"
           : rv.status === "rejected"
             ? `Refusé : ${rv.rejectReason ?? "preuve non valable"}`
             : "Preuve reçue, vérification en cours",
       occurredAt: rv.submittedAt,
       validatedAt: rv.status === "verified" ? rv.checkedAt : undefined,
-      amountFcfa: ruleAt(source.rules, rv.submittedAt).reviewBonusFcfa,
+      amountFcfa: inReport ? 0 : ruleAt(source.rules, rv.submittedAt).reviewBonusFcfa,
       status: rv.status === "verified" ? "validated" : rv.status === "rejected" ? "rejected" : "pending",
     });
+  }
+
+  // Déclarations du mois : chaque avis retenu par Jalofa rapporte le bonus
+  // d'avis (règles du 1er du mois), moins les avis de ce mois déjà vérifiés un
+  // par un avant la déclaration (jamais payés deux fois). Les clients déclarés
+  // servent de contrôle : ils rapportent déjà par leurs courses.
+  for (const r of source.reports ?? []) {
+    const bonus = ruleAt(source.rules, `${r.month}-01T00:00:00.000Z`).reviewBonusFcfa;
+    const label = `Avis déclarés · ${monthLabel(r.month)}`;
+    if (r.status === "verified" && r.checkedAt) {
+      const already = source.reviews.filter(
+        (rv) => rv.status === "verified" && rv.checkedAt && monthKey(rv.submittedAt) === r.month && Date.parse(rv.checkedAt) <= Date.parse(r.checkedAt!),
+      ).length;
+      const retained = r.reviewsOk ?? r.reviews;
+      const paid = Math.max(0, retained - already);
+      earnings.push({
+        id: `rep-${r.id}`,
+        kind: "review",
+        label,
+        detail:
+          already > 0
+            ? `${retained} avis retenus, dont ${already} déjà payé${already > 1 ? "s" : ""} un par un : ${paid} × ${bonus} F`
+            : `${retained} avis retenus × ${bonus} F`,
+        occurredAt: r.submittedAt,
+        validatedAt: r.checkedAt,
+        amountFcfa: paid * bonus,
+        status: "validated",
+      });
+    } else if (r.status === "submitted") {
+      earnings.push({
+        id: `rep-${r.id}`,
+        kind: "review",
+        label,
+        detail: `${r.reviews} avis déclarés : vérification en cours`,
+        occurredAt: r.submittedAt,
+        // Estimation : les avis du mois déjà vérifiés un par un ne comptent pas.
+        amountFcfa:
+          Math.max(0, r.reviews - source.reviews.filter((rv) => rv.status === "verified" && monthKey(rv.submittedAt) === r.month).length) * bonus,
+        status: "pending",
+      });
+    } else {
+      earnings.push({
+        id: `rep-${r.id}`,
+        kind: "review",
+        label,
+        detail: `Refusée : ${r.rejectReason ?? "à corriger"}`,
+        occurredAt: r.submittedAt,
+        amountFcfa: r.reviews * bonus,
+        status: "rejected",
+      });
+    }
   }
 
   // Paliers mensuels : chaque mois où le seuil est atteint.

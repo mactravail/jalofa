@@ -38,7 +38,7 @@ export type CommercialLoad =
  */
 export async function loadCommercial(demo: boolean): Promise<CommercialLoad> {
   if (demo || !isSupabaseConfigured()) {
-    return { kind: "ok", source: MOCK_SOURCE, now: MOCK_NOW, isDemo: true };
+    return { kind: "ok", source: { ...MOCK_SOURCE, reports: MOCK_REPORTS }, now: MOCK_NOW, isDemo: true };
   }
 
   const supabase = await createClient();
@@ -64,7 +64,8 @@ export async function loadCommercial(demo: boolean): Promise<CommercialLoad> {
 
   const raw = data as CommercialSource & { now: string };
   const { now, ...source } = raw;
-  return { kind: "ok", source: withDefaults(source), now: new Date(now), isDemo: false };
+  const reports = await loadReports(false);
+  return { kind: "ok", source: withDefaults({ ...source, reports }), now: new Date(now), isDemo: false };
 }
 
 /**

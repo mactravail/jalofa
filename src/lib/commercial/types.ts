@@ -122,6 +122,8 @@ export interface CommercialSource {
   transactions: Transaction[];
   reviews: StoreReview[];
   payouts: Payout[];
+  /** Déclarations du mois (avis obtenus, clients). Absent = aucune. */
+  reports?: CommercialReport[];
 }
 
 // ---------------------------------------------------------------- calculées

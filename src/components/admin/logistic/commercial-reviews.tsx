@@ -25,7 +25,7 @@ export function ReviewList({ reviews, showCommercial }: { reviews: ReviewToCheck
               Avis {r.store === "google_play" ? "Google Play" : "App Store"} · déposé le {shortDate(r.submitted_at)}
               {showCommercial && ` · par ${r.commercial_name}`}
             </p>
-            <p className="text-muted-foreground mt-1 text-xs">Vérifiez que l&apos;avis est bien publié sur le store, puis validez : 100 F pour le commercial.</p>
+            <p className="text-muted-foreground mt-1 text-xs">Vérifiez que l&apos;avis est bien publié sur le store, puis validez : le bonus d&apos;avis pour le commercial (rien si sa déclaration de ce mois est déjà vérifiée : l&apos;avis y est compté).</p>
             <div className="mt-3">
               <ReviewCheckButtons id={r.id} />
             </div>

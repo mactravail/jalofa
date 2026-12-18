@@ -30,7 +30,7 @@ function previousMonth(key: string): string {
  * d'avis Store obtenus et de clients, avec des captures s'il en a. Jalofa la
  * vérifie avant de verser ; modifiable tant qu'elle n'est pas vérifiée.
  */
-export function ReportForm({ reports, nowMonth, isDemo }: { reports: CommercialReport[]; nowMonth: string; isDemo: boolean }) {
+export function ReportForm({ reports, nowMonth, isDemo, reviewBonusFcfa }: { reports: CommercialReport[]; nowMonth: string; isDemo: boolean; reviewBonusFcfa: number }) {
   const months = [nowMonth, previousMonth(nowMonth)];
   const byMonth = new Map(reports.map((r) => [r.month, r]));
   const [month, setMonth] = useState(months[0]);
@@ -41,7 +41,8 @@ export function ReportForm({ reports, nowMonth, isDemo }: { reports: CommercialR
       <Title>Ma déclaration</Title>
       <Card className="p-4 sm:p-5">
         <p className="text-sm text-[#141414]/65">
-          Envoyez le nombre d&apos;avis que vous avez obtenus et le nombre de clients que vous avez. Jalofa vérifie avant de vous payer.
+          Envoyez le nombre d&apos;avis que vous avez obtenus et le nombre de clients que vous avez. Jalofa vérifie avant de vous payer :
+          chaque avis retenu rapporte {reviewBonusFcfa} F (sauf ceux déjà envoyés un par un avec leur capture).
         </p>
 
         <div role="tablist" aria-label="Mois" className="mt-4 grid grid-cols-2 gap-2">

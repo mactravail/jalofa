@@ -4,7 +4,7 @@ import { isSupabaseConfigured } from "@/lib/queries";
 import { createClient } from "@/lib/supabase/server";
 import { logisticAdminDb as db, logisticRows as rows } from "@/lib/logistic/data";
 import { withDefaults } from "./data.ts";
-import type { CommercialKind, CommercialSource, RuleSet } from "./types.ts";
+import type { CommercialKind, CommercialReport, CommercialSource, RuleSet } from "./types.ts";
 
 /**
  * Lectures de l'admin « Commerciaux » (migration 20261209000001 du projet
@@ -63,7 +63,44 @@ export async function getCommercialForAdmin(id: string): Promise<{ source: Comme
     return null;
   }
   const { now, ...source } = data as CommercialSource & { now: string };
-  return { source: withDefaults(source), now: new Date(now) };
+  // Les déclarations vérifiées comptent dans les gains (et donc dans le
+  // montant d'un versement) : sans elles, on ne calcule rien.
+  const reports = await reportsOf(id);
+  if (!reports) return null;
+  return { source: withDefaults({ ...source, reports }), now: new Date(now) };
+}
+
+/** Déclarations d'un commercial, au format de son espace. `null` si la lecture échoue. */
+async function reportsOf(commercialId: string): Promise<CommercialReport[] | null> {
+  const c = await db();
+  if (!c) return null;
+  const { data, error } = await c
+    .from("logistic_commercial_reports")
+    .select("id, month, reviews_count, clients_count, note, proof_paths, status, submitted_at, checked_at, reviews_ok, clients_ok, reject_reason")
+    .eq("commercial_id", commercialId);
+  if (error) {
+    console.error("[commercial] déclarations", error.message);
+    return null;
+  }
+  type Row = {
+    id: string; month: string; reviews_count: number; clients_count: number; note: string | null; proof_paths: string[] | null;
+    status: CommercialReport["status"]; submitted_at: string; checked_at: string | null;
+    reviews_ok: number | null; clients_ok: number | null; reject_reason: string | null;
+  };
+  return ((data as Row[] | null) ?? []).map((r) => ({
+    id: r.id,
+    month: r.month.slice(0, 7),
+    reviews: r.reviews_count,
+    clients: r.clients_count,
+    note: r.note,
+    proofCount: r.proof_paths?.length ?? 0,
+    status: r.status,
+    submittedAt: r.submitted_at,
+    checkedAt: r.checked_at,
+    reviewsOk: r.reviews_ok,
+    clientsOk: r.clients_ok,
+    rejectReason: r.reject_reason,
+  }));
 }
 
 export type ReviewToCheck = {

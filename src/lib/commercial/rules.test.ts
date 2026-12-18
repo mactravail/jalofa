@@ -145,3 +145,44 @@ describe("commercial de terrain", () => {
     assert.equal(r04.commissionEndsAt.slice(0, 10), "2027-02-02");
   });
 });
+
+describe("déclaration du mois (avis obtenus)", () => {
+  const base = {
+    ...MOCK_SOURCE,
+    referrals: MOCK_SOURCE.referrals.slice(0, 2),
+    transactions: [],
+    payouts: [],
+    reviews: [
+      // Vérifié avant la déclaration : déjà payé un par un.
+      { id: "a", referralId: MOCK_SOURCE.referrals[0].id, store: "google_play" as const, submittedAt: "2026-11-05T10:00:00.000Z", status: "verified" as const, checkedAt: "2026-11-06T10:00:00.000Z" },
+      // Vérifié après la déclaration : compté dedans, ne rapporte plus rien.
+      { id: "b", referralId: MOCK_SOURCE.referrals[1].id, store: "app_store" as const, submittedAt: "2026-11-20T10:00:00.000Z", status: "verified" as const, checkedAt: "2026-12-05T10:00:00.000Z" },
+    ],
+  };
+  const report = {
+    id: "r1", month: "2026-11", reviews: 10, clients: 4, note: null, proofCount: 0,
+    submittedAt: "2026-11-30T10:00:00.000Z", reviewsOk: null, clientsOk: null, rejectReason: null,
+  };
+  const now = new Date("2026-12-09T12:00:00.000Z");
+  const total = (src: typeof base & { reports?: unknown[] }) =>
+    computeEarnings(src as never, now).filter((e) => e.kind === "review" && e.status === "validated").reduce((s, e) => s + e.amountFcfa, 0);
+
+  it("vérifiée : avis retenus × 100 F, moins ceux déjà payés un par un", () => {
+    const src = { ...base, reports: [{ ...report, status: "verified" as const, checkedAt: "2026-12-02T10:00:00.000Z", reviewsOk: 8, clientsOk: 4 }] };
+    const e = computeEarnings(src, now);
+    assert.equal(e.find((x) => x.id === "rep-r1")!.amountFcfa, 700); // (8 − 1) × 100
+    assert.equal(e.find((x) => x.id === "rev-b")!.amountFcfa, 0);
+    assert.equal(total(src), 800); // 100 (avis a) + 700 : 8 avis payés en tout
+  });
+  it("à vérifier : en attente, rien de validé ; refusée : rien", () => {
+    const sub = computeEarnings({ ...base, reports: [{ ...report, status: "submitted" as const, checkedAt: null }] }, now);
+    assert.equal(sub.find((x) => x.id === "rep-r1")!.status, "pending");
+    const rej = computeEarnings({ ...base, reports: [{ ...report, status: "rejected" as const, checkedAt: "2026-12-02T10:00:00.000Z", rejectReason: "x" }] }, now);
+    assert.equal(rej.find((x) => x.id === "rep-r1")!.status, "rejected");
+    assert.equal(total({ ...base, reports: [] }), 200); // sans déclaration : 2 avis un par un
+  });
+  it("retenu moins que déjà payé : 0, jamais négatif", () => {
+    const src = { ...base, reports: [{ ...report, status: "verified" as const, checkedAt: "2026-12-02T10:00:00.000Z", reviewsOk: 0, clientsOk: 0 }] };
+    assert.equal(computeEarnings(src, now).find((x) => x.id === "rep-r1")!.amountFcfa, 0);
+  });
+});
