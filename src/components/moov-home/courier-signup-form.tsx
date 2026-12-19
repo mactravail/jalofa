@@ -5,6 +5,7 @@ import { Camera, Check, Search, X } from "lucide-react";
 
 import { PasswordField } from "@/components/auth/password-field";
 import Link from "@/components/i18n/link";
+import { MetaEvent } from "@/components/meta-pixel";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { pickText } from "@/lib/i18n/pick";
 import { resizeImage } from "@/lib/image";
@@ -53,6 +54,7 @@ export function CourierSignupForm({
   if (state?.ok) {
     return (
       <div className="mt-10 rounded-[24px] bg-[#000000] p-8 text-[#f3eee4] sm:p-10">
+        <MetaEvent name="CompleteRegistration" params={{ content_name: "porter_des_colis" }} />
         <span className="grid size-12 place-items-center rounded-full bg-[#ff7d00] text-[#000000]">
           <Check aria-hidden className="size-6" strokeWidth={2.25} />
         </span>

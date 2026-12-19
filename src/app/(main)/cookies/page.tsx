@@ -4,6 +4,7 @@ import { CookieChoice } from "@/components/cookie-choice";
 import Link from "@/components/i18n/link";
 import { pickText, type PickText } from "@/lib/i18n/pick";
 import { getLocale } from "@/lib/i18n/server";
+import { META_PIXEL_ENABLED } from "@/lib/meta-pixel";
 
 // Cookies et traceurs du site jalofa.com (14/12/2026) : ce que le site garde
 // dans le navigateur, pourquoi, combien de temps, et le choix du visiteur.
@@ -129,11 +130,17 @@ export default async function CookiesPage() {
       <article className="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:pt-14">
         <h1 className="text-3xl font-semibold sm:text-4xl">{t("Cookies", "Cookie", "Cookies")}</h1>
         <p className="mt-3 text-sm leading-relaxed text-[#000000]/65">
-          {t(
-            "Un cookie est un petit fichier que le site range dans votre navigateur. Voici tout ce que jalofa.com y garde, et pourquoi. Pas de publicité, pas de réseau social, aucun outil d'une autre entreprise.",
-            "Un cookie è un piccolo file che il sito salva nel tuo browser. Ecco tutto quello che jalofa.com vi conserva, e perché. Niente pubblicità, niente social network, nessuno strumento di altre aziende.",
-            "A cookie is a small file the site stores in your browser. Here is everything jalofa.com keeps there, and why. No advertising, no social networks, no tools from other companies.",
-          )}
+          {META_PIXEL_ENABLED
+            ? t(
+                "Un cookie est un petit fichier que le site range dans votre navigateur. Voici tout ce que jalofa.com y garde, et pourquoi. Un seul outil d'une autre entreprise, et seulement si vous acceptez : le pixel de Meta, pour mesurer nos publicités.",
+                "Un cookie è un piccolo file che il sito salva nel tuo browser. Ecco tutto quello che jalofa.com vi conserva, e perché. Un solo strumento di un'altra azienda, e solo se accetti: il pixel di Meta, per misurare le nostre pubblicità.",
+                "A cookie is a small file the site stores in your browser. Here is everything jalofa.com keeps there, and why. Only one tool from another company, and only if you accept: the Meta pixel, to measure our ads.",
+              )
+            : t(
+                "Un cookie est un petit fichier que le site range dans votre navigateur. Voici tout ce que jalofa.com y garde, et pourquoi. Pas de publicité, pas de réseau social, aucun outil d'une autre entreprise.",
+                "Un cookie è un piccolo file che il sito salva nel tuo browser. Ecco tutto quello che jalofa.com vi conserva, e perché. Niente pubblicità, niente social network, nessuno strumento di altre aziende.",
+                "A cookie is a small file the site stores in your browser. Here is everything jalofa.com keeps there, and why. No advertising, no social networks, no tools from other companies.",
+              )}
         </p>
 
         <section className="mt-10">
@@ -174,6 +181,40 @@ export default async function CookiesPage() {
           </p>
           <Table rows={audience(t)} t={t} />
         </section>
+
+        {META_PIXEL_ENABLED && (
+          <section className="mt-12">
+            <h2 className="text-lg font-medium">
+              {t(
+                "Publicités Facebook et Instagram (seulement si vous acceptez)",
+                "Pubblicità su Facebook e Instagram (solo se accetti)",
+                "Facebook and Instagram ads (only if you accept)",
+              )}
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[#000000]/75">
+              {t(
+                "Nous utilisons le pixel de Meta Platforms (Facebook, Instagram). Il envoie à Meta les pages ouvertes, les clics vers Google Play ou l'App Store, et la fin d'une inscription « Porter des colis » ou d'une demande professionnelle (sans votre nom, e-mail ni téléphone). Pourquoi : savoir si nos publicités amènent des visiteurs et des inscriptions, et les montrer aux bonnes personnes. Meta reçoit aussi votre adresse IP et le navigateur utilisé, et peut relier ces données à votre compte Facebook ou Instagram selon sa propre politique ; il peut les traiter hors de l'Union européenne. Jamais dans l'administration ni les espaces professionnels. Si vous refusez, ou retirez votre accord ci-dessus, plus rien n'est envoyé.",
+                "Usiamo il pixel di Meta Platforms (Facebook, Instagram). Invia a Meta le pagine aperte, i clic verso Google Play o l'App Store, e la conclusione di un'iscrizione « Porta pacchi » o di una richiesta professionale (senza nome, e-mail né telefono). Perché: sapere se le nostre pubblicità portano visitatori e iscrizioni, e mostrarle alle persone giuste. Meta riceve anche il tuo indirizzo IP e il browser usato, e può collegare questi dati al tuo account Facebook o Instagram secondo la sua politica; può trattarli fuori dall'Unione europea. Mai nell'amministrazione né negli spazi professionali. Se rifiuti, o ritiri il consenso qui sopra, non viene più inviato nulla.",
+                "We use the pixel from Meta Platforms (Facebook, Instagram). It sends Meta the pages you open, clicks to Google Play or the App Store, and the completion of a courier sign-up or a business request (without your name, email or phone). Why: to know whether our ads bring visitors and sign-ups, and to show them to the right people. Meta also receives your IP address and browser, and may link this data to your Facebook or Instagram account under its own policy; it may process it outside the European Union. Never in the admin or professional spaces. If you decline, or withdraw your consent above, nothing more is sent.",
+              )}
+            </p>
+            <Table
+              rows={[
+                {
+                  name: "_fbp, _fbc",
+                  what: t("Cookies de Meta", "Cookie di Meta", "Meta cookies"),
+                  why: t(
+                    "Reconnaître le navigateur et la publicité d'où vous venez.",
+                    "Riconoscere il browser e la pubblicità da cui arrivi.",
+                    "Recognise the browser and the ad you came from.",
+                  ),
+                  how_long: t("3 mois", "3 mesi", "3 months"),
+                },
+              ]}
+              t={t}
+            />
+          </section>
+        )}
 
         <section className="mt-12">
           <h2 className="text-lg font-medium">{t("Paiement", "Pagamento", "Payment")}</h2>

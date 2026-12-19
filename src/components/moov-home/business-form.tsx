@@ -4,6 +4,7 @@ import { useActionState, useState, useTransition } from "react";
 import { Check, Loader2 } from "lucide-react";
 
 import Link from "@/components/i18n/link";
+import { MetaEvent } from "@/components/meta-pixel";
 import { useLocale } from "@/components/i18n/locale-provider";
 import { pickText } from "@/lib/i18n/pick";
 import { submitBusinessRequest, type BusinessRequestState } from "@/lib/actions/business-request";
@@ -47,6 +48,7 @@ export function BusinessForm({ initialKind }: { initialKind?: string }) {
   if (state?.ok) {
     return (
       <div className="rounded-3xl border border-[#f3eee4]/10 bg-[#1b1b1b] p-8 sm:p-12">
+        <MetaEvent name="Lead" params={{ content_name: "demande_pro" }} />
         <span className="grid size-12 place-items-center rounded-full bg-[#ff7d00] text-[#000000]">
           <Check aria-hidden className="size-6" strokeWidth={2.5} />
         </span>

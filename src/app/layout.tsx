@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { Cormorant_Garamond, Geist, Geist_Mono } from "next/font/google";
 
 import { CookieBanner } from "@/components/cookie-banner";
+import { MetaPixel } from "@/components/meta-pixel";
 import { PageTracker } from "@/components/page-tracker";
 import { LocaleProvider } from "@/components/i18n/locale-provider";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -126,6 +127,7 @@ export default async function RootLayout({
             <Toaster position="top-center" />
             <Suspense>
               <PageTracker />
+              <MetaPixel />
             </Suspense>
             <CookieBanner />
           </LocaleProvider>

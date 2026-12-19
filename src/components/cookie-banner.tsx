@@ -14,6 +14,7 @@ import {
 } from "@/lib/consent";
 import { stripLocale } from "@/lib/i18n/config";
 import { pickText } from "@/lib/i18n/pick";
+import { META_PIXEL_ENABLED } from "@/lib/meta-pixel";
 
 /**
  * Bandeau cookies, en bas de chaque page tant que le visiteur n'a pas choisi.
@@ -39,11 +40,17 @@ export function CookieBanner() {
     >
       <div className="mx-auto max-w-2xl rounded-2xl border border-[#f3eee4]/15 bg-[#000000] p-4 text-[#f3eee4] shadow-lg sm:p-5">
         <p className="text-sm leading-relaxed text-[#f3eee4]/85">
-          {t(
-            "Nous utilisons des cookies nécessaires au site : connexion, panier, langue. Avec votre accord, nous comptons aussi les visites, sans publicité et sans les partager. ",
-            "Usiamo cookie necessari al sito: accesso, carrello, lingua. Con il tuo consenso contiamo anche le visite, senza pubblicità e senza condividerle. ",
-            "We use cookies the site needs: login, cart, language. With your consent, we also count visits, with no advertising and no sharing. ",
-          )}
+          {META_PIXEL_ENABLED
+            ? t(
+                "Nous utilisons des cookies nécessaires au site : connexion, panier, langue. Avec votre accord, nous comptons aussi les visites et mesurons nos publicités Facebook et Instagram avec le pixel de Meta. ",
+                "Usiamo cookie necessari al sito: accesso, carrello, lingua. Con il tuo consenso contiamo anche le visite e misuriamo le nostre pubblicità su Facebook e Instagram con il pixel di Meta. ",
+                "We use cookies the site needs: login, cart, language. With your consent, we also count visits and measure our Facebook and Instagram ads with the Meta pixel. ",
+              )
+            : t(
+                "Nous utilisons des cookies nécessaires au site : connexion, panier, langue. Avec votre accord, nous comptons aussi les visites, sans publicité et sans les partager. ",
+                "Usiamo cookie necessari al sito: accesso, carrello, lingua. Con il tuo consenso contiamo anche le visite, senza pubblicità e senza condividerle. ",
+                "We use cookies the site needs: login, cart, language. With your consent, we also count visits, with no advertising and no sharing. ",
+              )}
           <Link href="/cookies" className="underline decoration-[#ff7d00] underline-offset-4 hover:text-[#f3eee4]">
             {t("En savoir plus", "Scopri di più", "Learn more")}
           </Link>
