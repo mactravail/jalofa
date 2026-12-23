@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Bike,
+  ClipboardList,
   Clock,
   Landmark,
   MapPinned,
@@ -19,13 +20,18 @@ import { DeliveryLine, EmptyState, SectionHeader } from "@/components/admin/logi
 import { RevenueChart } from "@/components/dashboard/revenue-chart";
 import { formatPrice, formatTimeAgo } from "@/lib/constants";
 import { getLogisticOverview } from "@/lib/logistic/data";
+import { countOpenParcelPosts } from "@/lib/logistic/parcel-posts";
 import { getAppSettings } from "@/lib/logistic/control-data";
 import { VEHICLE_LABELS } from "@/lib/logistic/labels";
 import { TONES, type Tone } from "@/components/admin/tones";
 import { cn } from "@/lib/utils";
 
 export default async function LogisticOverviewPage() {
-  const [o, settings] = await Promise.all([getLogisticOverview(), getAppSettings()]);
+  const [o, settings, openPosts] = await Promise.all([
+    getLogisticOverview(),
+    getAppSettings(),
+    countOpenParcelPosts(),
+  ]);
   const commission = settings ? String(settings.commission_percent).replace(".", ",") : "6";
   // Interrupteurs d'urgence encore actifs : à ne pas oublier.
   const alerts = [
@@ -63,6 +69,19 @@ export default async function LogisticOverviewPage() {
             {o.money.toRefund.count > 1 ? "s" : ""} refusé ou annulé
             {o.money.toRefund.count > 1 ? "s" : ""} pas encore remboursé
             {o.money.toRefund.count > 1 ? "s" : ""} ({formatPrice(o.money.toRefund.amount)}).
+          </span>
+        </Link>
+      )}
+
+      {openPosts > 0 && (
+        <Link
+          href="/admin/logistic/annonces-colis"
+          className="bg-card mb-4 flex items-center gap-3 rounded-xl border p-4 text-sm transition-colors hover:border-foreground/20"
+        >
+          <ClipboardList className="size-4 shrink-0 text-orange-600 dark:text-orange-400" />
+          <span>
+            <strong>{openPosts}</strong> annonce{openPosts > 1 ? "s" : ""} de colis ouverte{openPosts > 1 ? "s" : ""}.{" "}
+            <span className="underline">Voir</span>
           </span>
         </Link>
       )}

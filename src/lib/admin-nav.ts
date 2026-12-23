@@ -93,6 +93,7 @@ export type AdminNavId =
   | "payouts"
   | "logistic"
   | "logisticDeliveries"
+  | "logisticParcelPosts"
   | "logisticCouriers"
   | "logisticSenders"
   | "logisticZones"
@@ -328,6 +329,8 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     items: [
       { id: "logistic", href: LOGISTIC_ROOT, label: "Vue Logistic", icon: Truck },
       { id: "logisticDeliveries", href: `${LOGISTIC_ROOT}/envois`, label: "Envois", icon: Package },
+      // Demandes de livraison publiées par les clients (≠ « Annonces », les bandeaux de l'app).
+      { id: "logisticParcelPosts", href: `${LOGISTIC_ROOT}/annonces-colis`, label: "Annonces de colis", icon: ClipboardList },
       { id: "logisticCouriers", href: `${LOGISTIC_ROOT}/livreurs`, label: "Livreurs", icon: Bike },
       { id: "logisticSenders", href: `${LOGISTIC_ROOT}/expediteurs`, label: "Expéditeurs", icon: Send },
       { id: "logisticPayouts", href: `${LOGISTIC_ROOT}/versements`, label: "Versements", icon: Wallet },
